@@ -1,0 +1,2 @@
+# No external Python packages required for local gslides CLI mode.
+# Python 3.9+ standard library only.

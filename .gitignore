@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Secrets & environment
+.env
+.env.*
+*.pem
+credentials.json
+token.json
+
+# Client-specific generated files
+my_client.json
+*_client.json
+output/
+*.batch.json
+
+# OS
+.DS_Store
+Thumbs.db
