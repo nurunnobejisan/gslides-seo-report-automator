@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.6.0 — Motion System & Toast Feedback
+- Added `ANIMATION_SYSTEM.md` documenting motion tokens and reduced-motion rules.
+- Added animated toast notification system (`#toastBox` / `showToast`) in `index.html`.
+
 ## v3.5.0 — Premium Animation & SVG Motion Upgrade
 - Added staggered KPI entrance animations (`kpiRise`), live pulsing status indicator (`livePulse`), glowing drag-over state (`.drag-active`), and animated inline SVG SEO intelligence sparkline (`spark-line` draw + `float-slow`) in `index.html`.
 - Zero external GIF/CDN dependencies; full `prefers-reduced-motion` support preserved.
