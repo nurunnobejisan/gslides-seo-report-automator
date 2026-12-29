@@ -16,11 +16,18 @@ class SQLiteReportRepository:
 
     def __init__(self, db_path: str = "data/automator.db") -> None:
         self.db_path = db_path
+        self._mem_conn: Optional[sqlite3.Connection] = None
         if db_path != ":memory:":
             Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+        else:
+            self._mem_conn = sqlite3.connect(":memory:")
+            self._mem_conn.row_factory = sqlite3.Row
+            self._mem_conn.execute("PRAGMA foreign_keys = ON;")
         self._init_schema()
 
     def _connect(self) -> sqlite3.Connection:
+        if self._mem_conn is not None:
+            return self._mem_conn
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON;")

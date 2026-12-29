@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.0.0 — Integrated Client API & Release Milestone
+- Wired `GET /api/clients` and `POST /api/clients` into `backend/api/server.py` backed by `ClientService` and `SQLiteReportRepository`.
+- Added `tests/test_api_clients_v40.py` (44 total tests passing).
+- Bumped `/api/health` version to `4.0.0`.
+
 ## v3.8.0 — Migration Tooling & Production Readiness
 - Added `backend/storage/sqlite_to_postgres.py`: read-only SQLite snapshot export with count reconciliation for safe PostgreSQL/Supabase migration.
 - Added `tests/test_migration_v38.py` (43 total tests passing).

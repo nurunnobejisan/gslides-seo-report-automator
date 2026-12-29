@@ -12,6 +12,7 @@ import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Any, Dict, List, Tuple
 
+from backend.clients.service import ClientService
 from backend.core.config import AppConfig
 from backend.ingestion.file_requirements import export_requirements
 from backend.metrics.metric_dictionary import export_dictionary
@@ -19,10 +20,13 @@ from backend.orchestration.job_manager import JobManager
 from backend.orchestration.pipeline import run_backend_pipeline
 from backend.reporting.report_blueprint import export_blueprint
 from backend.reporting.report_builder import build_report_ready_json
+from backend.storage.sqlite_repository import SQLiteReportRepository
 from data_validator import validate_report_data
 
 CONFIG = AppConfig()
 JOB_MANAGER = JobManager()
+CLIENT_REPO = SQLiteReportRepository(os.getenv("SQLITE_DB_PATH", ":memory:"))
+CLIENT_SERVICE = ClientService(CLIENT_REPO)
 REPORT_HISTORY: List[Dict[str, Any]] = []
 REPORT_STORE: Dict[str, Dict[str, Any]] = {}
 
@@ -48,7 +52,21 @@ def handle_api_request(
 ) -> Tuple[int, Dict[str, Any]]:
     """Pure request router (easy to unit test without opening a socket)."""
     if method == "GET" and path == "/api/health":
-        return 200, {"status": "ok", "version": "3.8.0", "env": CONFIG.env}
+        return 200, {"status": "ok", "version": "4.0.0", "env": CONFIG.env}
+
+    if method == "GET" and path == "/api/clients":
+        return 200, {"clients": CLIENT_SERVICE.list_clients()}
+
+    if method == "POST" and path == "/api/clients":
+        payload = body if isinstance(body, dict) else {}
+        try:
+            client = CLIENT_SERVICE.create_client(
+                str(payload.get("name") or ""),
+                str(payload.get("website_url") or ""),
+            )
+            return 201, {"client": client}
+        except ValueError as exc:
+            return 400, {"error": str(exc)}
 
     if method == "GET" and path == "/api/requirements":
         return 200, {"requirements": export_requirements()}
