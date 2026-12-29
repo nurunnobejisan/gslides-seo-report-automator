@@ -330,6 +330,12 @@
                 <input id="hotelName" type="text" placeholder="GRAND HOTEL DOWNTOWN" />
               </div>
             </div>
+            <div id="dropZone" style="margin-top:14px;border:1.5px dashed rgba(121,101,255,0.48);border-radius:12px;padding:18px;text-align:center;background:rgba(121,101,255,0.05);cursor:pointer;">
+              <input id="fileInput" type="file" multiple accept=".csv,.xlsx,.xls,.pdf,.json,.txt" style="display:none;" />
+              <div style="font-weight:600;font-size:0.9rem;">Drop CSV, XLSX, XLS, PDF, JSON, or TXT files here</div>
+              <div style="color:var(--text-secondary);font-size:0.78rem;margin-top:4px;">or click to browse multiple files at once</div>
+            </div>
+            <div id="fileList" style="margin-top:10px;"></div>
             <label for="jsonData">Client Data (JSON)</label>
             <textarea id="jsonData">{
   "meta": {
@@ -529,6 +535,68 @@
           statusEl.textContent = "Error: " + err.message;
           statusEl.style.color = "var(--danger)";
         }
+      });
+
+      const uploadedFiles = [];
+      const dropZone = document.getElementById("dropZone");
+      const fileInput = document.getElementById("fileInput");
+      const fileListEl = document.getElementById("fileList");
+
+      function guessCategory(name) {
+        const n = (name || "").toLowerCase();
+        if (/(traffic|session|organic)/.test(n)) return "Organic Traffic";
+        if (/(revenue|booking|sales)/.test(n)) return "Organic Revenue";
+        if (/(gsc|search_console|clicks|impressions)/.test(n)) return "Google Search Console";
+        if (/(keyword|ranking|position)/.test(n)) return "Keyword Rankings";
+        if (/(backlink|referring|domain|link)/.test(n)) return "Backlink Analysis";
+        if (/(ai|visibility|chatgpt|gemini|sov)/.test(n)) return "AI Visibility";
+        if (/(competitor|comp_set)/.test(n)) return "Competitor Analysis";
+        return "Other";
+      }
+
+      function renderFiles() {
+        if (!uploadedFiles.length) {
+          fileListEl.innerHTML = "";
+          return;
+        }
+        fileListEl.innerHTML = uploadedFiles.map((f, idx) => `
+          <div class="val-row">
+            <div>
+              <strong>${escapeHtml(f.name)}</strong>
+              <div style="color:var(--text-secondary);font-size:0.76rem;">${escapeHtml(guessCategory(f.name))} · ${(f.size / 1024).toFixed(1)} KB</div>
+            </div>
+            <button class="btn btn-secondary" style="padding:5px 10px;font-size:0.78rem;" onclick="removeFile(${idx})">Remove</button>
+          </div>
+        `).join("");
+      }
+
+      window.removeFile = function(idx) {
+        uploadedFiles.splice(idx, 1);
+        renderFiles();
+      };
+
+      function handleFiles(fileList) {
+        Array.from(fileList).forEach(file => {
+          uploadedFiles.push(file);
+          if (file.name.toLowerCase().endsWith(".json")) {
+            const reader = new FileReader();
+            reader.onload = () => {
+              document.getElementById("jsonData").value = reader.result;
+            };
+            reader.readAsText(file);
+          }
+        });
+        renderFiles();
+      }
+
+      dropZone.addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", e => handleFiles(e.target.files));
+      dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.style.borderColor = "var(--secondary)"; });
+      dropZone.addEventListener("dragleave", () => { dropZone.style.borderColor = "rgba(121,101,255,0.48)"; });
+      dropZone.addEventListener("drop", e => {
+        e.preventDefault();
+        dropZone.style.borderColor = "rgba(121,101,255,0.48)";
+        handleFiles(e.dataTransfer.files);
       });
 
       renderHistory();

@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.7.0 — Multi-Source SEO Data Import & Automated JSON Builder
+- Added `backend/ingestion/` package: `file_classifier.py`, `csv_parser.py`, `json_parser.py`, `text_parser.py`, `column_mapper.py`, and `data_merger.py` (prevents double-counting and flags conflicts).
+- Added multi-file drag-and-drop uploader (`.csv`, `.xlsx`, `.xls`, `.pdf`, `.json`, `.txt`) to **New Report** in `index.html` with auto-category detection and instant `.json` loading.
+- Added `tests/test_ingestion_v27.py` (29 total tests passing).
+
 ## v2.6.0 — End-to-End Integration & Storage Abstraction
 - Added `backend/storage/repository.py` (`ReportRepository` protocol + `InMemoryReportRepository`) ready for PostgreSQL/Supabase swap.
 - Added `API_DOCUMENTATION.md` with Mermaid architecture diagram and storage limitations.
