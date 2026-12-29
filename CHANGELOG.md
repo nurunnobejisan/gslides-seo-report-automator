@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.0.0 — Complete Release Baseline
+- Consolidated all v2.0.0–v2.11.2 modules into the `v3.0.0` release baseline.
+- Updated `README.md` and bumped `/api/health` version to `3.0.0`.
+- Verified **35/35** automated tests passing (including 7-file E2E client acceptance test).
+
 ## v2.11.1 — Premium White UI & Advanced Motion System
 - Transformed `index.html` to a clean white/light enterprise SaaS palette (`#FFFFFF`, `#F7F8FC`, `#F1F3F9`, `#182230`, `#64748B`, `#E6EAF0`, `#6558D3`, `#4385F5`, `#16A36A`, `#E9A23B`, `#DC5555`).
 - Added reusable CSS motion tokens (`--transition-fast`, `--transition-normal`, `--transition-smooth`, `--transition-slow`) and smooth hover/focus/page transitions while preserving `prefers-reduced-motion`.
