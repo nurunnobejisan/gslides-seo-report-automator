@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.8.0 — Complete File Extraction & Ingestion Pipeline
+- Added `backend/ingestion/excel_parser.py`: real multi-sheet `.xlsx` parser via `openpyxl` (`read_only=True, data_only=True`; reports legacy `.xls` as `UNSUPPORTED` without `xlrd`).
+- Added `backend/ingestion/pdf_parser.py`: real PDF text parser via PyMuPDF (`fitz`) with page numbers and scanned-PDF detection (`REQUIRES_OCR`).
+- Added `backend/ingestion/extraction_engine.py`: unified dispatcher across CSV, XLSX, PDF, JSON, and TXT with classification and column mapping.
+- Updated `requirements.txt` with `openpyxl` and `PyMuPDF`.
+- Added `tests/test_v28_extraction.py` with real in-memory XLSX/PDF fixtures (32 total tests passing).
+
 ## v2.7.0 — Multi-Source SEO Data Import & Automated JSON Builder
 - Added `backend/ingestion/` package: `file_classifier.py`, `csv_parser.py`, `json_parser.py`, `text_parser.py`, `column_mapper.py`, and `data_merger.py` (prevents double-counting and flags conflicts).
 - Added multi-file drag-and-drop uploader (`.csv`, `.xlsx`, `.xls`, `.pdf`, `.json`, `.txt`) to **New Report** in `index.html` with auto-category detection and instant `.json` loading.
