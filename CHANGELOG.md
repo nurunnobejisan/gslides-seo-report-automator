@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.10.0 — Integrated Auto-Updating SEO Data Checklist
+- Added **SEO DATA REQUIREMENTS & UPLOAD STATUS** checklist directly below the drag-and-drop uploader and above `Client Data (JSON)` in `index.html`.
+- Automatically updates required/optional counts, progress bar, and per-item status (`MATCHED` / `MISSING` / `OPTIONAL`) whenever files are dropped, selected, or removed.
+
 ## v2.9.0 — SEO Report Data Requirements & Smart File Checklist
 - Added `backend/ingestion/file_requirements.py`: central registry covering 5 required and 5 optional/conditional SEO file requirements across 9 categories, with `evaluate_checklist()`.
 - Added `GET /api/requirements` to `backend/api/server.py` (bumped health version to `2.9.0`).
