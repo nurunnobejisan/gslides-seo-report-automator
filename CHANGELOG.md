@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.1.0 — Persistent SQLite Storage & Multi-Client Isolation
+- Added `backend/storage/sqlite_repository.py`: zero-dependency persistent repository (`clients` & `reports` tables, parameterized SQL, FK constraints, client-level isolation).
+- Added `tests/test_persistence_v31.py` verifying persistence across restarts and strict cross-client isolation (36 total tests passing).
+- Bumped `/api/health` version to `3.1.0`.
+
 ## v3.0.0 — Complete Release Baseline
 - Consolidated all v2.0.0–v2.11.2 modules into the `v3.0.0` release baseline.
 - Updated `README.md` and bumped `/api/health` version to `3.0.0`.
