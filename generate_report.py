@@ -17,6 +17,15 @@ import tempfile
 from pathlib import Path
 from typing import Dict, List, Tuple
 
+from data_validator import validate_report_data
+from metrics import (
+    compute_change,
+    format_currency_compact,
+    format_signed_pct,
+    sum_work_completed,
+)
+from verify_deck import verify_presentation
+
 
 DUMMY_PATTERNS = {
     "badge_top": "EXAMPLE · DUMMY DATA · OLD BASELINE",
@@ -121,9 +130,9 @@ def build_replacements(data: dict) -> List[Tuple[str, str]]:
     if trend.get("desktop_analysis"):
         pairs[DUMMY_PATTERNS["analysis_placeholder"]] = str(trend["desktop_analysis"])
 
-    # 5. Work completed total auto-calculation
+    # 5. Work completed total auto-calculation (single source of truth)
     if work:
-        total_work = sum(int(v) for v in work.values() if isinstance(v, (int, float)))
+        total_work = sum_work_completed(work)
         pairs["199 optimizations delivered over 12 months"] = (
             f"{total_work} optimizations delivered over 12 months"
         )
@@ -133,17 +142,19 @@ def build_replacements(data: dict) -> List[Tuple[str, str]]:
     if a2.get("changes_since_baseline"):
         pairs[DUMMY_PATTERNS["changes_since_baseline"]] = str(a2["changes_since_baseline"])
 
-    # 7. Auto-computed KPI delta summaries (only when values differ from dummy)
-    rev_b = kpi.get("organic_revenue_baseline")
-    rev_f = kpi.get("organic_revenue_final")
-    if rev_b and rev_f is not None:
-        rev_diff = rev_f - rev_b
-        rev_pct = (rev_diff / rev_b) * 100
-        sym = delta_symbol(rev_pct)
-        sign = "+" if rev_diff >= 0 else "−"
-        pairs["$39.6K"] = fmt_currency_k(rev_f)
-        pairs["Baseline $38.1K"] = f"Baseline {fmt_currency_k(rev_b)}"
-        pairs["● +$1.5K (+4%)"] = f"{sym} {sign}{fmt_currency_k(abs(rev_diff))} ({sign}{abs(rev_pct):.0f}%)"
+    # 7. Auto-computed KPI delta summaries (single source of truth via metrics.py)
+    rev_change = compute_change(
+        kpi.get("organic_revenue_baseline"),
+        kpi.get("organic_revenue_final"),
+    )
+    if rev_change.status == "OK":
+        pairs["$39.6K"] = format_currency_compact(rev_change.final)
+        pairs["Baseline $38.1K"] = f"Baseline {format_currency_compact(rev_change.baseline)}"
+        sign = "+" if (rev_change.diff or 0) >= 0 else "−"
+        pairs["● +$1.5K (+4%)"] = (
+            f"{rev_change.symbol} {sign}{format_currency_compact(abs(rev_change.diff or 0))} "
+            f"({format_signed_pct(rev_change.pct_change, decimals=0)})"
+        )
 
     # 8. Custom exact overrides supplied by user
     for find_text, replace_text in data.get("exact_replacements", {}).items():
@@ -189,6 +200,22 @@ def main() -> int:
 
     template_id = extract_presentation_id(template_source)
     report_title = data.get("report_title", "Final SEO & AI Visibility Report")
+
+    # Safety Gate: run multi-layer validation before any slide generation
+    validation = validate_report_data(data)
+    summary = validation["summary"]
+    print(
+        f"[VALIDATION] State={validation['state']} | "
+        f"Checks={summary['total_checks']} | Pass={summary['passed']} | "
+        f"Warnings={summary['warnings']} | Critical={summary['critical_failures']}"
+    )
+    if not validation["can_generate"] and not args.dry_run:
+        print("BLOCKED: Critical validation errors prevent report generation:", file=sys.stderr)
+        for item in validation["results"]:
+            if item["severity"] == "CRITICAL" and item["status"] == "FAIL":
+                print(f"  - [{item['validation_id']}] {item['explanation']}", file=sys.stderr)
+        return 2
+
     replacements = build_replacements(data)
 
     batch_ops = [
@@ -231,6 +258,18 @@ def main() -> int:
         run_cmd(["gslides", "mutate", "batch", new_id, "-f", tmp_path])
     finally:
         Path(tmp_path).unlink(missing_ok=True)
+
+    print("4/4 Running post-generation deck verification...")
+    verification = verify_presentation(new_id)
+    print(
+        f"    Slides inspected={verification['slides_inspected']} | "
+        f"Critical={verification['critical_issues']} | Total={verification['total_issues']}"
+    )
+    if not verification["passed"]:
+        print("WARNING: Generated deck has critical verification issues:", file=sys.stderr)
+        for issue in verification["issues"]:
+            if issue["severity"] == "CRITICAL":
+                print(f"  - [{issue['issue_id']}] ({issue['slides']}) {issue['message']}", file=sys.stderr)
 
     url = f"https://docs.google.com/presentation/d/{new_id}/edit"
     print("\nDONE! Your generated report is ready:")
