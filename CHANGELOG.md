@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.6.0 — End-to-End Integration & Storage Abstraction
+- Added `backend/storage/repository.py` (`ReportRepository` protocol + `InMemoryReportRepository`) ready for PostgreSQL/Supabase swap.
+- Added `API_DOCUMENTATION.md` with Mermaid architecture diagram and storage limitations.
+- Bumped API health version to `2.6.0`.
+
 ## v2.5.0 — P0 Security Fixes & Backend API Hardening
 - Fixed XSS escaping in `index.html` (`renderHistory()` and `validationList()`) using `escapeHtml()`.
 - Replaced open CORS wildcard (`*`) in `backend/api/server.py` with explicit `ALLOWED_ORIGINS` allowlist.
