@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.9.0 — SEO Report Data Requirements & Smart File Checklist
+- Added `backend/ingestion/file_requirements.py`: central registry covering 5 required and 5 optional/conditional SEO file requirements across 9 categories, with `evaluate_checklist()`.
+- Added `GET /api/requirements` to `backend/api/server.py` (bumped health version to `2.9.0`).
+- Added `FILE_REQUIREMENTS.md` and `tests/test_v29_requirements.py` (34 total tests passing).
+
 ## v2.8.0 — Complete File Extraction & Ingestion Pipeline
 - Added `backend/ingestion/excel_parser.py`: real multi-sheet `.xlsx` parser via `openpyxl` (`read_only=True, data_only=True`; reports legacy `.xls` as `UNSUPPORTED` without `xlrd`).
 - Added `backend/ingestion/pdf_parser.py`: real PDF text parser via PyMuPDF (`fitz`) with page numbers and scanned-PDF detection (`REQUIRES_OCR`).

@@ -13,6 +13,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Any, Dict, List, Tuple
 
 from backend.core.config import AppConfig
+from backend.ingestion.file_requirements import export_requirements
 from backend.metrics.metric_dictionary import export_dictionary
 from backend.orchestration.job_manager import JobManager
 from backend.orchestration.pipeline import run_backend_pipeline
@@ -47,7 +48,10 @@ def handle_api_request(
 ) -> Tuple[int, Dict[str, Any]]:
     """Pure request router (easy to unit test without opening a socket)."""
     if method == "GET" and path == "/api/health":
-        return 200, {"status": "ok", "version": "2.6.0", "env": CONFIG.env}
+        return 200, {"status": "ok", "version": "2.9.0", "env": CONFIG.env}
+
+    if method == "GET" and path == "/api/requirements":
+        return 200, {"requirements": export_requirements()}
 
     if method == "GET" and path == "/api/metrics/dictionary":
         return 200, {"metrics": export_dictionary()}
