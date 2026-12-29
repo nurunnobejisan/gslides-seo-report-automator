@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.3.0 — AI SEO Intelligence, Opportunities & Recommendations
+- Added `backend/intelligence/opportunity_engine.py`: deterministic opportunity & anomaly detection (`CTR_OPTIMIZATION`, `STRIKING_DISTANCE_KEYWORD`, `TRAFFIC_DECLINE_ANOMALY`, `BACKLINK_DROP`).
+- Added `tests/test_intelligence_v33.py` (41 total tests passing).
+
 ## v3.2.0 — Advanced SEO Analytics & Historical Comparison
 - Added `backend/analytics/seo_analytics.py`: `compute_ctr`, `compute_weighted_average_position`, and `compare_periods` using canonical `metrics.compute_change`.
 - Added `tests/test_analytics_v32.py` (39 total tests passing).
