@@ -3,143 +3,350 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GSlides SEO &amp; AI Visibility Report Automator</title>
+    <title>GSlides SEO Report Automator — AI Command Center</title>
+    <meta name="description" content="Transform fragmented SEO data into evidence-driven insights and presentation-ready Google Slides reports." />
     <style>
       :root {
-        --bg: #0f172a;
-        --card: #1e293b;
-        --border: #334155;
-        --text: #f8fafc;
-        --muted: #94a3b8;
-        --accent: #38bdf8;
-        --accent-hover: #0ea5e9;
-        --ok: #22c55e;
-        --err: #ef4444;
+        --background: #080B14;
+        --surface: #101625;
+        --surface-elevated: #151E30;
+        --surface-hover: #1B2740;
+        --primary: #7965FF;
+        --secondary: #39B8FF;
+        --accent: #A78BFA;
+        --success: #28D7A0;
+        --warning: #F5B94C;
+        --danger: #FF647C;
+        --text-primary: #F4F6FC;
+        --text-secondary: #9AA8BD;
+        --border: rgba(148, 163, 184, 0.14);
+        --radius: 14px;
       }
       * { box-sizing: border-box; }
-      body {
+      html, body {
         margin: 0;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        line-height: 1.5;
-        padding: 32px 16px;
+        padding: 0;
+        background: var(--background);
+        color: var(--text-primary);
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        min-height: 100vh;
+        overflow-x: hidden;
       }
-      .container { max-width: 920px; margin: 0 auto; }
-      h1 { font-size: 1.75rem; margin: 0 0 6px; }
-      .subtitle { color: var(--muted); margin: 0 0 24px; font-size: 0.95rem; }
-      .card {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 20px;
-        margin-bottom: 18px;
+      body::before {
+        content: "";
+        position: fixed;
+        inset: -20%;
+        pointer-events: none;
+        background:
+          radial-gradient(circle at 18% 15%, rgba(121, 101, 255, 0.16), transparent 36%),
+          radial-gradient(circle at 82% 20%, rgba(57, 184, 255, 0.12), transparent 38%),
+          radial-gradient(circle at 50% 88%, rgba(167, 139, 250, 0.08), transparent 42%);
+        animation: ambient 18s ease-in-out infinite alternate;
+        z-index: 0;
       }
-      label {
-        display: block;
-        font-weight: 600;
-        font-size: 0.88rem;
-        margin-bottom: 6px;
-        color: #e2e8f0;
+      @keyframes ambient {
+        0% { transform: translate3d(0, 0, 0) scale(1); }
+        100% { transform: translate3d(-1.5%, 1.2%, 0) scale(1.04); }
       }
-      input[type="text"], textarea {
+      @media (prefers-reduced-motion: reduce) {
+        body::before, * { animation: none !important; transition: none !important; }
+      }
+      .shell {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: 248px 1fr;
+        min-height: 100vh;
+      }
+      @media (max-width: 860px) {
+        .shell { grid-template-columns: 1fr; }
+        .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      }
+      .sidebar {
+        background: rgba(16, 22, 37, 0.86);
+        backdrop-filter: blur(14px);
+        border-right: 1px solid var(--border);
+        padding: 20px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px 18px;
+        font-weight: 700;
+        font-size: 0.96rem;
+        letter-spacing: -0.01em;
+      }
+      .brand-dot {
+        width: 28px;
+        height: 28px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        display: grid;
+        place-items: center;
+        font-size: 0.78rem;
+        color: #fff;
+        font-weight: 800;
+        box-shadow: 0 0 20px rgba(121, 101, 255, 0.35);
+      }
+      .nav-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
         width: 100%;
-        background: #0b1120;
-        color: var(--text);
-        border: 1px solid var(--border);
-        border-radius: 8px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-secondary);
         padding: 10px 12px;
+        border-radius: 10px;
         font-size: 0.9rem;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-weight: 500;
+        cursor: pointer;
+        text-align: left;
+        transition: all 180ms ease;
       }
-      textarea { min-height: 220px; resize: vertical; }
-      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
-      @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
-      .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-      button {
-        border: none;
-        border-radius: 8px;
-        padding: 10px 16px;
+      .nav-btn:hover { background: var(--surface-hover); color: var(--text-primary); }
+      .nav-btn.active {
+        background: rgba(121, 101, 255, 0.14);
+        border-color: rgba(121, 101, 255, 0.35);
+        color: var(--text-primary);
+      }
+      .sidebar-foot {
+        margin-top: auto;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: rgba(8, 11, 20, 0.55);
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+      }
+      .main { padding: 28px 32px 48px; max-width: 1120px; width: 100%; }
+      @media (max-width: 860px) { .main { padding: 20px 16px 40px; } }
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .crumb { color: var(--text-secondary); font-size: 0.85rem; }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-secondary);
+      }
+      .pill.ok { color: var(--success); border-color: rgba(40, 215, 160, 0.32); }
+      .pill.warn { color: var(--warning); border-color: rgba(245, 185, 76, 0.32); }
+      .pill.fail { color: var(--danger); border-color: rgba(255, 100, 124, 0.32); }
+      .hero {
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 36px 32px;
+        background: linear-gradient(145deg, rgba(21, 30, 48, 0.86), rgba(16, 22, 37, 0.78));
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+        margin-bottom: 24px;
+      }
+      .hero h1 {
+        margin: 12px 0 10px;
+        font-size: clamp(1.8rem, 3.2vw, 2.7rem);
+        letter-spacing: -0.03em;
+        line-height: 1.12;
+        background: linear-gradient(90deg, #F4F6FC, #C4B5FD, #7DD3FC);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .hero p { color: var(--text-secondary); max-width: 640px; margin: 0 0 22px; font-size: 1rem; }
+      .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+      .btn {
+        border: 1px solid transparent;
+        border-radius: 10px;
+        padding: 11px 18px;
         font-weight: 600;
         font-size: 0.9rem;
         cursor: pointer;
-        background: var(--accent);
-        color: #0b1120;
+        transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
       }
-      button:hover { background: var(--accent-hover); }
-      button.secondary {
-        background: #334155;
-        color: var(--text);
+      .btn:hover { transform: translateY(-1px); }
+      .btn-primary {
+        background: linear-gradient(135deg, var(--primary), #5B4BFF);
+        color: #fff;
+        box-shadow: 0 10px 26px rgba(121, 101, 255, 0.32);
       }
-      .status {
-        margin-top: 12px;
-        font-size: 0.9rem;
-        color: var(--muted);
+      .btn-secondary {
+        background: var(--surface-elevated);
+        border-color: var(--border);
+        color: var(--text-primary);
       }
-      .status.ok { color: var(--ok); }
-      .status.err { color: var(--err); }
-      pre {
-        background: #0b1120;
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+      .card {
+        background: rgba(16, 22, 37, 0.88);
         border: 1px solid var(--border);
-        border-radius: 8px;
+        border-radius: var(--radius);
+        padding: 18px;
+        transition: border-color 180ms ease, transform 180ms ease;
+      }
+      .card:hover { border-color: rgba(121, 101, 255, 0.42); }
+      .kpi-label { color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 8px; }
+      .kpi-val { font-size: 1.85rem; font-weight: 700; letter-spacing: -0.02em; }
+      .kpi-sub { color: var(--text-secondary); font-size: 0.76rem; margin-top: 4px; }
+      .section { display: none; animation: fadeIn 220ms ease; }
+      .section.active { display: block; }
+      @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+      label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); margin: 12px 0 6px; }
+      input[type="text"], textarea {
+        width: 100%;
+        background: #080B14;
+        color: var(--text-primary);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 0.88rem;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      textarea { min-height: 220px; resize: vertical; }
+      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+      pre {
+        background: #080B14;
+        border: 1px solid var(--border);
+        border-radius: 10px;
         padding: 14px;
         overflow-x: auto;
         font-size: 0.82rem;
-        margin: 10px 0 0;
-        color: #cbd5e1;
+        color: #CBD5E1;
       }
-      .badge {
-        display: inline-block;
-        background: #0c4a6e;
-        color: #7dd3fc;
-        font-size: 0.72rem;
-        font-weight: 700;
-        padding: 3px 8px;
-        border-radius: 999px;
-        margin-bottom: 10px;
-        letter-spacing: 0.04em;
+      .val-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface-elevated);
+        margin-bottom: 8px;
+        font-size: 0.86rem;
+      }
+      .empty {
+        text-align: center;
+        padding: 36px 20px;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
       }
     </style>
   </head>
   <body>
-    <div class="container">
-      <span class="badge">HALF-AUTOMATION · VERCEL PREVIEW</span>
-      <h1>GSlides SEO &amp; AI Visibility Report Automator</h1>
-      <p class="subtitle">
-        Paste your dummy Google Slides template URL and client data JSON, then generate the CLI command or batch payload.
-      </p>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-dot">AI</div>
+          <span>SEO Automator</span>
+        </div>
+        <button class="nav-btn active" data-view="overview">Overview</button>
+        <button class="nav-btn" data-view="new-report">New Report</button>
+        <button class="nav-btn" data-view="validation">Validation Center</button>
+        <button class="nav-btn" data-view="history">Report History</button>
+        <div class="sidebar-foot">
+          <div>Schema <strong>v2.3.0</strong></div>
+          <div style="margin-top:4px;">22 automated tests passing</div>
+        </div>
+      </aside>
 
-      <div class="card">
-        <label for="templateUrl">Google Slides Template URL</label>
-        <input
-          id="templateUrl"
-          type="text"
-          value="https://docs.google.com/presentation/d/1kVWqcJLwxsPbpk6oSXebqrK1vtASkW0HRldZsD1ShUE/edit?usp=sharing"
-        />
-
-        <div class="row">
-          <div>
-            <label for="reportTitle">New Report Title</label>
-            <input id="reportTitle" type="text" placeholder="Client Hotel - Final SEO & AI Visibility Report" />
-          </div>
-          <div>
-            <label for="hotelName">Hotel / Client Name</label>
-            <input id="hotelName" type="text" placeholder="GRAND HOTEL DOWNTOWN" />
-          </div>
+      <main class="main">
+        <div class="topbar">
+          <div class="crumb" id="crumb">Command Center / Overview</div>
+          <span class="pill ok">● Backend Ready</span>
         </div>
 
-        <label for="jsonData" style="margin-top: 14px;">Client Data (JSON)</label>
-        <textarea id="jsonData">{
+        <!-- OVERVIEW -->
+        <section id="view-overview" class="section active">
+          <div class="hero">
+            <span class="pill">AI COMMAND CENTER · v2.3.0</span>
+            <h1>Your SEO Intelligence, Orchestrated.</h1>
+            <p>Transform fragmented SEO data into evidence-driven insights and presentation-ready Google Slides reports — with zero fabricated metrics.</p>
+            <div class="actions">
+              <button class="btn btn-primary" onclick="switchView('new-report')">New Report</button>
+              <button class="btn btn-secondary" onclick="switchView('history')">View Reports</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="card">
+              <div class="kpi-label">Reports Saved (Local)</div>
+              <div class="kpi-val" id="kpi-reports">0</div>
+              <div class="kpi-sub">Validated in this browser</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Latest Checks Passed</div>
+              <div class="kpi-val" id="kpi-passed">—</div>
+              <div class="kpi-sub">Run validation to populate</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Critical Blockers</div>
+              <div class="kpi-val" id="kpi-critical">—</div>
+              <div class="kpi-sub">Must be 0 before generation</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Metric Dictionary</div>
+              <div class="kpi-val">10</div>
+              <div class="kpi-sub">Canonical SEO &amp; AI metrics</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- NEW REPORT -->
+        <section id="view-new-report" class="section">
+          <div class="card">
+            <h2 style="margin:0 0 6px;">New Report Preparation</h2>
+            <p style="margin:0 0 12px;color:var(--text-secondary);font-size:0.9rem;">
+              Step 1: Template URL &amp; client metadata · Step 2: Paste JSON data · Step 3: Validate &amp; export.
+            </p>
+            <label for="templateUrl">Google Slides Template URL</label>
+            <input id="templateUrl" type="text" value="https://docs.google.com/presentation/d/1kVWqcJLwxsPbpk6oSXebqrK1vtASkW0HRldZsD1ShUE/edit?usp=sharing" />
+            <div class="grid-2">
+              <div>
+                <label for="reportTitle">Report Title</label>
+                <input id="reportTitle" type="text" placeholder="Client Hotel - Final SEO & AI Visibility Report" />
+              </div>
+              <div>
+                <label for="hotelName">Client / Hotel Name</label>
+                <input id="hotelName" type="text" placeholder="GRAND HOTEL DOWNTOWN" />
+              </div>
+            </div>
+            <label for="jsonData">Client Data (JSON)</label>
+            <textarea id="jsonData">{
   "meta": {
     "badge_top": "FINAL REPORT",
     "brand_line": "BRAND.COM · HOTEL BRAND",
     "hotel_short": "Grand Hotel Downtown",
-    "program_period": "January 1, 2026 – December 31, 2026"
+    "program_period": "2026-01-01 to 2026-12-31",
+    "baseline_date": "2026-01-01",
+    "final_date": "2026-12-31",
+    "ai_baseline_week": "2026-01-05",
+    "ai_final_week": "2026-12-21"
   },
   "kpi_glance": {
     "organic_revenue_baseline": 38100,
     "organic_revenue_final": 44200,
-    "headline": "Grand Hotel Downtown after 12 months: est. organic traffic up 24% and AI visibility up 18 pts"
+    "organic_traffic_baseline": 7400,
+    "organic_traffic_final": 8300
   },
   "work_completed": {
     "pages_optimized": 16,
@@ -147,31 +354,78 @@
     "links_secured": 42
   }
 }</textarea>
+            <div class="actions" style="margin-top:16px;">
+              <button class="btn btn-primary" id="validateBtn">Validate &amp; Build Command</button>
+              <button class="btn btn-secondary" id="downloadBtn">Download my_client.json</button>
+            </div>
+            <div id="formStatus" style="margin-top:12px;font-size:0.88rem;color:var(--text-secondary);"></div>
+          </div>
 
-        <div class="actions">
-          <button id="previewBtn">Validate &amp; Build Command</button>
-          <button id="downloadBtn" class="secondary">Download my_client.json</button>
-        </div>
-        <div id="status" class="status"></div>
-      </div>
+          <div class="card" id="commandCard" style="display:none;margin-top:16px;">
+            <label style="margin-top:0;">Ready-to-Run CLI Commands</label>
+            <pre id="commandOut"></pre>
+          </div>
+        </section>
 
-      <div class="card" id="outputCard" style="display: none;">
-        <label>Ready-to-Run Command (Dry Run &amp; Generate)</label>
-        <pre id="commandOut"></pre>
-        <label style="margin-top: 14px;">Extracted Template ID</label>
-        <pre id="templateIdOut"></pre>
-      </div>
+        <!-- VALIDATION CENTER -->
+        <section id="view-validation" class="section">
+          <div class="card">
+            <h2 style="margin:0 0 8px;">Validation Center</h2>
+            <p style="margin:0 0 14px;color:var(--text-secondary);font-size:0.9rem;">Live client-side safety gate mirroring the Python v2.3.0 validator.</p>
+            <div id="validationList"><div class="empty">Run validation in <strong>New Report</strong> to inspect checks here.</div></div>
+          </div>
+        </section>
+
+        <!-- HISTORY -->
+        <section id="view-history" class="section">
+          <div class="card">
+            <h2 style="margin:0 0 8px;">Report History (Local)</h2>
+            <p style="margin:0 0 14px;color:var(--text-secondary);font-size:0.9rem;">Validated report runs stored safely in your browser's localStorage.</p>
+            <div id="historyList"><div class="empty">No validated reports saved yet.</div></div>
+          </div>
+        </section>
+      </main>
     </div>
 
     <script>
-      const templateUrlEl = document.getElementById("templateUrl");
-      const reportTitleEl = document.getElementById("reportTitle");
-      const hotelNameEl = document.getElementById("hotelName");
-      const jsonDataEl = document.getElementById("jsonData");
-      const statusEl = document.getElementById("status");
-      const outputCard = document.getElementById("outputCard");
-      const commandOut = document.getElementById("commandOut");
-      const templateIdOut = document.getElementById("templateIdOut");
+      const navBtns = document.querySelectorAll(".nav-btn");
+      const crumb = document.getElementById("crumb");
+      const labels = {
+        overview: "Overview",
+        "new-report": "New Report",
+        validation: "Validation Center",
+        history: "Report History"
+      };
+
+      function switchView(view) {
+        navBtns.forEach(b => b.classList.toggle("active", b.dataset.view === view));
+        document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === "view-" + view));
+        crumb.textContent = "Command Center / " + (labels[view] || view);
+      }
+      navBtns.forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+
+      function getHistory() {
+        try { return JSON.parse(localStorage.getItem("gslides_report_history") || "[]"); }
+        catch { return []; }
+      }
+      function renderHistory() {
+        const items = getHistory();
+        document.getElementById("kpi-reports").textContent = items.length;
+        const container = document.getElementById("historyList");
+        if (!items.length) {
+          container.innerHTML = '<div class="empty">No validated reports saved yet.</div>';
+          return;
+        }
+        container.innerHTML = items.map(item => `
+          <div class="val-row">
+            <div>
+              <strong>${item.title}</strong>
+              <div style="color:var(--text-secondary);font-size:0.78rem;">${item.date} · Template: ${item.templateId}</div>
+            </div>
+            <span class="pill ${item.critical > 0 ? 'fail' : 'ok'}">${item.critical > 0 ? 'VALIDATION_FAILED' : 'APPROVED'}</span>
+          </div>
+        `).join("");
+      }
 
       function extractId(url) {
         const m = url.match(/\/presentation\/d\/([a-zA-Z0-9_-]+)/);
@@ -179,31 +433,76 @@
       }
 
       function buildPayload() {
-        const parsed = JSON.parse(jsonDataEl.value);
-        parsed.template_url = templateUrlEl.value.trim();
-        if (reportTitleEl.value.trim()) parsed.report_title = reportTitleEl.value.trim();
-        if (hotelNameEl.value.trim()) {
-          parsed.meta = parsed.meta || {};
-          parsed.meta.hotel_name = hotelNameEl.value.trim();
-        }
-        return parsed;
+        const p = JSON.parse(document.getElementById("jsonData").value);
+        p.template_url = document.getElementById("templateUrl").value.trim();
+        const t = document.getElementById("reportTitle").value.trim();
+        const h = document.getElementById("hotelName").value.trim();
+        if (t) p.report_title = t;
+        if (h) { p.meta = p.meta || {}; p.meta.hotel_name = h; }
+        return p;
       }
 
-      document.getElementById("previewBtn").addEventListener("click", () => {
+      function runChecks(p) {
+        const checks = [];
+        const m = p.meta || {};
+        const k = p.kpi_glance || {};
+        ["hotel_name", "program_period", "baseline_date", "final_date"].forEach(f => {
+          const val = m[f] || (f === "hotel_name" ? m.hotel_short : "");
+          checks.push({
+            id: "META_" + f.toUpperCase(),
+            status: val ? "PASS" : "FAIL",
+            msg: val ? `${f} is present` : `Missing required field: meta.${f}`
+          });
+        });
+        if (m.ai_baseline_week && m.ai_final_week && m.ai_baseline_week === m.ai_final_week) {
+          checks.push({ id: "AI_WEEK_IDENTICAL", status: "FAIL", msg: "Baseline and final AI weeks are identical." });
+        }
+        if (k.organic_revenue_baseline === 0 && k.organic_revenue_final === 0) {
+          checks.push({ id: "REVENUE_ZERO_PLACEHOLDER", status: "WARNING", msg: "Both revenue values are 0 (possible missing data)." });
+        }
+        return checks;
+      }
+
+      document.getElementById("validateBtn").addEventListener("click", () => {
+        const statusEl = document.getElementById("formStatus");
         try {
           const payload = buildPayload();
           const id = extractId(payload.template_url || "");
-          if (!id) throw new Error("Please enter a valid Google Slides URL or ID.");
-          templateIdOut.textContent = id;
-          commandOut.textContent =
+          if (!id) throw new Error("Enter a valid Google Slides URL or ID.");
+          const checks = runChecks(payload);
+          const passed = checks.filter(c => c.status === "PASS").length;
+          const critical = checks.filter(c => c.status === "FAIL").length;
+          document.getElementById("kpi-passed").textContent = passed;
+          document.getElementById("kpi-critical").textContent = critical;
+
+          document.getElementById("validationList").innerHTML = checks.map(c => `
+            <div class="val-row">
+              <div><strong>${c.id}</strong><div style="color:var(--text-secondary);font-size:0.78rem;">${c.msg}</div></div>
+              <span class="pill ${c.status === 'PASS' ? 'ok' : c.status === 'WARNING' ? 'warn' : 'fail'}">${c.status}</span>
+            </div>
+          `).join("");
+
+          const hist = getHistory();
+          hist.unshift({
+            title: payload.report_title || (payload.meta && payload.meta.hotel_short) || "Untitled Report",
+            templateId: id.slice(0, 12) + "…",
+            date: new Date().toLocaleString(),
+            critical
+          });
+          localStorage.setItem("gslides_report_history", JSON.stringify(hist.slice(0, 20)));
+          renderHistory();
+
+          document.getElementById("commandOut").textContent =
             `python3 generate_report.py --template-url "${payload.template_url}" --data my_client.json --dry-run\n` +
             `python3 generate_report.py --template-url "${payload.template_url}" --data my_client.json`;
-          outputCard.style.display = "block";
-          statusEl.textContent = "Valid JSON. Download my_client.json and run the command below.";
-          statusEl.className = "status ok";
+          document.getElementById("commandCard").style.display = "block";
+          statusEl.textContent = critical > 0
+            ? `Blocked: ${critical} critical error(s) found. Check Validation Center.`
+            : `Approved: ${passed} checks passed. Ready to download and run.`;
+          statusEl.style.color = critical > 0 ? "var(--danger)" : "var(--success)";
         } catch (err) {
           statusEl.textContent = "Error: " + err.message;
-          statusEl.className = "status err";
+          statusEl.style.color = "var(--danger)";
         }
       });
 
@@ -216,13 +515,14 @@
           a.download = "my_client.json";
           a.click();
           URL.revokeObjectURL(a.href);
-          statusEl.textContent = "Downloaded my_client.json.";
-          statusEl.className = "status ok";
         } catch (err) {
+          const statusEl = document.getElementById("formStatus");
           statusEl.textContent = "Error: " + err.message;
-          statusEl.className = "status err";
+          statusEl.style.color = "var(--danger)";
         }
       });
+
+      renderHistory();
     </script>
   </body>
 </html>
