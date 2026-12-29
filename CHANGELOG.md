@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.2.0 — Advanced SEO Analytics & Historical Comparison
+- Added `backend/analytics/seo_analytics.py`: `compute_ctr`, `compute_weighted_average_position`, and `compare_periods` using canonical `metrics.compute_change`.
+- Added `tests/test_analytics_v32.py` (39 total tests passing).
+
 ## v3.1.0 — Persistent SQLite Storage & Multi-Client Isolation
 - Added `backend/storage/sqlite_repository.py`: zero-dependency persistent repository (`clients` & `reports` tables, parameterized SQL, FK constraints, client-level isolation).
 - Added `tests/test_persistence_v31.py` verifying persistence across restarts and strict cross-client isolation (36 total tests passing).
