@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.2.0 — Enterprise Backend Core Upgrade
+- Added modular `backend/` architecture (`core/`, `processing/`, `integrations/`, `orchestration/`).
+- Added SSRF-safe URL validation, upload filename sanitization, and secret redaction (`backend/core/security.py`).
+- Added canonical metric alias normalization (`backend/processing/normalizer.py`).
+- Added provider-independent `BaseProviderAdapter`, `MockSEOAdapter`, and `AdapterRegistry` (`backend/integrations/`).
+- Added idempotent `JobManager`, `WorkflowState`, and `run_backend_pipeline()` (`backend/orchestration/`).
+- Added `INTEGRATION_GUIDE.md` and `tests/test_backend_v22.py` (20 total tests passing).
+
 ## v2.1.0 — Advanced Data Intelligence & Source Verification
 - Added `source_verifier.py`: compares reported metrics against authoritative source records (`VERIFIED`, `SOURCE_CONFLICT`, `MISSING_SOURCE`, `AI_UNVERIFIED`) and computes source coverage %.
 - Added `ai_insight_validator.py`: enforces supporting metric citations and checks directional consistency between AI narratives and verified metric directions.
