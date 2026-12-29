@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.8.0 — Migration Tooling & Production Readiness
+- Added `backend/storage/sqlite_to_postgres.py`: read-only SQLite snapshot export with count reconciliation for safe PostgreSQL/Supabase migration.
+- Added `tests/test_migration_v38.py` (43 total tests passing).
+- Bumped `/api/health` version to `3.8.0`.
+
 ## v3.7.0 — Client Management Service
 - Added `backend/clients/service.py`: `ClientService` backed by persistent `SQLiteReportRepository`.
 - Added `tests/test_clients_v37.py` (42 total tests passing).
