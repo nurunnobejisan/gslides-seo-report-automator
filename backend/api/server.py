@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Any, Dict, List, Tuple
 
@@ -22,6 +23,21 @@ from data_validator import validate_report_data
 CONFIG = AppConfig()
 JOB_MANAGER = JobManager()
 REPORT_HISTORY: List[Dict[str, Any]] = []
+REPORT_STORE: Dict[str, Dict[str, Any]] = {}
+
+DEFAULT_ALLOWED_ORIGINS = [
+    "https://gslides-seo-report-automator.vercel.app",
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+    "http://localhost:3000",
+]
+
+
+def get_allowed_origins() -> List[str]:
+    raw = os.getenv("ALLOWED_ORIGINS", "").strip()
+    if not raw:
+        return list(DEFAULT_ALLOWED_ORIGINS)
+    return [o.strip() for o in raw.split(",") if o.strip()]
 
 
 def handle_api_request(
@@ -31,7 +47,7 @@ def handle_api_request(
 ) -> Tuple[int, Dict[str, Any]]:
     """Pure request router (easy to unit test without opening a socket)."""
     if method == "GET" and path == "/api/health":
-        return 200, {"status": "ok", "version": "2.4.0", "env": CONFIG.env}
+        return 200, {"status": "ok", "version": "2.5.0", "env": CONFIG.env}
 
     if method == "GET" and path == "/api/metrics/dictionary":
         return 200, {"metrics": export_dictionary()}
@@ -41,6 +57,18 @@ def handle_api_request(
 
     if method == "GET" and path == "/api/history":
         return 200, {"reports": REPORT_HISTORY}
+
+    if method == "GET" and path.startswith("/api/report/"):
+        report_id = path.split("/api/report/", 1)[1].strip()
+        if report_id not in REPORT_STORE:
+            return 404, {"error": f"Report '{report_id}' not found."}
+        return 200, REPORT_STORE[report_id]
+
+    if method == "GET" and path.startswith("/api/jobs/"):
+        job_id = path.split("/api/jobs/", 1)[1].strip()
+        if job_id not in JOB_MANAGER._jobs:
+            return 404, {"error": f"Job '{job_id}' not found."}
+        return 200, {"job": JOB_MANAGER.to_dict(job_id)}
 
     if method == "POST" and path == "/api/validate":
         payload = body if isinstance(body, dict) else {}
@@ -55,17 +83,20 @@ def handle_api_request(
                 "pipeline": pipeline_res,
             }
         report_json = build_report_ready_json(payload)
+        job_id = pipeline_res["job"]["job_id"]
+        REPORT_STORE[job_id] = {"job": pipeline_res["job"], "report": report_json}
         REPORT_HISTORY.insert(
             0,
             {
-                "job_id": pipeline_res["job"]["job_id"],
+                "report_id": job_id,
+                "job_id": job_id,
                 "client_name": report_json["report_metadata"]["client_name"],
                 "reporting_period": report_json["report_metadata"]["reporting_period"],
                 "state": pipeline_res["job"]["state"],
                 "generated_at": report_json["report_metadata"]["generated_at"],
             },
         )
-        return 200, {"job": pipeline_res["job"], "report": report_json}
+        return 200, {"report_id": job_id, "job": pipeline_res["job"], "report": report_json}
 
     return 404, {"error": f"Route not found: {method} {path}"}
 
@@ -73,10 +104,15 @@ def handle_api_request(
 class AutomatorRequestHandler(BaseHTTPRequestHandler):
     def _send_json(self, status: int, data: Dict[str, Any]) -> None:
         raw = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        origin = (self.headers.get("Origin") or "").strip()
+        allowed = get_allowed_origins()
+
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
-        self.send_header("Access-Control-Allow-Origin", "*")
+        if origin in allowed:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.end_headers()

@@ -404,6 +404,15 @@
       }
       navBtns.forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
 
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
       function getHistory() {
         try { return JSON.parse(localStorage.getItem("gslides_report_history") || "[]"); }
         catch { return []; }
@@ -419,8 +428,8 @@
         container.innerHTML = items.map(item => `
           <div class="val-row">
             <div>
-              <strong>${item.title}</strong>
-              <div style="color:var(--text-secondary);font-size:0.78rem;">${item.date} · Template: ${item.templateId}</div>
+              <strong>${escapeHtml(item.title)}</strong>
+              <div style="color:var(--text-secondary);font-size:0.78rem;">${escapeHtml(item.date)} · Template: ${escapeHtml(item.templateId)}</div>
             </div>
             <span class="pill ${item.critical > 0 ? 'fail' : 'ok'}">${item.critical > 0 ? 'VALIDATION_FAILED' : 'APPROVED'}</span>
           </div>
@@ -477,8 +486,8 @@
 
           document.getElementById("validationList").innerHTML = checks.map(c => `
             <div class="val-row">
-              <div><strong>${c.id}</strong><div style="color:var(--text-secondary);font-size:0.78rem;">${c.msg}</div></div>
-              <span class="pill ${c.status === 'PASS' ? 'ok' : c.status === 'WARNING' ? 'warn' : 'fail'}">${c.status}</span>
+              <div><strong>${escapeHtml(c.id)}</strong><div style="color:var(--text-secondary);font-size:0.78rem;">${escapeHtml(c.msg)}</div></div>
+              <span class="pill ${c.status === 'PASS' ? 'ok' : c.status === 'WARNING' ? 'warn' : 'fail'}">${escapeHtml(c.status)}</span>
             </div>
           `).join("");
 

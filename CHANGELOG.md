@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.5.0 — P0 Security Fixes & Backend API Hardening
+- Fixed XSS escaping in `index.html` (`renderHistory()` and `validationList()`) using `escapeHtml()`.
+- Replaced open CORS wildcard (`*`) in `backend/api/server.py` with explicit `ALLOWED_ORIGINS` allowlist.
+- Added `GET /api/report/{report_id}` and `GET /api/jobs/{job_id}` endpoints backed by `REPORT_STORE` and `JOB_MANAGER`.
+- Added `BACKEND_DEPLOYMENT.md` documenting start command, health check, and environment variables.
+- Expanded API tests (25 total tests passing).
+
 ## v2.4.0 — Zero-Dependency Backend API Server & UI Integration Readiness
 - Added `backend/api/server.py`: pure-Python HTTP API exposing `/api/health`, `/api/metrics/dictionary`, `/api/blueprint`, `/api/history`, `POST /api/validate`, and `POST /api/report` with CORS and upload size limits.
 - Added `tests/test_api_v24.py` covering full API validation, `422` safety-gate blocking, `200` report generation, and history retrieval (24 total tests passing).
