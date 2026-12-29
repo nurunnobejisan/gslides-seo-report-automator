@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.7.0 — Client Management Service
+- Added `backend/clients/service.py`: `ClientService` backed by persistent `SQLiteReportRepository`.
+- Added `tests/test_clients_v37.py` (42 total tests passing).
+
 ## v3.6.0 — Motion System & Toast Feedback
 - Added `ANIMATION_SYSTEM.md` documenting motion tokens and reduced-motion rules.
 - Added animated toast notification system (`#toastBox` / `showToast`) in `index.html`.
