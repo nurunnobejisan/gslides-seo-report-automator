@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.3.0 — Reference-Based Intelligence & Backend Enhancement
+- Inspected all 8 reference presentations (6 accessible, 2 returning 403 Permission Denied) and documented findings in `REFERENCE_ANALYSIS.md`.
+- Added `backend/metrics/metric_dictionary.py`: centralized 10-metric SEO & AI Visibility dictionary.
+- Added `backend/reporting/report_blueprint.py`: configurable slide blueprint system supporting 10–16 slide variants.
+- Added `backend/intelligence/insight_engine.py`: deterministic, evidence-backed insight generator.
+- Added `backend/reporting/report_builder.py`: stable `schema_version: 2.3.0` report-ready JSON output builder.
+- Added `tests/test_v23_modules.py` (22 total tests passing).
+
 ## v2.2.0 — Enterprise Backend Core Upgrade
 - Added modular `backend/` architecture (`core/`, `processing/`, `integrations/`, `orchestration/`).
 - Added SSRF-safe URL validation, upload filename sanitization, and secret redaction (`backend/core/security.py`).
