@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.5.0 — Premium Animation & SVG Motion Upgrade
+- Added staggered KPI entrance animations (`kpiRise`), live pulsing status indicator (`livePulse`), glowing drag-over state (`.drag-active`), and animated inline SVG SEO intelligence sparkline (`spark-line` draw + `float-slow`) in `index.html`.
+- Zero external GIF/CDN dependencies; full `prefers-reduced-motion` support preserved.
+
 ## v3.4.0 — PostgreSQL Production Schema & Deployment Readiness
 - Added `backend/storage/postgres_schema.sql`: PostgreSQL / Supabase DDL (`clients`, `reports`, `normalized_metrics`, `background_jobs`, indexes, FK constraints).
 - Bumped `/api/health` version to `3.4.0` (41 total tests passing).

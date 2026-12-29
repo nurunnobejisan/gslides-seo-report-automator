@@ -265,6 +265,64 @@
         color: var(--text-secondary);
         font-size: 0.9rem;
       }
+      /* v3.5.0 Premium Motion & Animated SVG System */
+      .kpi-grid .card {
+        opacity: 0;
+        transform: translateY(10px);
+        animation: kpiRise var(--transition-slow) forwards;
+      }
+      .kpi-grid .card:nth-child(2) { animation-delay: 80ms; }
+      .kpi-grid .card:nth-child(3) { animation-delay: 160ms; }
+      .kpi-grid .card:nth-child(4) { animation-delay: 240ms; }
+      @keyframes kpiRise {
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .live-dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--success);
+        box-shadow: 0 0 0 0 rgba(22, 163, 106, 0.5);
+        animation: livePulse 2s ease-out infinite;
+      }
+      @keyframes livePulse {
+        0% { box-shadow: 0 0 0 0 rgba(22, 163, 106, 0.45); }
+        70% { box-shadow: 0 0 0 8px rgba(22, 163, 106, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(22, 163, 106, 0); }
+      }
+      .spark-line {
+        stroke-dasharray: 220;
+        stroke-dashoffset: 220;
+        animation: drawLine 1.2s var(--transition-slow) 200ms forwards;
+      }
+      @keyframes drawLine {
+        to { stroke-dashoffset: 0; }
+      }
+      .float-slow {
+        animation: floatSlow 5.5s ease-in-out infinite;
+      }
+      @keyframes floatSlow {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-5px); }
+      }
+      #dropZone {
+        transition: border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-normal);
+      }
+      #dropZone.drag-active {
+        border-color: var(--primary) !important;
+        background: rgba(101, 88, 211, 0.08) !important;
+        box-shadow: 0 0 0 4px rgba(101, 88, 211, 0.14);
+      }
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.3fr 0.7fr;
+        gap: 24px;
+        align-items: center;
+      }
+      @media (max-width: 780px) {
+        .hero-grid { grid-template-columns: 1fr; }
+      }
     </style>
   </head>
   <body>
@@ -287,18 +345,41 @@
       <main class="main">
         <div class="topbar">
           <div class="crumb" id="crumb">Command Center / Overview</div>
-          <span class="pill ok">● Backend Ready</span>
+          <span class="pill ok"><span class="live-dot"></span> Backend Ready</span>
         </div>
 
         <!-- OVERVIEW -->
         <section id="view-overview" class="section active">
           <div class="hero">
-            <span class="pill">AI COMMAND CENTER · v2.3.0</span>
-            <h1>Your SEO Intelligence, Orchestrated.</h1>
-            <p>Transform fragmented SEO data into evidence-driven insights and presentation-ready Google Slides reports — with zero fabricated metrics.</p>
-            <div class="actions">
-              <button class="btn btn-primary" onclick="switchView('new-report')">New Report</button>
-              <button class="btn btn-secondary" onclick="switchView('history')">View Reports</button>
+            <div class="hero-grid">
+              <div>
+                <span class="pill">AI COMMAND CENTER · v3.5.0</span>
+                <h1>Your SEO Intelligence, Orchestrated.</h1>
+                <p>Transform fragmented SEO data into evidence-driven insights and presentation-ready Google Slides reports — with zero fabricated metrics.</p>
+                <div class="actions">
+                  <button class="btn btn-primary" onclick="switchView('new-report')">New Report</button>
+                  <button class="btn btn-secondary" onclick="switchView('history')">View Reports</button>
+                </div>
+              </div>
+              <div class="float-slow" aria-hidden="true" style="display:flex;justify-content:center;">
+                <svg viewBox="0 0 260 150" width="100%" style="max-width:260px;">
+                  <defs>
+                    <linearGradient id="seoGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#6558D3"/>
+                      <stop offset="100%" stop-color="#4385F5"/>
+                    </linearGradient>
+                  </defs>
+                  <rect x="6" y="6" width="248" height="138" rx="16" fill="#FFFFFF" stroke="#E6EAF0"/>
+                  <line x1="24" y1="42" x2="236" y2="42" stroke="#F1F3F9"/>
+                  <line x1="24" y1="76" x2="236" y2="76" stroke="#F1F3F9"/>
+                  <line x1="24" y1="110" x2="236" y2="110" stroke="#F1F3F9"/>
+                  <path class="spark-line" d="M24 110 C60 104, 78 68, 118 74 C156 80, 178 44, 236 32" fill="none" stroke="url(#seoGrad)" stroke-width="3.2" stroke-linecap="round"/>
+                  <circle cx="236" cy="32" r="5" fill="#16A36A"/>
+                  <rect x="24" y="18" width="66" height="8" rx="4" fill="#ECEFF7"/>
+                  <rect x="24" y="122" width="48" height="7" rx="3.5" fill="#ECEFF7"/>
+                  <rect x="82" y="122" width="38" height="7" rx="3.5" fill="rgba(101,88,211,0.18)"/>
+                </svg>
+              </div>
             </div>
           </div>
 
@@ -680,11 +761,11 @@
 
       dropZone.addEventListener("click", () => fileInput.click());
       fileInput.addEventListener("change", e => handleFiles(e.target.files));
-      dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.style.borderColor = "var(--secondary)"; });
-      dropZone.addEventListener("dragleave", () => { dropZone.style.borderColor = "rgba(121,101,255,0.48)"; });
+      dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("drag-active"); });
+      dropZone.addEventListener("dragleave", () => { dropZone.classList.remove("drag-active"); });
       dropZone.addEventListener("drop", e => {
         e.preventDefault();
-        dropZone.style.borderColor = "rgba(121,101,255,0.48)";
+        dropZone.classList.remove("drag-active");
         handleFiles(e.dataTransfer.files);
       });
 
