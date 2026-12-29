@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.1.0 — Advanced Data Intelligence & Source Verification
+- Added `source_verifier.py`: compares reported metrics against authoritative source records (`VERIFIED`, `SOURCE_CONFLICT`, `MISSING_SOURCE`, `AI_UNVERIFIED`) and computes source coverage %.
+- Added `ai_insight_validator.py`: enforces supporting metric citations and checks directional consistency between AI narratives and verified metric directions.
+- Added `historical_validator.py`: detects duplicate historical periods and flags unusual period-over-period swings (`REQUIRES_REVIEW`) without auto-rejecting legitimate business changes.
+- Added `tests/test_v21_modules.py` (16 total tests passing).
+
 ## v2.0.0 — Data Accuracy, Validation & Verification Engine
 - Added `metrics.py`: single-source-of-truth calculation engine (null/div-by-zero safe, prevents `-0 pts` / `-0%`, computes work totals and SoV sums).
 - Added `data_provenance.py`: source traceability ledger separating `VERIFIED DATA`, `CALCULATED DATA`, `UNVERIFIED DATA`, `AI-GENERATED INTERPRETATIONS`, and `MANUAL INPUT`.
