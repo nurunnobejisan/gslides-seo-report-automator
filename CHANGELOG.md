@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.11.0 — End-to-End SEO Data Processing & Intelligence Engine
+- Added `tests/test_e2e_v211.py`: full 7-file client acceptance test verifying real CSV/XLSX extraction, smart checklist (`5/5 required DONE`, `100%`), duplicate-safe merging, `POST /api/report`, and `GET /api/report/{report_id}`.
+- Bumped API health version to `2.11.0` (35 total tests passing).
+
 ## v2.10.0 — Integrated Auto-Updating SEO Data Checklist
 - Added **SEO DATA REQUIREMENTS & UPLOAD STATUS** checklist directly below the drag-and-drop uploader and above `Client Data (JSON)` in `index.html`.
 - Automatically updates required/optional counts, progress bar, and per-item status (`MATCHED` / `MISSING` / `OPTIONAL`) whenever files are dropped, selected, or removed.
