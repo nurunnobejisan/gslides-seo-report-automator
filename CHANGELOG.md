@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.4.0 — PostgreSQL Production Schema & Deployment Readiness
+- Added `backend/storage/postgres_schema.sql`: PostgreSQL / Supabase DDL (`clients`, `reports`, `normalized_metrics`, `background_jobs`, indexes, FK constraints).
+- Bumped `/api/health` version to `3.4.0` (41 total tests passing).
+
 ## v3.3.0 — AI SEO Intelligence, Opportunities & Recommendations
 - Added `backend/intelligence/opportunity_engine.py`: deterministic opportunity & anomaly detection (`CTR_OPTIMIZATION`, `STRIKING_DISTANCE_KEYWORD`, `TRAFFIC_DECLINE_ANOMALY`, `BACKLINK_DROP`).
 - Added `tests/test_intelligence_v33.py` (41 total tests passing).

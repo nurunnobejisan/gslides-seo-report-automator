@@ -48,7 +48,7 @@ def handle_api_request(
 ) -> Tuple[int, Dict[str, Any]]:
     """Pure request router (easy to unit test without opening a socket)."""
     if method == "GET" and path == "/api/health":
-        return 200, {"status": "ok", "version": "3.1.0", "env": CONFIG.env}
+        return 200, {"status": "ok", "version": "3.4.0", "env": CONFIG.env}
 
     if method == "GET" and path == "/api/requirements":
         return 200, {"requirements": export_requirements()}
