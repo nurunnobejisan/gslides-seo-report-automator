@@ -7,20 +7,28 @@
     <meta name="description" content="Transform fragmented SEO data into evidence-driven insights and presentation-ready Google Slides reports." />
     <style>
       :root {
-        --background: #080B14;
-        --surface: #101625;
-        --surface-elevated: #151E30;
-        --surface-hover: #1B2740;
-        --primary: #7965FF;
-        --secondary: #39B8FF;
-        --accent: #A78BFA;
-        --success: #28D7A0;
-        --warning: #F5B94C;
-        --danger: #FF647C;
-        --text-primary: #F4F6FC;
-        --text-secondary: #9AA8BD;
-        --border: rgba(148, 163, 184, 0.14);
+        /* Light Theme Color System (v2.11.1) */
+        --background: #F7F8FC;
+        --surface: #FFFFFF;
+        --surface-elevated: #F1F3F9;
+        --surface-hover: #ECEFF7;
+        --primary: #6558D3;
+        --secondary: #4385F5;
+        --accent: #6558D3;
+        --success: #16A36A;
+        --warning: #E9A23B;
+        --danger: #DC5555;
+        --text-primary: #182230;
+        --text-secondary: #64748B;
+        --border: #E6EAF0;
         --radius: 14px;
+        /* Motion Tokens */
+        --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+        --transition-normal: 250ms cubic-bezier(0.22, 1, 0.36, 1);
+        --transition-smooth: 350ms cubic-bezier(0.22, 1, 0.36, 1);
+        --transition-slow: 500ms cubic-bezier(0.22, 1, 0.36, 1);
+        --shadow-sm: 0 1px 2px rgba(24, 34, 48, 0.04);
+        --shadow-md: 0 8px 24px rgba(24, 34, 48, 0.06);
       }
       * { box-sizing: border-box; }
       html, body {
@@ -35,18 +43,12 @@
       body::before {
         content: "";
         position: fixed;
-        inset: -20%;
+        inset: -10%;
         pointer-events: none;
         background:
-          radial-gradient(circle at 18% 15%, rgba(121, 101, 255, 0.16), transparent 36%),
-          radial-gradient(circle at 82% 20%, rgba(57, 184, 255, 0.12), transparent 38%),
-          radial-gradient(circle at 50% 88%, rgba(167, 139, 250, 0.08), transparent 42%);
-        animation: ambient 18s ease-in-out infinite alternate;
+          radial-gradient(circle at 12% 10%, rgba(101, 88, 211, 0.06), transparent 34%),
+          radial-gradient(circle at 88% 12%, rgba(67, 133, 245, 0.06), transparent 36%);
         z-index: 0;
-      }
-      @keyframes ambient {
-        0% { transform: translate3d(0, 0, 0) scale(1); }
-        100% { transform: translate3d(-1.5%, 1.2%, 0) scale(1.04); }
       }
       @media (prefers-reduced-motion: reduce) {
         body::before, * { animation: none !important; transition: none !important; }
@@ -63,13 +65,12 @@
         .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
       }
       .sidebar {
-        background: rgba(16, 22, 37, 0.86);
-        backdrop-filter: blur(14px);
+        background: var(--surface);
         border-right: 1px solid var(--border);
         padding: 20px 14px;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 4px;
       }
       .brand {
         display: flex;
@@ -79,6 +80,7 @@
         font-weight: 700;
         font-size: 0.96rem;
         letter-spacing: -0.01em;
+        color: var(--text-primary);
       }
       .brand-dot {
         width: 28px;
@@ -90,7 +92,7 @@
         font-size: 0.78rem;
         color: #fff;
         font-weight: 800;
-        box-shadow: 0 0 20px rgba(121, 101, 255, 0.35);
+        box-shadow: 0 4px 14px rgba(101, 88, 211, 0.25);
       }
       .nav-btn {
         display: flex;
@@ -106,20 +108,21 @@
         font-weight: 500;
         cursor: pointer;
         text-align: left;
-        transition: all 180ms ease;
+        transition: all var(--transition-fast);
       }
-      .nav-btn:hover { background: var(--surface-hover); color: var(--text-primary); }
+      .nav-btn:hover { background: var(--surface-elevated); color: var(--text-primary); }
       .nav-btn.active {
-        background: rgba(121, 101, 255, 0.14);
-        border-color: rgba(121, 101, 255, 0.35);
-        color: var(--text-primary);
+        background: rgba(101, 88, 211, 0.08);
+        border-color: rgba(101, 88, 211, 0.18);
+        color: var(--primary);
+        font-weight: 600;
       }
       .sidebar-foot {
         margin-top: auto;
         padding: 12px;
         border-radius: 10px;
         border: 1px solid var(--border);
-        background: rgba(8, 11, 20, 0.55);
+        background: var(--surface-elevated);
         font-size: 0.78rem;
         color: var(--text-secondary);
       }
@@ -146,23 +149,23 @@
         background: var(--surface);
         color: var(--text-secondary);
       }
-      .pill.ok { color: var(--success); border-color: rgba(40, 215, 160, 0.32); }
-      .pill.warn { color: var(--warning); border-color: rgba(245, 185, 76, 0.32); }
-      .pill.fail { color: var(--danger); border-color: rgba(255, 100, 124, 0.32); }
+      .pill.ok { color: var(--success); border-color: rgba(22, 163, 106, 0.28); background: rgba(22, 163, 106, 0.06); }
+      .pill.warn { color: #B47412; border-color: rgba(233, 162, 59, 0.35); background: rgba(233, 162, 59, 0.08); }
+      .pill.fail { color: var(--danger); border-color: rgba(220, 85, 85, 0.3); background: rgba(220, 85, 85, 0.06); }
       .hero {
         border: 1px solid var(--border);
         border-radius: 20px;
         padding: 36px 32px;
-        background: linear-gradient(145deg, rgba(21, 30, 48, 0.86), rgba(16, 22, 37, 0.78));
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+        background: linear-gradient(135deg, #FFFFFF 0%, #F5F7FE 100%);
+        box-shadow: var(--shadow-md);
         margin-bottom: 24px;
       }
       .hero h1 {
         margin: 12px 0 10px;
-        font-size: clamp(1.8rem, 3.2vw, 2.7rem);
+        font-size: clamp(1.8rem, 3.2vw, 2.55rem);
         letter-spacing: -0.03em;
-        line-height: 1.12;
-        background: linear-gradient(90deg, #F4F6FC, #C4B5FD, #7DD3FC);
+        line-height: 1.14;
+        background: linear-gradient(90deg, #182230, #6558D3, #4385F5);
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
@@ -172,23 +175,26 @@
       .btn {
         border: 1px solid transparent;
         border-radius: 10px;
-        padding: 11px 18px;
+        padding: 10px 18px;
         font-weight: 600;
         font-size: 0.9rem;
         cursor: pointer;
-        transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+        transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
       }
       .btn:hover { transform: translateY(-1px); }
+      .btn:active { transform: translateY(0); }
       .btn-primary {
-        background: linear-gradient(135deg, var(--primary), #5B4BFF);
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
         color: #fff;
-        box-shadow: 0 10px 26px rgba(121, 101, 255, 0.32);
+        box-shadow: 0 6px 18px rgba(101, 88, 211, 0.24);
       }
       .btn-secondary {
-        background: var(--surface-elevated);
+        background: var(--surface);
         border-color: var(--border);
         color: var(--text-primary);
+        box-shadow: var(--shadow-sm);
       }
+      .btn-secondary:hover { background: var(--surface-elevated); }
       .kpi-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -196,41 +202,48 @@
         margin-bottom: 22px;
       }
       .card {
-        background: rgba(16, 22, 37, 0.88);
+        background: var(--surface);
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        padding: 18px;
-        transition: border-color 180ms ease, transform 180ms ease;
+        padding: 20px;
+        box-shadow: var(--shadow-sm);
+        transition: border-color var(--transition-normal), box-shadow var(--transition-normal), transform var(--transition-normal);
       }
-      .card:hover { border-color: rgba(121, 101, 255, 0.42); }
+      .card:hover { border-color: rgba(101, 88, 211, 0.28); box-shadow: var(--shadow-md); }
       .kpi-label { color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 8px; }
-      .kpi-val { font-size: 1.85rem; font-weight: 700; letter-spacing: -0.02em; }
+      .kpi-val { font-size: 1.85rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); }
       .kpi-sub { color: var(--text-secondary); font-size: 0.76rem; margin-top: 4px; }
-      .section { display: none; animation: fadeIn 220ms ease; }
+      .section { display: none; animation: fadeIn var(--transition-smooth); }
       .section.active { display: block; }
-      @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
       label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); margin: 12px 0 6px; }
       input[type="text"], textarea {
         width: 100%;
-        background: #080B14;
+        background: var(--surface);
         color: var(--text-primary);
         border: 1px solid var(--border);
         border-radius: 10px;
         padding: 10px 12px;
         font-size: 0.88rem;
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+      }
+      input[type="text"]:focus, textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(101, 88, 211, 0.12);
       }
       textarea { min-height: 220px; resize: vertical; }
       .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
       @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
       pre {
-        background: #080B14;
+        background: #F8FAFC;
         border: 1px solid var(--border);
         border-radius: 10px;
         padding: 14px;
         overflow-x: auto;
         font-size: 0.82rem;
-        color: #CBD5E1;
+        color: #1E293B;
       }
       .val-row {
         display: flex;
@@ -243,7 +256,9 @@
         background: var(--surface-elevated);
         margin-bottom: 8px;
         font-size: 0.86rem;
+        transition: background var(--transition-fast), border-color var(--transition-fast);
       }
+      .val-row:hover { background: var(--surface-hover); }
       .empty {
         text-align: center;
         padding: 36px 20px;
@@ -338,10 +353,10 @@
             <div id="fileList" style="margin-top:10px;"></div>
 
             <!-- SEO DATA REQUIREMENTS & UPLOAD STATUS CHECKLIST (v2.10.0) -->
-            <div id="checklistPanel" style="margin-top:16px;border:1px solid var(--border);border-radius:12px;padding:16px;background:rgba(16,22,37,0.72);">
+            <div id="checklistPanel" style="margin-top:16px;border:1px solid var(--border);border-radius:12px;padding:16px;background:var(--surface);">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
                 <div>
-                  <div style="font-weight:700;font-size:0.86rem;letter-spacing:0.03em;color:#E2E8F0;">SEO DATA REQUIREMENTS &amp; UPLOAD STATUS</div>
+                  <div style="font-weight:700;font-size:0.86rem;letter-spacing:0.03em;color:var(--text-primary);">SEO DATA REQUIREMENTS &amp; UPLOAD STATUS</div>
                   <div style="color:var(--text-secondary);font-size:0.78rem;margin-top:2px;">Upload your SEO files above. We'll automatically identify, track, and update each requirement.</div>
                 </div>
                 <span class="pill" id="checklistPct">0% Required</span>

@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.11.1 — Premium White UI & Advanced Motion System
+- Transformed `index.html` to a clean white/light enterprise SaaS palette (`#FFFFFF`, `#F7F8FC`, `#F1F3F9`, `#182230`, `#64748B`, `#E6EAF0`, `#6558D3`, `#4385F5`, `#16A36A`, `#E9A23B`, `#DC5555`).
+- Added reusable CSS motion tokens (`--transition-fast`, `--transition-normal`, `--transition-smooth`, `--transition-slow`) and smooth hover/focus/page transitions while preserving `prefers-reduced-motion`.
+- Preserved all v2.11.0 backend functionality, uploader, and auto-updating SEO data checklist.
+
 ## v2.11.0 — End-to-End SEO Data Processing & Intelligence Engine
 - Added `tests/test_e2e_v211.py`: full 7-file client acceptance test verifying real CSV/XLSX extraction, smart checklist (`5/5 required DONE`, `100%`), duplicate-safe merging, `POST /api/report`, and `GET /api/report/{report_id}`.
 - Bumped API health version to `2.11.0` (35 total tests passing).
