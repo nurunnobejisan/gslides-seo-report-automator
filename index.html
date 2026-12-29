@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GSlides SEO &amp; AI Visibility Report Automator</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --border: #334155;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --accent-hover: #0ea5e9;
+        --ok: #22c55e;
+        --err: #ef4444;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+        padding: 32px 16px;
+      }
+      .container { max-width: 920px; margin: 0 auto; }
+      h1 { font-size: 1.75rem; margin: 0 0 6px; }
+      .subtitle { color: var(--muted); margin: 0 0 24px; font-size: 0.95rem; }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 18px;
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.88rem;
+        margin-bottom: 6px;
+        color: #e2e8f0;
+      }
+      input[type="text"], textarea {
+        width: 100%;
+        background: #0b1120;
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 0.9rem;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      textarea { min-height: 220px; resize: vertical; }
+      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+      @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+      .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+      button {
+        border: none;
+        border-radius: 8px;
+        padding: 10px 16px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        background: var(--accent);
+        color: #0b1120;
+      }
+      button:hover { background: var(--accent-hover); }
+      button.secondary {
+        background: #334155;
+        color: var(--text);
+      }
+      .status {
+        margin-top: 12px;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      .status.ok { color: var(--ok); }
+      .status.err { color: var(--err); }
+      pre {
+        background: #0b1120;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 14px;
+        overflow-x: auto;
+        font-size: 0.82rem;
+        margin: 10px 0 0;
+        color: #cbd5e1;
+      }
+      .badge {
+        display: inline-block;
+        background: #0c4a6e;
+        color: #7dd3fc;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+        letter-spacing: 0.04em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <span class="badge">HALF-AUTOMATION · VERCEL PREVIEW</span>
+      <h1>GSlides SEO &amp; AI Visibility Report Automator</h1>
+      <p class="subtitle">
+        Paste your dummy Google Slides template URL and client data JSON, then generate the CLI command or batch payload.
+      </p>
+
+      <div class="card">
+        <label for="templateUrl">Google Slides Template URL</label>
+        <input
+          id="templateUrl"
+          type="text"
+          value="https://docs.google.com/presentation/d/1kVWqcJLwxsPbpk6oSXebqrK1vtASkW0HRldZsD1ShUE/edit?usp=sharing"
+        />
+
+        <div class="row">
+          <div>
+            <label for="reportTitle">New Report Title</label>
+            <input id="reportTitle" type="text" placeholder="Client Hotel - Final SEO & AI Visibility Report" />
+          </div>
+          <div>
+            <label for="hotelName">Hotel / Client Name</label>
+            <input id="hotelName" type="text" placeholder="GRAND HOTEL DOWNTOWN" />
+          </div>
+        </div>
+
+        <label for="jsonData" style="margin-top: 14px;">Client Data (JSON)</label>
+        <textarea id="jsonData">{
+  "meta": {
+    "badge_top": "FINAL REPORT",
+    "brand_line": "BRAND.COM · HOTEL BRAND",
+    "hotel_short": "Grand Hotel Downtown",
+    "program_period": "January 1, 2026 – December 31, 2026"
+  },
+  "kpi_glance": {
+    "organic_revenue_baseline": 38100,
+    "organic_revenue_final": 44200,
+    "headline": "Grand Hotel Downtown after 12 months: est. organic traffic up 24% and AI visibility up 18 pts"
+  },
+  "work_completed": {
+    "pages_optimized": 16,
+    "titles_metas_updated": 20,
+    "links_secured": 42
+  }
+}</textarea>
+
+        <div class="actions">
+          <button id="previewBtn">Validate &amp; Build Command</button>
+          <button id="downloadBtn" class="secondary">Download my_client.json</button>
+        </div>
+        <div id="status" class="status"></div>
+      </div>
+
+      <div class="card" id="outputCard" style="display: none;">
+        <label>Ready-to-Run Command (Dry Run &amp; Generate)</label>
+        <pre id="commandOut"></pre>
+        <label style="margin-top: 14px;">Extracted Template ID</label>
+        <pre id="templateIdOut"></pre>
+      </div>
+    </div>
+
+    <script>
+      const templateUrlEl = document.getElementById("templateUrl");
+      const reportTitleEl = document.getElementById("reportTitle");
+      const hotelNameEl = document.getElementById("hotelName");
+      const jsonDataEl = document.getElementById("jsonData");
+      const statusEl = document.getElementById("status");
+      const outputCard = document.getElementById("outputCard");
+      const commandOut = document.getElementById("commandOut");
+      const templateIdOut = document.getElementById("templateIdOut");
+
+      function extractId(url) {
+        const m = url.match(/\/presentation\/d\/([a-zA-Z0-9_-]+)/);
+        return m ? m[1] : url.trim();
+      }
+
+      function buildPayload() {
+        const parsed = JSON.parse(jsonDataEl.value);
+        parsed.template_url = templateUrlEl.value.trim();
+        if (reportTitleEl.value.trim()) parsed.report_title = reportTitleEl.value.trim();
+        if (hotelNameEl.value.trim()) {
+          parsed.meta = parsed.meta || {};
+          parsed.meta.hotel_name = hotelNameEl.value.trim();
+        }
+        return parsed;
+      }
+
+      document.getElementById("previewBtn").addEventListener("click", () => {
+        try {
+          const payload = buildPayload();
+          const id = extractId(payload.template_url || "");
+          if (!id) throw new Error("Please enter a valid Google Slides URL or ID.");
+          templateIdOut.textContent = id;
+          commandOut.textContent =
+            `python3 generate_report.py --template-url "${payload.template_url}" --data my_client.json --dry-run\n` +
+            `python3 generate_report.py --template-url "${payload.template_url}" --data my_client.json`;
+          outputCard.style.display = "block";
+          statusEl.textContent = "Valid JSON. Download my_client.json and run the command below.";
+          statusEl.className = "status ok";
+        } catch (err) {
+          statusEl.textContent = "Error: " + err.message;
+          statusEl.className = "status err";
+        }
+      });
+
+      document.getElementById("downloadBtn").addEventListener("click", () => {
+        try {
+          const payload = buildPayload();
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "my_client.json";
+          a.click();
+          URL.revokeObjectURL(a.href);
+          statusEl.textContent = "Downloaded my_client.json.";
+          statusEl.className = "status ok";
+        } catch (err) {
+          statusEl.textContent = "Error: " + err.message;
+          statusEl.className = "status err";
+        }
+      });
+    </script>
+  </body>
+</html>
