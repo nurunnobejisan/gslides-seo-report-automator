@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.4.0 — Zero-Dependency Backend API Server & UI Integration Readiness
+- Added `backend/api/server.py`: pure-Python HTTP API exposing `/api/health`, `/api/metrics/dictionary`, `/api/blueprint`, `/api/history`, `POST /api/validate`, and `POST /api/report` with CORS and upload size limits.
+- Added `tests/test_api_v24.py` covering full API validation, `422` safety-gate blocking, `200` report generation, and history retrieval (24 total tests passing).
+
 ## v2.3.0 — Reference-Based Intelligence & Backend Enhancement
 - Inspected all 8 reference presentations (6 accessible, 2 returning 403 Permission Denied) and documented findings in `REFERENCE_ANALYSIS.md`.
 - Added `backend/metrics/metric_dictionary.py`: centralized 10-metric SEO & AI Visibility dictionary.
