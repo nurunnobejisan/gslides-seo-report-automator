@@ -1,5 +1,10 @@
 # Changelog
 
+## v5.17.0 — Real `New & Lost Referring Domains by Month` (AS 6+) Diverging Chart
+- Upgraded `extract_backlinks()` in `auto_build_report.py` to compute real 12-month **`new_lost_monthly`** counts (`AS >= 6`, `baseline_month`, `baseline_count`, `new`, `lost`) directly from SEMrush `First seen` / `Last seen` columns.
+- Added `_add_new_lost_ref_domains_chart()` in `backend/reporting/pptx_exporter.py` rendering the exact diverging stacked column chart (`New` positive indigo `#6366F1`, `Lost` negative coral `#F06E6E`, white centered labels) on **Slide 8 (`LINK AUTHORITY`)** for every future client deck.
+- Added `tests/test_v517_new_lost_refdomains.py` (87 total tests passing) and bumped `/api/health` to `5.17.0`.
+
 ## v5.16.0 — Slide 4 Mobile Dual-Chart SEMrush Trend Template
 - Upgraded Slide 4 (`ORGANIC TREND · MOBILE · LAST 24 MONTHS`) in `backend/reporting/pptx_exporter.py` to render the full-width dual SEMrush chart (`Estimated Traffic Trend` area on top + `Organic Keywords Trend` stacked bar on bottom + vertical purple `Baseline` / `Final` markers) whenever `mobile_trend` monthly series are provided.
 - Strictly keeps the honest `NOT AVAILABLE` card when no mobile-only export is uploaded (never duplicates desktop traffic onto mobile).

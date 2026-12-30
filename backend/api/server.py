@@ -85,7 +85,7 @@ def handle_api_request(
         oauth_client_id = get_oauth_client_id()
         return 200, {
             "status": "ok",
-            "version": "5.16.0",
+            "version": "5.17.0",
             "env": CONFIG.env,
             "gslides_configured": gslides_is_configured(),
             "oauth_configured": bool(oauth_client_id),

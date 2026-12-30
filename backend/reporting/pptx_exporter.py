@@ -397,6 +397,55 @@ def _add_marker_line_with_pill(
     _add_pill(slide, px, y_top - 0.02, pill_w, pill_h, label, WHITE, PURPLE, size=9)
 
 
+def _add_new_lost_ref_domains_chart(
+    slide: Any,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    months: List[str],
+    new_vals: List[int],
+    lost_vals: List[int],
+) -> Any:
+    """Native editable diverging stacked column chart (New = +indigo, Lost = -coral)."""
+    chart_data = CategoryChartData()
+    chart_data.categories = months
+    chart_data.add_series("Lost", [-abs(int(v)) for v in lost_vals])
+    chart_data.add_series("New", [abs(int(v)) for v in new_vals])
+    chart = slide.shapes.add_chart(
+        XL_CHART_TYPE.COLUMN_STACKED, Inches(x), Inches(y), Inches(w), Inches(h), chart_data
+    ).chart
+    chart.has_title = False
+    chart.has_legend = True
+    chart.legend.position = XL_LEGEND_POSITION.TOP
+    chart.legend.include_in_layout = False
+    chart.legend.font.size = Pt(8)
+    try:
+        chart.plots[0].gap_width = 75
+    except Exception:
+        pass
+    colors = [RGBColor(0xF0, 0x6E, 0x6E), RGBColor(0x63, 0x66, 0xF1)]  # Lost coral, New indigo
+    for idx, col in enumerate(colors):
+        s = chart.series[idx]
+        s.format.fill.solid()
+        s.format.fill.fore_color.rgb = col
+        s.format.line.fill.background()
+        s.has_data_labels = True
+        dl = s.data_labels
+        dl.font.size = Pt(7)
+        dl.font.bold = True
+        dl.font.color.rgb = WHITE
+        dl.number_format = "#,##0;#,##0;\"\""
+    chart.value_axis.has_major_gridlines = True
+    chart.value_axis.major_gridlines.format.line.color.rgb = BORDER
+    chart.value_axis.tick_labels.font.size = Pt(7)
+    chart.value_axis.tick_labels.font.color.rgb = MUTED
+    chart.category_axis.tick_labels.font.size = Pt(7)
+    chart.category_axis.tick_labels.font.color.rgb = DARK
+    chart.category_axis.has_major_gridlines = False
+    return chart
+
+
 def _slugify(name: str) -> str:
     slug = re.sub(r"[^a-zA-Z0-9]+", "_", (name or "client").strip()).strip("_").lower()
     return slug or "client"
@@ -806,19 +855,41 @@ def build_pptx_bytes(
         f"SEMrush rating: {as_label}" if as_score is not None else "Not in uploaded PDF",
         "● Snapshot" if as_score is not None else "● NOT AVAILABLE", "neutral",
     )
-    _add_rect(s8, 0.6, 3.55, 5.9, 3.05, WHITE, BORDER)
-    _add_text(s8, 0.85, 3.72, 5.4, 0.28, "LINK QUALITY BREAKDOWN", size=9, bold=True, color=ACCENT)
-    _style_table(s8, 0.85, 4.1, 5.4, 1.75, ["Type", "Start", "Final"], [["Relevant", "–", "–"], ["Neutral", "–", "–"], ["Spam", "–", "–"]], [2.6, 1.4, 1.4], font_size=10)
-    _add_text(s8, 0.85, 6.02, 5.4, 0.35, "Link quality breakdown: NOT AVAILABLE (not in export).", size=9, color=MUTED)
+    _add_rect(s8, 0.6, 3.55, 3.3, 3.05, WHITE, BORDER)
+    _add_text(s8, 0.80, 3.70, 2.9, 0.24, "LINK QUALITY BREAKDOWN", size=8, bold=True, color=ACCENT)
+    _style_table(s8, 0.80, 4.02, 2.9, 1.72, ["Type", "Start", "Final"], [["Relevant", "–", "–"], ["Neutral", "–", "–"], ["Spam", "–", "–"]], [1.3, 0.8, 0.8], font_size=9)
+    _add_text(s8, 0.80, 5.92, 2.9, 0.45, "Link quality breakdown: NOT AVAILABLE (not in export).", size=8, color=MUTED)
 
-    _add_rect(s8, 6.8, 3.55, 5.93, 3.05, WHITE, BORDER)
-    _add_text(s8, 7.05, 3.72, 5.4, 0.28, "FROM OUR OUTREACH", size=9, bold=True, color=ACCENT)
+    _add_rect(s8, 4.10, 3.55, 3.0, 3.05, WHITE, BORDER)
+    _add_text(s8, 4.30, 3.70, 2.6, 0.24, "FROM OUR OUTREACH", size=8, bold=True, color=ACCENT)
     _style_table(
-        s8, 7.05, 4.1, 5.4, 2.05, ["Outreach Metric", "Status"],
-        [["Sites contacted", "N/A"], ["Completed", "N/A"], ["Awaiting response", "N/A"], ["Declined / Paid", "N/A"]],
-        [3.6, 1.8], font_size=10,
+        s8, 4.30, 4.02, 2.6, 1.92, ["Metric", "Status"],
+        [["Sites contacted", "N/A"], ["Completed", "N/A"], ["Awaiting reply", "N/A"], ["Declined / Paid", "N/A"]],
+        [1.75, 0.85], font_size=9,
     )
-    _add_text(s8, 7.05, 6.24, 5.4, 0.28, "Upload outreach/ClickUp log to populate.", size=9, color=MUTED)
+    _add_text(s8, 4.30, 6.10, 2.6, 0.35, "Outreach log: NOT AVAILABLE", size=8, color=MUTED)
+
+    _add_rect(s8, 7.30, 3.55, 5.43, 3.05, WHITE, BORDER)
+    _add_text(s8, 7.50, 3.70, 5.0, 0.24, "NEW & LOST REFERRING DOMAINS BY MONTH", size=8.5, bold=True, color=ACCENT)
+    nl = bl.get("new_lost_monthly") if isinstance(bl.get("new_lost_monthly"), dict) else {}
+    nl_months = list(nl.get("months") or [])
+    if nl_months and nl.get("new") and nl.get("lost"):
+        nl_lbls = [_short_mon(m) for m in nl_months]
+        b_mo_lbl = _short_mon(str(nl.get("baseline_month") or ""))
+        b_cnt = _fmt_num(nl.get("baseline_count"))
+        _add_text(
+            s8, 7.50, 3.93, 5.0, 0.22,
+            f"Domains with Authority score {nl.get('min_as', 6)}+ · Baseline ({b_mo_lbl}): {b_cnt}",
+            size=7.5, color=MUTED,
+        )
+        _add_new_lost_ref_domains_chart(s8, 7.42, 4.14, 5.18, 2.08, nl_lbls, nl["new"], nl["lost"])
+        _add_text(
+            s8, 7.50, 6.26, 5.0, 0.24,
+            f"Chart source: SEMrush, AS {nl.get('min_as', 6)}+ only · Baseline ({b_mo_lbl}): {b_cnt}",
+            size=7.5, color=MUTED,
+        )
+    else:
+        _add_text(s8, 7.55, 4.75, 4.9, 0.8, f"{NA} — upload backlinks_refdomains.xlsx with First seen / Last seen dates.", size=9.5, color=MUTED, align=PP_ALIGN.CENTER)
 
     # ── SLIDE 9: COMP SET BENCHMARK ─────────────────────────────────────────
     s9 = prs.slides.add_slide(blank)

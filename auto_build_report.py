@@ -188,6 +188,7 @@ def extract_organic_positions(xlsx_path: Path) -> Dict[str, Any]:
 
 
 def extract_backlinks(xlsx_path: Path) -> Dict[str, Any]:
+    from collections import Counter
     import openpyxl
 
     wb = openpyxl.load_workbook(xlsx_path, read_only=True, data_only=True)
@@ -199,11 +200,84 @@ def extract_backlinks(xlsx_path: Path) -> Dict[str, Any]:
 
     if len(rows) <= 1:
         return {}
+
+    hdr = [str(h or "").strip().lower() for h in rows[0]]
+    i_as = next((i for i, h in enumerate(hdr) if "ascore" in h or "authority" in h), None)
+    i_bl = next((i for i, h in enumerate(hdr) if h == "backlinks"), 2)
+    i_first = next((i for i, h in enumerate(hdr) if "first seen" in h), None)
+    i_last = next((i for i, h in enumerate(hdr) if "last seen" in h), None)
+
     ref_domains = len(rows) - 1
     backlinks = sum(
-        int(r[2]) for r in rows[1:] if len(r) > 2 and r[2] is not None and str(r[2]).isdigit()
+        int(r[i_bl]) for r in rows[1:] if len(r) > i_bl and r[i_bl] is not None and str(r[i_bl]).isdigit()
     )
-    return {"source": xlsx_path.name, "ref_domains": ref_domains, "backlinks": backlinks}
+    out: Dict[str, Any] = {"source": xlsx_path.name, "ref_domains": ref_domains, "backlinks": backlinks}
+
+    # Real monthly New & Lost Referring Domains (AS 6+) from First seen / Last seen dates
+    if i_first is not None and i_last is not None:
+        def _ym(v: Any) -> str:
+            s = str(v or "").strip()
+            m = re.match(r"^(\d{4}-\d{2})", s)
+            return m.group(1) if m else ""
+
+        new_counts: Counter = Counter()
+        lost_counts: Counter = Counter()
+        as6_rows = []
+        max_ym = ""
+        for r in rows[1:]:
+            if i_as is not None and len(r) > i_as:
+                try:
+                    if float(r[i_as] or 0) < 6:
+                        continue
+                except (TypeError, ValueError):
+                    continue
+            fs = _ym(r[i_first]) if len(r) > i_first else ""
+            ls = _ym(r[i_last]) if len(r) > i_last else ""
+            if fs:
+                new_counts[fs] += 1
+                if fs > max_ym:
+                    max_ym = fs
+            if ls:
+                if ls > max_ym:
+                    max_ym = ls
+            as6_rows.append((fs, ls))
+
+        if max_ym:
+            # Build 12-month window ending at max_ym
+            y, m = int(max_ym[:4]), int(max_ym[5:7])
+            months = []
+            for k in range(11, -1, -1):
+                mm = m - k
+                yy = y
+                while mm <= 0:
+                    mm += 12
+                    yy -= 1
+                months.append(f"{yy:04d}-{mm:02d}")
+            window_start = months[0]
+            # Baseline month = month immediately prior to window_start
+            by, bm = int(window_start[:4]), int(window_start[5:7])
+            bm -= 1
+            if bm <= 0:
+                bm = 12
+                by -= 1
+            baseline_month = f"{by:04d}-{bm:02d}"
+
+            baseline_count = 0
+            for fs, ls in as6_rows:
+                if ls and ls < max_ym:
+                    lost_counts[ls] += 1
+                if fs and fs < window_start and (not ls or ls >= window_start):
+                    baseline_count += 1
+
+            out["new_lost_monthly"] = {
+                "min_as": 6,
+                "baseline_month": baseline_month,
+                "baseline_count": baseline_count,
+                "months": months,
+                "new": [int(new_counts[mo]) for mo in months],
+                "lost": [int(lost_counts[mo]) for mo in months],
+            }
+    return out
 
 
 def extract_gsc_clicks(xlsx_path: Path) -> Dict[str, Any]:
