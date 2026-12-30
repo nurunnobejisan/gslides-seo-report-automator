@@ -24,6 +24,7 @@ Permanent formatting and layout standards automatically enforced on **every futu
 - **Footer Date Hygiene:** Always overwrite leftover template dates (`Oct 13, 2025`, `Oct 12, 2026`, etc.) across Slides 6, 9, 10, 11, and 12 with the verified reporting window.
 
 ## 4. Reporting & Terminology Standards
+- **Default Master Google Slides Template URL:** `https://docs.google.com/presentation/d/1lq1mlpHC79rPtwcV5jxah7D25tc3425I5RP4306TAM0/edit?usp=sharing`
 - **Canonical Google Slides File Title:** Always rename every copied deck from `"Copy of ... (dummy data) ..."` to:
   ```text
   Final SEO & AI Visibility Analysis - <Property Name>
