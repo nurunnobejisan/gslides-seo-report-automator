@@ -1,5 +1,11 @@
 # Changelog
 
+## v5.11.0 — Canonical Hospitality SEO & AI Reporting Rules Engine
+- Added `backend/analytics/reporting_rules.py` encoding the December-to-December cycle, November 20 prompt update reference date, Mobile + Desktop combined traffic calculation, 3-competitor traffic summation, SoV highest gain/drop extremes, `"New"` labeling for absent SLR baselines, explicit pre-flight missing-slot checks, and mandatory `"Vanity URL"`/`"Vanity Link"` terminology sanitization (never `"Independent"`).
+- Wired `reporting_rules` directly into `backend/reporting/sheet_exporter.py` (`INSTRUCTION FOR AI`, SLR `"New"` baseline labeling, `Highest SoV Gain` / `Highest SoV Drop` summary rows, Vanity sanitization).
+- Exposed `GET /api/reporting-rules` in `backend/api/server.py` and bumped `/api/health` to `5.11.0`.
+- Added `tests/test_v511_reporting_rules.py` (77 total tests passing).
+
 ## v5.10.0 — Full 7-Section Analysis Sheet Parity (`COPY_TO_AI` + `Raw_Data_Sources`)
 - Upgraded `backend/reporting/sheet_exporter.py` to generate **all 7 sections** for every project matching the Hotel La Jolla reference Google Sheet 1:1 (`FINAL AT A GLANCE`, `ORGANIC TREND`, `KEYWORD PORTFOLIO` with `Total` + `Top 10` auto-SUMs, `TOP 10 US ORGANIC KEYWORDS` with `Q1–Q3` + rank delta formula, `AI VISIBILITY & SENTIMENT BY PLATFORM` with `Diff vs Comp` formula, `AI SHARE OF VOICE & COMPETITORS` with `Avg Pos` + `100%` SUM check, and `DATA SOURCES & MISSING ITEMS`).
 - Updated `tests/test_v59_sheet_exporter.py`, `tests/test_api_v24.py`, `README.md`, `index.html`, and bumped `/api/health` to `5.10.0`.

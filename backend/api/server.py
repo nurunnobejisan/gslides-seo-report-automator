@@ -85,12 +85,17 @@ def handle_api_request(
         oauth_client_id = get_oauth_client_id()
         return 200, {
             "status": "ok",
-            "version": "5.10.0",
+            "version": "5.11.0",
             "env": CONFIG.env,
             "gslides_configured": gslides_is_configured(),
             "oauth_configured": bool(oauth_client_id),
             "google_oauth_client_id": oauth_client_id,
         }
+
+    if method == "GET" and path == "/api/reporting-rules":
+        from backend.analytics.reporting_rules import REPORTING_RULES
+
+        return 200, REPORTING_RULES
 
     if method == "POST" and path == "/api/export-pptx":
         import base64

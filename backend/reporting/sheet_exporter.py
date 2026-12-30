@@ -16,6 +16,12 @@ import openpyxl
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
+from backend.analytics.reporting_rules import (
+    find_sov_extremes,
+    label_slr_baseline,
+    sanitize_vanity_terminology,
+)
+
 PURPLE_FILL = PatternFill("solid", fgColor="4B2E83")
 SUBHDR_FILL = PatternFill("solid", fgColor="EDE9FE")
 HEADER_FONT = Font(bold=True, color="FFFFFF", size=12)
@@ -53,7 +59,7 @@ def build_analysis_sheet_bytes(
     vs = ext.get("vs_mhtml") or {}
     vs_ok = isinstance(vs, dict) and vs.get("visibility_pct") is not None
 
-    client_name = (client or domain or "Client Property").strip()
+    client_name = sanitize_vanity_terminology((client or domain or "Client Property").strip())
     domain_str = (domain or "").strip() or "[ ]"
     comps = (vs.get("competitors") or []) if vs_ok else []
     comp_names = "; ".join(c["brand"] for c in comps if not c.get("is_you")) or "[ ]"
@@ -94,7 +100,7 @@ def build_analysis_sheet_bytes(
     append_row([f"{client_name.upper()} — FINAL SEO & AI VISIBILITY ANALYSIS DATA"], header=True)
     append_row([
         "INSTRUCTION FOR AI",
-        "Use only the data in this sheet. Prepare copy-paste-ready slide text in screenshot order: Kicker, Headline, Chart Caption, WHAT THE DATA SHOWS, WHAT DOES THE DATA MEAN, Tables, Callouts, Source Line. Percentage-point changes = pts. Neutral band: ±5% (±2 pts AI). '–' = not measured, not zero. Do not invent missing values; use [ ] placeholders and flag them.",
+        "Use only the data in this sheet. Reporting cycle: December-to-December (or 3-month quarterly: month 1 Baseline vs month 3 Final). Prompt update reference date: November 20. Always use 'Vanity URL' / 'Vanity Link' (never 'Independent'). Label absent SLR baselines as 'New'. Percentage-point changes = pts. Neutral band: ±5% (±2 pts AI). '–' = not measured, not zero. Do not invent missing values; use [ ] placeholders.",
     ])
     append_row(["Property", client_name])
     append_row(["URL", f"https://{domain_str}" if domain_str != "[ ]" else "[ ]"])
@@ -277,7 +283,7 @@ def build_analysis_sheet_bytes(
             idx,
             kw.get("keyword", ""),
             kw.get("volume", "–"),
-            pv if pv is not None else "–",
+            label_slr_baseline(pv),
             "–", "–", "–",
             fn if fn is not None else "–",
             "",
@@ -351,6 +357,13 @@ def build_analysis_sheet_bytes(
             f"=SUM(J{s_start}:J{s_end})",
         ], bold_row=True)
         ws.cell(rtot, 6).number_format = "0.00%"
+        extremes = find_sov_extremes(comps)
+        if extremes["highest_gain"]:
+            hg = extremes["highest_gain"]
+            append_row(["Highest SoV Gain", hg.get("brand", ""), "", "", "", f"{hg['sov_delta_pts']:+.2f} pts"])
+        if extremes["highest_drop"]:
+            hd = extremes["highest_drop"]
+            append_row(["Highest SoV Drop", hd.get("brand", ""), "", "", "", f"{hd['sov_delta_pts']:+.2f} pts"])
     else:
         append_row(["1", client_name, domain_str, "[ ]", "[ ]", "[ ]", "[ ]", "[ ]", "[ ]", "[ ]"])
     append_row([""])
