@@ -511,9 +511,11 @@
               </div>
               <div>
                 <label for="hotelName">Client / Hotel Name</label>
-                <input id="hotelName" type="text" placeholder="GRAND HOTEL DOWNTOWN" />
+                <input id="hotelName" type="text" placeholder="Hotel La Jolla" />
               </div>
             </div>
+            <label for="clientDomain">Client Domain <span style="font-weight:400;color:var(--text-secondary);">(used for auto_build_report.py)</span></label>
+            <input id="clientDomain" type="text" placeholder="hotellajolla.com" />
             <div id="dropZone" style="margin-top:14px;border:1.5px dashed rgba(121,101,255,0.48);border-radius:12px;padding:18px;text-align:center;background:rgba(121,101,255,0.05);cursor:pointer;">
               <input id="fileInput" type="file" multiple accept=".csv,.xlsx,.xls,.pdf,.json,.txt" style="display:none;" />
               <div style="font-weight:600;font-size:0.9rem;">Drop CSV, XLSX, XLS, PDF, JSON, or TXT files here</div>
@@ -564,6 +566,7 @@
             <div class="actions" style="margin-top:16px;">
               <button class="btn btn-primary" id="validateBtn">Validate &amp; Build Command</button>
               <button class="btn btn-secondary" id="downloadBtn">Download my_client.json</button>
+              <button class="btn btn-secondary" id="openTargetBtn" type="button">Open Target Slides</button>
             </div>
             <div id="formStatus" style="margin-top:12px;font-size:0.88rem;color:var(--text-secondary);"></div>
           </div>
@@ -728,10 +731,15 @@
       renderHistory();
 
           const targetFlag = payload.target_url ? ` --target-url "${payload.target_url}"` : "";
+          const domainVal = (document.getElementById("clientDomain").value || "").trim() || "yourclient.com";
+          const clientVal = (payload.meta && payload.meta.hotel_name) || "Client Hotel";
           document.getElementById("commandOut").textContent =
-            `python3 generate_report.py --template-url "${payload.template_url}"${targetFlag} --data my_client.json --dry-run\n` +
+            `# Option 1 — Auto-extract ALL real files from ~/Downloads into your copied Slides link:\n` +
+            `python3 auto_build_report.py --client "${clientVal}" --domain "${domainVal}" --data-dir ~/Downloads${targetFlag}\n\n` +
+            `# Option 2 — Build directly from my_client.json:\n` +
             `python3 generate_report.py --template-url "${payload.template_url}"${targetFlag} --data my_client.json`;
           document.getElementById("commandCard").style.display = "block";
+          showToast(critical > 0 ? "Blocked: fix critical errors" : "Command built & ready", critical > 0 ? "err" : "ok");
           statusEl.textContent = critical > 0
             ? `Blocked: ${critical} critical error(s) found. Check Validation Center.`
             : `Approved: ${passed} checks passed. Ready to download and run.`;
@@ -740,6 +748,17 @@
           statusEl.textContent = "Error: " + err.message;
           statusEl.style.color = "var(--danger)";
         }
+      });
+
+      document.getElementById("openTargetBtn").addEventListener("click", () => {
+        const target = (document.getElementById("targetUrl").value || "").trim();
+        const fallback = (document.getElementById("templateUrl").value || "").trim();
+        const url = target || fallback;
+        if (!/^https:\/\/docs\.google\.com\/presentation\//.test(url)) {
+          showToast("Enter a valid Google Slides URL first", "err");
+          return;
+        }
+        window.open(url, "_blank", "noopener,noreferrer");
       });
 
       document.getElementById("downloadBtn").addEventListener("click", () => {
