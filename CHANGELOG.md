@@ -1,5 +1,11 @@
 # Changelog
 
+## v5.9.0 — 1-Click `COPY_TO_AI` Analysis Sheet (`.xlsx`) Generator
+- Added `backend/reporting/sheet_exporter.py` (`build_analysis_sheet_bytes(...)`) generating the 2-tab **`COPY_TO_AI` + `Raw_Data_Sources`** Excel workbook matching the reference `Final Analysis data` Google Sheet structure, with live formulas (`=C-B`, `=IFERROR`, `=SUM`, keyword position change formulas), Cogwheel purple headers, frozen panes, zero `#ERROR!` tokens, and zero fabricated metrics.
+- Wired `POST /api/export-sheet` into `backend/api/server.py` and bumped `/api/health` to `5.9.0`.
+- Added **`Download Analysis Sheet (.xlsx)`** button (`#downloadSheetBtn`) in `index.html` right next to `Download .pptx`, reusing per-file extraction (`POST /api/extract-file`).
+- Added `tests/test_v59_sheet_exporter.py` (72 total tests passing) and updated `tests/test_api_v24.py`.
+
 ## v5.8.0 — 39-Deck Master Knowledge Base & SERP-Feature Reconciliation Formula
 - Published `MASTER_KNOWLEDGE_BASE.md` and `data/master_corpus_report.json` from the complete read-only audit of **39 unique Google Slides presentations** (40 links submitted, 39/39 accessible, 100% independently verified).
 - Upgraded `reconcile_keyword_buckets(..., serp_features=0)` and `audit_deck_calculations(...)` in `backend/analytics/report_calculator.py` to support SEMrush's `+ SERP features` keyword total formula (`Coachman #2`, `Embassy Suites Asheville #35`, `Homewood Suites Greenville #36`).

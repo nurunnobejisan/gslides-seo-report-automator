@@ -386,8 +386,8 @@
         <button class="nav-btn" data-view="validation">Validation Center</button>
         <button class="nav-btn" data-view="history">Report History</button>
         <div class="sidebar-foot">
-          <div>Release <strong>v5.8.0</strong></div>
-          <div style="margin-top:4px;">70 automated tests passing</div>
+          <div>Release <strong>v5.9.0</strong></div>
+          <div style="margin-top:4px;">72 automated tests passing</div>
         </div>
       </aside>
 
@@ -569,6 +569,7 @@
             <div class="actions" style="margin-top:16px;">
               <button class="btn btn-primary" id="generateSlidesBtn" type="button">Generate Slides</button>
               <button class="btn btn-secondary" id="downloadPptxBtn" type="button">Download .pptx</button>
+              <button class="btn btn-secondary" id="downloadSheetBtn" type="button">Download Analysis Sheet (.xlsx)</button>
               <button class="btn btn-secondary" id="googleSignInBtn" type="button">Sign in with Google</button>
               <button class="btn btn-secondary" id="validateBtn">Validate &amp; Build Command</button>
               <button class="btn btn-secondary" id="downloadBtn">Download my_client.json</button>
@@ -1070,6 +1071,58 @@
         } finally {
           btn.disabled = false;
           btn.textContent = "Download .pptx";
+        }
+      });
+
+      document.getElementById("downloadSheetBtn").addEventListener("click", async () => {
+        const statusEl = document.getElementById("formStatus");
+        const apiBase = resolveApiBase();
+        const { client, domain } = inferClientMeta();
+        let brand = "";
+        try { brand = String((JSON.parse(document.getElementById("jsonData").value || "{}").meta || {}).brand_line || "").trim(); } catch (_err) {}
+        if (!apiBase) {
+          statusEl.textContent = "Open this app on Vercel or set Backend API URL to build an Analysis Sheet (.xlsx).";
+          statusEl.style.color = "#B47412";
+          showToast("API URL required", "err");
+          return;
+        }
+        const btn = document.getElementById("downloadSheetBtn");
+        btn.disabled = true;
+        btn.textContent = "Building Sheet…";
+        statusEl.textContent = "Preparing exports for Analysis Sheet (.xlsx)…";
+        statusEl.style.color = "var(--text-secondary)";
+        try {
+          const { extracted, skipped } = await extractSupportedFiles(apiBase, statusEl);
+          statusEl.textContent = "Generating Final Analysis Data (.xlsx)…";
+          const resp = await fetch(`${apiBase}/api/export-sheet`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ client: client || domain || "Client Hotel", domain, brand, extracted })
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.content_b64) {
+            throw new Error(data.error || `HTTP ${resp.status}`);
+          }
+          const bin = atob(data.content_b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const blob = new Blob([bytes], { type: data.content_type || "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = data.filename || "final_analysis_data.xlsx";
+          a.click();
+          URL.revokeObjectURL(a.href);
+          const skipNote = skipped.length ? ` (Skipped oversized: ${skipped.join(", ")})` : "";
+          statusEl.textContent = `Downloaded ${data.filename}${skipNote}. Upload to Google Drive → Open with Google Sheets.`;
+          statusEl.style.color = "var(--success)";
+          showToast("Analysis Sheet downloaded!", "ok");
+        } catch (err) {
+          statusEl.textContent = "Analysis Sheet export failed: " + err.message;
+          statusEl.style.color = "var(--danger)";
+          showToast("Sheet export failed", "err");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Download Analysis Sheet (.xlsx)";
         }
       });
 

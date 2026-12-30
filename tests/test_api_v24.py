@@ -3,7 +3,7 @@ from backend.api.server import REPORT_HISTORY, REPORT_STORE, get_allowed_origins
 
 def test_api_health_dictionary_and_blueprint():
     s, body = handle_api_request("GET", "/api/health")
-    assert s == 200 and body["version"] == "5.8.0"
+    assert s == 200 and body["version"] == "5.9.0"
 
     s, body = handle_api_request("GET", "/api/requirements")
     assert s == 200 and len(body["requirements"]) >= 9

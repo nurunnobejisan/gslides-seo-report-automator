@@ -85,7 +85,7 @@ def handle_api_request(
         oauth_client_id = get_oauth_client_id()
         return 200, {
             "status": "ok",
-            "version": "5.8.0",
+            "version": "5.9.0",
             "env": CONFIG.env,
             "gslides_configured": gslides_is_configured(),
             "oauth_configured": bool(oauth_client_id),
@@ -116,6 +116,31 @@ def handle_api_request(
             "slides_count": slides_count,
             "content_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
             "content_b64": base64.b64encode(raw_pptx).decode("ascii"),
+        }
+
+    if method == "POST" and path == "/api/export-sheet":
+        import base64
+        from backend.reporting.sheet_exporter import build_analysis_sheet_bytes
+
+        payload = body if isinstance(body, dict) else {}
+        client = str(payload.get("client") or "Client Hotel").strip()
+        domain = str(payload.get("domain") or "").strip()
+        brand = str(payload.get("brand") or "").strip()
+        extracted = payload.get("extracted") if isinstance(payload.get("extracted"), dict) else {}
+        try:
+            raw_xlsx, filename = build_analysis_sheet_bytes(
+                client=client,
+                domain=domain,
+                brand=brand,
+                extracted=extracted,
+            )
+        except Exception as exc:
+            return 500, {"error": f"Failed to build Analysis Sheet: {exc}"}
+        return 200, {
+            "ok": True,
+            "filename": filename,
+            "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "content_b64": base64.b64encode(raw_xlsx).decode("ascii"),
         }
 
     if method == "POST" and path == "/api/audit-calculations":
