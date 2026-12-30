@@ -1,3 +1,6 @@
-# Optional dependencies for binary XLSX and PDF extraction (CSV/JSON/TXT use stdlib only).
+# Core binary parsing (CSV/JSON/TXT/SQLite use Python stdlib)
 openpyxl>=3.1.0
 PyMuPDF>=1.23.0
+# Optional: needed only for live team-wide Google Slides API generation via GOOGLE_SERVICE_ACCOUNT_JSON
+google-api-python-client>=2.100.0
+google-auth>=2.23.0

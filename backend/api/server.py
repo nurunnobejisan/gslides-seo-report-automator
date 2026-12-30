@@ -15,6 +15,11 @@ from typing import Any, Dict, List, Tuple
 from backend.clients.service import ClientService
 from backend.core.config import AppConfig
 from backend.ingestion.file_requirements import export_requirements
+from backend.integrations.google_slides_adapter import (
+    apply_replacements_live,
+    build_batch_update_requests,
+    is_configured as gslides_is_configured,
+)
 from backend.metrics.metric_dictionary import export_dictionary
 from backend.orchestration.job_manager import JobManager
 from backend.orchestration.pipeline import run_backend_pipeline
@@ -54,7 +59,85 @@ def handle_api_request(
 ) -> Tuple[int, Dict[str, Any]]:
     """Pure request router (easy to unit test without opening a socket)."""
     if method == "GET" and path == "/api/health":
-        return 200, {"status": "ok", "version": "5.0.0", "env": CONFIG.env}
+        return 200, {
+            "status": "ok",
+            "version": "5.2.0",
+            "env": CONFIG.env,
+            "gslides_configured": gslides_is_configured(),
+        }
+
+    if method == "POST" and path == "/api/generate-slides":
+        payload = body if isinstance(body, dict) else {}
+        target_url = str(payload.get("target_url") or "").strip()
+        if not target_url:
+            return 400, {"error": "Missing required field: target_url"}
+
+        # Extract any base64-encoded uploaded files sent by the browser
+        import base64, tempfile
+        from pathlib import Path as _Path
+        import auto_build_report as abr
+
+        files_in = payload.get("files") if isinstance(payload.get("files"), list) else []
+        client = str(payload.get("client") or "Client Hotel").strip()
+        domain = str(payload.get("domain") or "").strip()
+        brand = str(payload.get("brand") or "INDEPENDENT").strip()
+
+        trend = pos = bl = gsc = sf = ai_pdf = audit = {}
+        with tempfile.TemporaryDirectory() as td:
+            td_path = _Path(td)
+            for item in files_in:
+                if not isinstance(item, dict) or not item.get("name") or not item.get("content_b64"):
+                    continue
+                safe_name = _Path(str(item["name"])).name
+                raw = base64.b64decode(item["content_b64"])
+                fp = td_path / safe_name
+                fp.write_bytes(raw)
+                lower = safe_name.lower()
+                if "overview-trend" in lower and lower.endswith(".xlsx"):
+                    trend = abr.extract_overview_trend(fp)
+                elif "organic.positions" in lower and lower.endswith(".xlsx"):
+                    pos = abr.extract_organic_positions(fp)
+                elif "backlinks_refdomains" in lower and lower.endswith(".xlsx"):
+                    bl = abr.extract_backlinks(fp)
+                elif "performance-on-search" in lower and lower.endswith(".xlsx"):
+                    gsc = abr.extract_gsc_clicks(fp)
+                elif lower == "internal_all.csv":
+                    sf = abr.extract_screaming_frog(fp)
+                elif "domain overview" in lower and lower.endswith(".pdf"):
+                    ai_pdf = abr.extract_domain_overview_pdf(fp)
+                elif "site audit" in lower and lower.endswith(".pdf"):
+                    audit = abr.extract_site_audit_pdf(fp)
+
+        replacements = abr.build_exact_replacements(
+            client=client,
+            domain=domain,
+            brand=brand,
+            trend=trend,
+            pos=pos,
+            bl=bl,
+            gsc=gsc,
+            sf=sf,
+            audit=audit,
+            ai_pdf=ai_pdf,
+        )
+
+        if payload.get("dry_run") or not gslides_is_configured():
+            return (
+                200 if payload.get("dry_run") else 503,
+                {
+                    "ok": bool(payload.get("dry_run")),
+                    "gslides_configured": gslides_is_configured(),
+                    "error": None if payload.get("dry_run") else "GOOGLE_SERVICE_ACCOUNT_JSON is not configured on this server.",
+                    "requests_prepared": len(build_batch_update_requests(replacements, delete_ob_rules=False)),
+                    "replacements": replacements,
+                },
+            )
+
+        try:
+            res = apply_replacements_live(target_url, replacements)
+            return 200, res
+        except Exception as exc:
+            return 500, {"error": str(exc)}
 
     if method == "GET" and path == "/api/clients":
         return 200, {"clients": CLIENT_SERVICE.list_clients()}

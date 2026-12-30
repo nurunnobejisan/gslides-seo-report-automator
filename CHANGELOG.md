@@ -1,5 +1,11 @@
 # Changelog
 
+## v5.2.0 — Team-Wide Google Slides REST API Adapter & Generate Slides Button
+- Added `backend/integrations/google_slides_adapter.py`: official Google Slides REST API v1 adapter using `GOOGLE_SERVICE_ACCOUNT_JSON` env var (no hardcoded secrets, honest `503` when unconfigured).
+- Added `POST /api/generate-slides` in `backend/api/server.py` accepting `client`, `domain`, `brand`, `target_url`, and base64-encoded CSV/XLSX/PDF uploads processed through `auto_build_report.py`.
+- Added live `Generate Slides` button in `index.html` wired to `${API_BASE_URL}/api/generate-slides`.
+- Added `tests/test_gslides_adapter_v52.py` (54 total tests passing).
+
 ## v5.1.0 — Reusable One-Command Multi-File Auto Builder
 - Added `auto_build_report.py`: automatically scans any client folder (`~/Downloads` or `--data-dir`) for SEMrush `overview-trend`, `organic.Positions`, `backlinks_refdomains`, GSC `Performance-on-Search`, Screaming Frog `internal_all.csv`, `Domain Overview.pdf`, and `Site Audit.pdf`, computes verified metrics (never fabricating missing revenue/comp set), populates any copied 15-slide Cogwheel deck via `--target-url`, and verifies with `verify_deck.py`.
 - Added `tests/test_auto_build_v51.py` (52 total tests passing).
