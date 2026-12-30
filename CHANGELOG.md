@@ -1,5 +1,10 @@
 # Changelog
 
+## v5.8.0 — 39-Deck Master Knowledge Base & SERP-Feature Reconciliation Formula
+- Published `MASTER_KNOWLEDGE_BASE.md` and `data/master_corpus_report.json` from the complete read-only audit of **39 unique Google Slides presentations** (40 links submitted, 39/39 accessible, 100% independently verified).
+- Upgraded `reconcile_keyword_buckets(..., serp_features=0)` and `audit_deck_calculations(...)` in `backend/analytics/report_calculator.py` to support SEMrush's `+ SERP features` keyword total formula (`Coachman #2`, `Embassy Suites Asheville #35`, `Homewood Suites Greenville #36`).
+- Added `tests/test_v58_serp_features.py` (70 total tests passing) and bumped `/api/health` to `5.8.0`.
+
 ## v5.7.0 — Visibility Suite `.mhtml` Extraction, Full Multi-Source Dedup & Real Competitor SoV
 - Added `extract_visibility_suite_html(...)` and `extract_visibility_suite_mhtml(...)` in `auto_build_report.py` parsing real **Visibility Suite** `.mhtml` single-file exports (AI Visibility `%`, Δ pts, rank, Share of Voice `%`, citation share, mentions, Prompt Wins, Reputation/Sentiment by platform You vs Comp, and full Competitor SoV table summing to 100%).
 - Honestly flags empty React SPA `.html` shells (`empty_spa_shell: true`) and oversized image-only PDFs (e.g. 27 MB `visibility-overview-...pdf`) with actionable `.mhtml` guidance.

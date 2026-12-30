@@ -65,19 +65,28 @@ def format_delta_badge(
     }
 
 
-def reconcile_keyword_buckets(buckets: Dict[str, int]) -> Dict[str, int]:
-    """Single source of truth for keyword counts from the 4 rank buckets."""
+def reconcile_keyword_buckets(buckets: Dict[str, int], *, serp_features: int = 0) -> Dict[str, int]:
+    """Single source of truth for keyword counts from the 4 rank buckets.
+
+    Supports SEMrush's separate SERP-features count observed across 39-deck audit
+    (``#2`` Coachman, ``#35`` Embassy Suites Asheville, ``#36`` Homewood Suites Greenville):
+    ``total = b1_3 + b4_10 + b11_20 + b21_100 + serp_features``.
+    """
     b1_3 = int(buckets.get("1_3") or 0)
     b4_10 = int(buckets.get("4_10") or 0)
     b11_20 = int(buckets.get("11_20") or 0)
     b21_100 = int(buckets.get("21_100") or 0)
+    sf = int(serp_features or 0)
+    ranked_total = b1_3 + b4_10 + b11_20 + b21_100
     return {
         "1_3": b1_3,
         "4_10": b4_10,
         "11_20": b11_20,
         "21_100": b21_100,
+        "serp_features": sf,
+        "ranked_total": ranked_total,
         "top_10": b1_3 + b4_10,
-        "total": b1_3 + b4_10 + b11_20 + b21_100,
+        "total": ranked_total + sf,
     }
 
 
@@ -126,12 +135,21 @@ def audit_deck_calculations(deck_text: str) -> Dict[str, Any]:
                 f"Badge '{m.group(0)}' uses directional arrow within ±{NEUTRAL_PCT_THRESHOLD:g}% neutral band (should be ●).",
             )
 
-    # 4. Keyword bucket sum check (e.g. 118 + 181 + 196 + 941 = 1,436)
-    m_sum = re.search(r"(\d[\d,]*)\s*\+\s*(\d[\d,]*)\s*\+\s*(\d[\d,]*)\s*\+\s*(\d[\d,]*)\s*=\s*(\d[\d,]*)", text)
+    # 4. Keyword bucket sum check (e.g. 118 + 181 + 196 + 941 = 1,436, optionally + N SERP features = TOTAL)
+    m_sum = re.search(
+        r"(\d[\d,]*)\s*\+\s*(\d[\d,]*)\s*\+\s*(\d[\d,]*)\s*\+\s*(\d[\d,]*)\s*=\s*(\d[\d,]*)"
+        r"(?:\s*ranked\s+positions,?\s*plus\s*(\d[\d,]*)\s*SERP\s+features\s*=\s*(\d[\d,]*))?",
+        text,
+        re.I,
+    )
     if m_sum:
         a, b, c, d, stated = [int(m_sum.group(i).replace(",", "")) for i in range(1, 6)]
+        serp_feat = int(m_sum.group(6).replace(",", "")) if m_sum.group(6) else 0
+        grand_total = int(m_sum.group(7).replace(",", "")) if m_sum.group(7) else stated
         if a + b + c + d != stated:
             flag("BUCKETS_SUM_MISMATCH", "CRITICAL", f"Bucket sum {a}+{b}+{c}+{d}={a+b+c+d} != {stated}.")
+        elif m_sum.group(6) and stated + serp_feat != grand_total:
+            flag("BUCKETS_SUM_MISMATCH", "CRITICAL", f"Ranked ({stated}) + SERP features ({serp_feat}) = {stated+serp_feat} != {grand_total}.")
         else:
             # Cross-check Slide 2 "Ranking keywords" / "Keywords in top 10"
             m_s2_top10 = re.search(r"(?:All k|K)eywords in top 10\s*\n\s*(\d[\d,]*)", text)
@@ -146,11 +164,11 @@ def audit_deck_calculations(deck_text: str) -> Dict[str, Any]:
             m_s2_tot = re.search(r"Ranking keywords\s*\n\s*(\d[\d,]*)", text)
             if m_s2_tot:
                 s2_tot = int(m_s2_tot.group(1).replace(",", ""))
-                if s2_tot != stated:
+                if s2_tot != grand_total and s2_tot != stated:
                     flag(
                         "CROSS_SLIDE_TOTAL_KW_MISMATCH",
                         "CRITICAL",
-                        f"Slide 2 Ranking keywords ({s2_tot}) != Slide 5 total ({stated}).",
+                        f"Slide 2 Ranking keywords ({s2_tot}) != Slide 5 total ({grand_total}).",
                     )
 
     # 5. Work Completed triple match (rows sum vs table total vs headline)

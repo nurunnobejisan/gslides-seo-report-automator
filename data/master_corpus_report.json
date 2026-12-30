@@ -1,0 +1,4401 @@
+{
+  "total_urls": 40,
+  "unique_decks": 39,
+  "accessible": 39,
+  "duplicate_urls": [
+    [
+      15,
+      "1kVWqcJLwxsPbpk6oSXebqrK1vtASkW0HRldZsD1ShUE"
+    ]
+  ],
+  "by_type": {
+    "TEMPLATE": 2,
+    "FINAL": 27,
+    "FINAL_VANITY": 3,
+    "DUMMY_TEMPLATE": 2,
+    "CLIENT_COPY_FROM_DUMMY": 2,
+    "FINAL_FB_BAR": 1,
+    "BASELINE": 2
+  },
+  "by_slide_count": {
+    "13": 3,
+    "14": 9,
+    "15": 7,
+    "16": 12,
+    "17": 6,
+    "18": 1,
+    "19": 1
+  },
+  "by_id_style": {
+    "HYBRID_P_AND_H_IDS": 10,
+    "RANDOM_H_IDS": 23,
+    "STANDARD_P_IDS": 6
+  },
+  "audit_issue_counts": {
+    "NEUTRAL_THRESHOLD_VIOLATION": 9,
+    "WORK_COMPLETED_MISMATCH": 5,
+    "CROSS_SLIDE_TOTAL_KW_MISMATCH": 4,
+    "UNREPLACED_PLACEHOLDER": 3,
+    "CROSS_SLIDE_TOP10_MISMATCH": 3,
+    "BUCKETS_SUM_MISMATCH": 2,
+    "IDENTICAL_AI_WEEKS": 1,
+    "DANGLING_DECIMAL_PCT": 1,
+    "SIGN_DIRECTION_CONFLICT": 1,
+    "ZERO_DOLLAR_TYPO": 1,
+    "SOV_SUM_DRIFT": 1
+  },
+  "kpi_discrepancies_count": 13,
+  "kpi_discrepancies": [
+    {
+      "order": 3,
+      "id": "1AddN_T3MtFvyxXOO0Zq013sfDkkX-Mzub1_x8hY0U4k",
+      "title": "Final SEO & AI Visibility Analysis - The Curtis Hotel (vanity)",
+      "metric": "revenue",
+      "final_raw": "$14.3K",
+      "baseline_raw": "Baseline $16.6K",
+      "badge_raw": "\u25bc -$2.3K (- 14%)",
+      "calc": "(14300 - 16600) / 16600 = -13.9% (\u0394=-2,300)",
+      "math_ok": false,
+      "sign_ok": false
+    },
+    {
+      "order": 7,
+      "id": "1iC6AmuJ2scH9Lq2cDlVBlSxN77d52Iog-hT8xJXhdyk",
+      "title": "Final SEO & AI Visibility Analysis - The Bidwell Marriott Portland",
+      "metric": "ref_domains",
+      "final_raw": "117",
+      "baseline_raw": "Baseline 180",
+      "badge_raw": "Backlinks 224 \u00b7 \u25b2 +315%",
+      "calc": "(117 - 180) / 180 = -35.0% (\u0394=-63)",
+      "math_ok": false,
+      "sign_ok": false
+    },
+    {
+      "order": 11,
+      "id": "1-PI9gsdbrwbSV74buzlzEtPw1W94BWsE64GUoTuoSIA",
+      "title": "Final SEO & AI Visibility Analysis - Staybridge Suites IAH Airport East",
+      "metric": "ref_domains",
+      "final_raw": "58",
+      "baseline_raw": "Baseline 4",
+      "badge_raw": "\u25b2 +54 (+1,350%)",
+      "calc": "(58 - 4) / 4 = +1350.0% (\u0394=+54)",
+      "math_ok": false,
+      "sign_ok": true
+    },
+    {
+      "order": 13,
+      "id": "18qWHnIFPjsqUD3B7uoCwzuhBkULTKJ_HPK0p5JZgiCE",
+      "title": "Final SEO & AI Visibility Analysis - Hotel La Jolla (vanity)",
+      "metric": "revenue",
+      "final_raw": "$5.9K",
+      "baseline_raw": "Baseline $13.1K",
+      "badge_raw": "\u25b2 +$7.2K (+55%)",
+      "calc": "(5900 - 13100) / 13100 = -55.0% (\u0394=-7,200)",
+      "math_ok": false,
+      "sign_ok": false
+    },
+    {
+      "order": 13,
+      "id": "18qWHnIFPjsqUD3B7uoCwzuhBkULTKJ_HPK0p5JZgiCE",
+      "title": "Final SEO & AI Visibility Analysis - Hotel La Jolla (vanity)",
+      "metric": "top10_kw",
+      "final_raw": "264",
+      "baseline_raw": "Baseline 290",
+      "badge_raw": "\u25bc -26 (- 9%)",
+      "calc": "(264 - 290) / 290 = -9.0% (\u0394=-26)",
+      "math_ok": false,
+      "sign_ok": false
+    },
+    {
+      "order": 13,
+      "id": "18qWHnIFPjsqUD3B7uoCwzuhBkULTKJ_HPK0p5JZgiCE",
+      "title": "Final SEO & AI Visibility Analysis - Hotel La Jolla (vanity)",
+      "metric": "ref_domains",
+      "final_raw": "225",
+      "baseline_raw": "Baseline 13",
+      "badge_raw": "\u25b2 +212 (+638%)",
+      "calc": "(225 - 13) / 13 = +1630.8% (\u0394=+212)",
+      "math_ok": false,
+      "sign_ok": true
+    },
+    {
+      "order": 23,
+      "id": "1OOb8VEaKm_AF_vXf4gHuTr2OFoIm7PuUohIwcs5UCXM",
+      "title": "Final SEO & AI Visibility Analysis - The Nines, a Luxury Collection Hotel, Portland",
+      "metric": "ref_domains",
+      "final_raw": "133",
+      "baseline_raw": "Baseline  17",
+      "badge_raw": "AI visibility \u00b7 target 30%+",
+      "calc": "(133 - 17) / 17 = +682.4% (\u0394=+116)",
+      "math_ok": false,
+      "sign_ok": true
+    },
+    {
+      "order": 26,
+      "id": "1qrqVB-lfwW87ozOOFIJIyJitwHElzTXLDRPuLbe94Qg",
+      "title": "Copy of Final SEO & AI Visibility Analysis - The Nines Hotel Portland",
+      "metric": "traffic",
+      "final_raw": "45.4K",
+      "baseline_raw": "Baseline 75.2K",
+      "badge_raw": "\u25bc -29.8K (- 40%)",
+      "calc": "(45400 - 75200) / 75200 = -39.6% (\u0394=-29,800)",
+      "math_ok": false,
+      "sign_ok": false
+    },
+    {
+      "order": 26,
+      "id": "1qrqVB-lfwW87ozOOFIJIyJitwHElzTXLDRPuLbe94Qg",
+      "title": "Copy of Final SEO & AI Visibility Analysis - The Nines Hotel Portland",
+      "metric": "top10_kw",
+      "final_raw": "767",
+      "baseline_raw": "Baseline 1167",
+      "badge_raw": "\u25bc -400 (- 34%)",
+      "calc": "(767 - 1167) / 1167 = -34.3% (\u0394=-400)",
+      "math_ok": false,
+      "sign_ok": false
+    },
+    {
+      "order": 27,
+      "id": "1B4Eklvn2kPy6fbjrXCs-VXNo2F8AtC6ErsQYKM2fTZE",
+      "title": "Final SEO & AI Visibility Analysis - The Nines Hotel Portland",
+      "metric": "traffic",
+      "final_raw": "45.4K",
+      "baseline_raw": "Baseline 75.2K",
+      "badge_raw": "\u25bc -29.8K (- 40%)",
+      "calc": "(45400 - 75200) / 75200 = -39.6% (\u0394=-29,800)",
+      "math_ok": false,
+      "sign_ok": false
+    },
+    {
+      "order": 27,
+      "id": "1B4Eklvn2kPy6fbjrXCs-VXNo2F8AtC6ErsQYKM2fTZE",
+      "title": "Final SEO & AI Visibility Analysis - The Nines Hotel Portland",
+      "metric": "top10_kw",
+      "final_raw": "767",
+      "baseline_raw": "Baseline 1167",
+      "badge_raw": "\u25bc -400 (- 34%)",
+      "calc": "(767 - 1167) / 1167 = -34.3% (\u0394=-400)",
+      "math_ok": false,
+      "sign_ok": false
+    },
+    {
+      "order": 30,
+      "id": "11fyhW8J_vWCDnTSV-mGlbvL_1L4HmFGK85wX10x5hzg",
+      "title": "Final SEO & AI Visibility Analysis - the Curtis Denver - a DoubleTree by Hilton Hotel",
+      "metric": "revenue",
+      "final_raw": "$8.0K",
+      "baseline_raw": "Baseline $11.7K",
+      "badge_raw": "\u25b2 +$3.7K (+32%)",
+      "calc": "(8000 - 11700) / 11700 = -31.6% (\u0394=-3,700)",
+      "math_ok": false,
+      "sign_ok": false
+    },
+    {
+      "order": 33,
+      "id": "1uydw_kXUrpE7TJUAE-qi_ELmX5mvFcKbCeDTeEmd_Tg",
+      "title": "Final SEO & AI Visibility Analysis - Tom Quick Inn",
+      "metric": "traffic",
+      "final_raw": "1,542",
+      "baseline_raw": "Baseline 1.5K",
+      "badge_raw": "\u25bc -42 (-3%)",
+      "calc": "(1542 - 1500) / 1500 = +2.8% (\u0394=+42)",
+      "math_ok": false,
+      "sign_ok": false
+    }
+  ],
+  "records": [
+    {
+      "order": 1,
+      "id": "19zsLGx1mQdAnfpyMBqnWMQSiqwAn4SAagJgwVEf1mZI",
+      "title": "Milan - Final SEO & AI Visibility Analysis \u2014 Master template",
+      "type": "TEMPLATE",
+      "slides": 19,
+      "id_style": "HYBRID_P_AND_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "unknown",
+        "unknown",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "unknown",
+        "tracked_keywords",
+        "extra_keywords",
+        "unknown",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "ai_visibility",
+        "ai_visibility",
+        "appendix_a1",
+        "appendix_a2",
+        "unknown"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "[$00K]",
+          "baseline_raw": "Baseline [$00K]",
+          "badge_raw": "\u25cf [\u00b100]%"
+        },
+        "traffic": {
+          "final_raw": "[0.0K]",
+          "baseline_raw": "Baseline [0K]",
+          "badge_raw": "\u25cf [\u00b100]%"
+        },
+        "ranking_kw": {
+          "final_raw": "[000]",
+          "baseline_raw": "Baseline [000]",
+          "badge_raw": "\u25cf [\u00b100]%"
+        },
+        "top10_kw": {
+          "final_raw": "[000]",
+          "baseline_raw": "Baseline [000]",
+          "badge_raw": "\u25cf [\u00b100]%"
+        },
+        "tracked_top10": {
+          "final_raw": "[x] of [y]",
+          "baseline_raw": "Baseline [x]",
+          "badge_raw": "\u25cf [\u00b10]"
+        },
+        "ref_domains": {
+          "final_raw": "[000]",
+          "baseline_raw": "Baseline [000]",
+          "badge_raw": "\u25cf [\u00b100]%"
+        },
+        "ai_vis": {
+          "final_raw": "[00]%",
+          "baseline_raw": "Baseline [00]%",
+          "badge_raw": "Baseline [00]%"
+        },
+        "sov_rank": {
+          "final_raw": "[1st] of [4]",
+          "baseline_raw": "Baseline [3rd]",
+          "badge_raw": "\u25cf [\u00b11]"
+        }
+      },
+      "bucket_info": {},
+      "work_info": {
+        "rows_sum": null,
+        "table_total": null,
+        "headline": null
+      },
+      "sov_info": {},
+      "audit_passed": false,
+      "audit_critical": 2,
+      "audit_warning": 0,
+      "audit_issues": [
+        {
+          "code": "UNREPLACED_PLACEHOLDER",
+          "severity": "CRITICAL",
+          "detail": "Found unreplaced '[insert of ...]' template placeholder."
+        },
+        {
+          "code": "IDENTICAL_AI_WEEKS",
+          "severity": "CRITICAL",
+          "detail": "Appendix A2 AI week baseline equals final ([week of Month DD, YYYY])."
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "id": "1X49OOnse6jzwk2zM_bBuHkyYIyzZwl7V0OHTp3NpeyI",
+      "title": "Final SEO & AI Visibility Analysis - The Coachman Hotel",
+      "type": "FINAL",
+      "slides": 13,
+      "id_style": "HYBRID_P_AND_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "work_completed",
+        "whats_next",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "$43,300",
+          "baseline_raw": "Baseline  $28,800 in 2025",
+          "badge_raw": "",
+          "calc": "(43300 - 28800) / 28800 = +50.3% (\u0394=+14,500)",
+          "calc_pct": 50.3,
+          "calc_diff": 14500.0,
+          "calc_unit": "pct"
+        },
+        "ranking_kw": {
+          "final_raw": "748",
+          "baseline_raw": "Baseline 2,012 beginning of year",
+          "badge_raw": "\u25bc \u221262%",
+          "calc": "(748 - 2012) / 2012 = -62.8% (\u0394=-1,264)",
+          "calc_pct": -62.8,
+          "calc_diff": -1264.0,
+          "calc_unit": "pct",
+          "stated_pct": -62.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "256",
+          "baseline_raw": "Baseline 361 beginning of year",
+          "badge_raw": "\u25bc \u221229%",
+          "calc": "(256 - 361) / 361 = -29.1% (\u0394=-105)",
+          "calc_pct": -29.1,
+          "calc_diff": -105.0,
+          "calc_unit": "pct",
+          "stated_pct": -29.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "5 of 15",
+          "baseline_raw": "Baseline 2 of 15 beginning of year",
+          "badge_raw": "\u25b2 +3"
+        },
+        "ref_domains": {
+          "final_raw": "336",
+          "baseline_raw": "Baseline 108 beginning of year",
+          "badge_raw": "\u25b2 +211%",
+          "calc": "(336 - 108) / 108 = +211.1% (\u0394=+228)",
+          "calc_pct": 211.1,
+          "calc_diff": 228.0,
+          "calc_unit": "pct",
+          "stated_pct": 211.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "43%",
+          "baseline_raw": "Baseline  13% beginning of year",
+          "badge_raw": "Baseline  13% beginning of year",
+          "calc": "43.0 - 13.0 = +30.00 pts",
+          "calc_val": 30.0,
+          "calc_unit": "pts"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 51,
+        "b4_10": 133,
+        "b11_20": 111,
+        "b21_100": 382,
+        "total": 677,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 345,
+        "table_total": null,
+        "headline": null
+      },
+      "sov_info": {},
+      "audit_passed": false,
+      "audit_critical": 2,
+      "audit_warning": 0,
+      "audit_issues": [
+        {
+          "code": "CROSS_SLIDE_TOP10_MISMATCH",
+          "severity": "CRITICAL",
+          "detail": "Slide 2 Top 10 (256) != Slide 5 buckets #1\u20133 + #4\u201310 (184)."
+        },
+        {
+          "code": "CROSS_SLIDE_TOTAL_KW_MISMATCH",
+          "severity": "CRITICAL",
+          "detail": "Slide 2 Ranking keywords (748) != Slide 5 total (677)."
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "id": "1AddN_T3MtFvyxXOO0Zq013sfDkkX-Mzub1_x8hY0U4k",
+      "title": "Final SEO & AI Visibility Analysis - The Curtis Hotel (vanity)",
+      "type": "FINAL_VANITY",
+      "slides": 16,
+      "id_style": "HYBRID_P_AND_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "unknown",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "unknown",
+        "ai_visibility",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "$14.3K",
+          "baseline_raw": "Baseline $16.6K",
+          "badge_raw": "\u25bc -$2.3K (- 14%)",
+          "calc": "(14300 - 16600) / 16600 = -13.9% (\u0394=-2,300)",
+          "calc_pct": -13.9,
+          "calc_diff": -2300.0,
+          "calc_unit": "pct",
+          "stated_pct": 14.0,
+          "math_ok": false,
+          "sign_ok": false
+        },
+        "traffic": {
+          "final_raw": "19.4K",
+          "baseline_raw": "Baseline 33.7K",
+          "badge_raw": "\u25bc \u221214.3K (\u221242%)",
+          "calc": "(19400 - 33700) / 33700 = -42.4% (\u0394=-14,300)",
+          "calc_pct": -42.4,
+          "calc_diff": -14300.0,
+          "calc_unit": "pct",
+          "stated_pct": -42.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "23,189",
+          "baseline_raw": "Baseline 3,246",
+          "badge_raw": "\u25b2 +19,943 (+614%)",
+          "calc": "(23189 - 3246) / 3246 = +614.4% (\u0394=+19,943)",
+          "calc_pct": 614.4,
+          "calc_diff": 19943.0,
+          "calc_unit": "pct",
+          "stated_pct": 614.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "812",
+          "baseline_raw": "Baseline 797",
+          "badge_raw": "\u25b2 +15 (+2%)",
+          "calc": "(812 - 797) / 797 = +1.9% (\u0394=+15)",
+          "calc_pct": 1.9,
+          "calc_diff": 15.0,
+          "calc_unit": "pct",
+          "stated_pct": 2.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "3 of 13",
+          "baseline_raw": "Baseline 1 of 13",
+          "badge_raw": "\u25cf +2"
+        },
+        "ref_domains": {
+          "final_raw": "625",
+          "baseline_raw": "Baseline 118",
+          "badge_raw": "\u25b2 +507 (+430%)",
+          "calc": "(625 - 118) / 118 = +429.7% (\u0394=+507)",
+          "calc_pct": 429.7,
+          "calc_diff": 507.0,
+          "calc_unit": "pct",
+          "stated_pct": 430.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "26%",
+          "baseline_raw": "Baseline 18%",
+          "badge_raw": "Baseline 18%",
+          "calc": "26.0 - 18.0 = +8.00 pts",
+          "calc_val": 8.0,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "2nd of 4",
+          "baseline_raw": "Baseline 1st of 4",
+          "badge_raw": "\u25cf-1 places"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 384,
+        "b4_10": 428,
+        "b11_20": 251,
+        "b21_100": 22126,
+        "total": 23189,
+        "sum_ok": true
+      },
+      "work_info": {},
+      "sov_info": {
+        "baseline_sum": 100.0,
+        "final_sum": 100.0,
+        "final_vals": [
+          30.0,
+          42.0,
+          23.0,
+          5.0
+        ]
+      },
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 0,
+      "audit_issues": []
+    },
+    {
+      "order": 4,
+      "id": "1Nz2T5RT0-ZIOGTkcxQTcHx4IOU8o4hecypw5LSlUgrc",
+      "title": "Final SEO & AI Visibility Analysis - Four Points by Sheraton Orlando International Drive",
+      "type": "FINAL",
+      "slides": 14,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "work_completed",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "Baseline",
+          "baseline_raw": "",
+          "badge_raw": "\u25cf +$K (+%)"
+        },
+        "traffic": {
+          "final_raw": "14.8K",
+          "baseline_raw": "Baseline 11.2K",
+          "badge_raw": "\u25b2 +3,600 (+32%)",
+          "calc": "(14800 - 11200) / 11200 = +32.1% (\u0394=+3,600)",
+          "calc_pct": 32.1,
+          "calc_diff": 3600.0,
+          "calc_unit": "pct",
+          "stated_pct": 32.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "656",
+          "baseline_raw": "Baseline 993",
+          "badge_raw": "\u25bc -333 (-34%)",
+          "calc": "(656 - 993) / 993 = -33.9% (\u0394=-337)",
+          "calc_pct": -33.9,
+          "calc_diff": -337.0,
+          "calc_unit": "pct",
+          "stated_pct": -34.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "138",
+          "baseline_raw": "Baseline 31",
+          "badge_raw": "\u25b2 +107 (+345%)",
+          "calc": "(138 - 31) / 31 = +345.2% (\u0394=+107)",
+          "calc_pct": 345.2,
+          "calc_diff": 107.0,
+          "calc_unit": "pct",
+          "stated_pct": 345.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "0 of 6",
+          "baseline_raw": "Baseline 1 of 6",
+          "badge_raw": "\u25bc -1"
+        },
+        "ref_domains": {
+          "final_raw": "382",
+          "baseline_raw": "Baseline 121",
+          "badge_raw": "\u25b2 +261 (+216%)",
+          "calc": "(382 - 121) / 121 = +215.7% (\u0394=+261)",
+          "calc_pct": 215.7,
+          "calc_diff": 261.0,
+          "calc_unit": "pct",
+          "stated_pct": 216.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "17.5%",
+          "baseline_raw": "Baseline 14.1%",
+          "badge_raw": "Baseline 14.1%",
+          "calc": "17.5 - 14.1 = +3.40 pts",
+          "calc_val": 3.4,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "1st of 4",
+          "baseline_raw": "Baseline 1st of 4",
+          "badge_raw": "\u25b2 +0 places"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 121,
+        "b4_10": 104,
+        "b11_20": 72,
+        "b21_100": 359,
+        "total": 656,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 434,
+        "table_total": 433,
+        "headline": 433
+      },
+      "sov_info": {
+        "baseline_sum": 100.0,
+        "final_sum": 100.0,
+        "final_vals": [
+          80.0,
+          11.1,
+          6.7,
+          2.2
+        ]
+      },
+      "audit_passed": false,
+      "audit_critical": 3,
+      "audit_warning": 1,
+      "audit_issues": [
+        {
+          "code": "DANGLING_DECIMAL_PCT",
+          "severity": "WARNING",
+          "detail": "Found dangling decimal percentage (e.g. '79.%')."
+        },
+        {
+          "code": "SIGN_DIRECTION_CONFLICT",
+          "severity": "CRITICAL",
+          "detail": "Down arrow '\u25bc' paired with a positive value."
+        },
+        {
+          "code": "CROSS_SLIDE_TOP10_MISMATCH",
+          "severity": "CRITICAL",
+          "detail": "Slide 2 Top 10 (138) != Slide 5 buckets #1\u20133 + #4\u201310 (225)."
+        },
+        {
+          "code": "WORK_COMPLETED_MISMATCH",
+          "severity": "CRITICAL",
+          "detail": "Work Completed mismatch: rows_sum=434, table_total=433, headline=433."
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "id": "1hvobI0EXnrH7-caBmO_9e0u--x7oFz-xUvhkXE6I4fg",
+      "title": "Final SEO & AI Visibility Analysis - Renaissance Shoals Resort & Spa",
+      "type": "FINAL",
+      "slides": 15,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "ai_visibility",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "$47,821",
+          "baseline_raw": "Baseline  $69115",
+          "badge_raw": "",
+          "calc": "(47821 - 69115) / 69115 = -30.8% (\u0394=-21,294)",
+          "calc_pct": -30.8,
+          "calc_diff": -21294.0,
+          "calc_unit": "pct"
+        },
+        "traffic": {
+          "final_raw": "13.1K",
+          "baseline_raw": "Baseline 16.8K",
+          "badge_raw": "\u25bc -3.7k (-22%)",
+          "calc": "(13100 - 16800) / 16800 = -22.0% (\u0394=-3,700)",
+          "calc_pct": -22.0,
+          "calc_diff": -3700.0,
+          "calc_unit": "pct",
+          "stated_pct": -22.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "948",
+          "baseline_raw": "Baseline 858",
+          "badge_raw": "\u25b2 +90 (+10%)",
+          "calc": "(948 - 858) / 858 = +10.5% (\u0394=+90)",
+          "calc_pct": 10.5,
+          "calc_diff": 90.0,
+          "calc_unit": "pct",
+          "stated_pct": 10.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "424",
+          "baseline_raw": "Baseline 259",
+          "badge_raw": "\u25b2 +165 (+64%)",
+          "calc": "(424 - 259) / 259 = +63.7% (\u0394=+165)",
+          "calc_pct": 63.7,
+          "calc_diff": 165.0,
+          "calc_unit": "pct",
+          "stated_pct": 64.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "2 of 6",
+          "baseline_raw": "Baseline 3 of 6",
+          "badge_raw": ""
+        },
+        "ref_domains": {
+          "final_raw": "98",
+          "baseline_raw": "Baseline 9",
+          "badge_raw": "\u25b2 +89 (+989% )",
+          "calc": "(98 - 9) / 9 = +988.9% (\u0394=+89)",
+          "calc_pct": 988.9,
+          "calc_diff": 89.0,
+          "calc_unit": "pct",
+          "stated_pct": 989.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "86.8%",
+          "baseline_raw": "Baseline 71%",
+          "badge_raw": "Baseline 71%",
+          "calc": "86.8 - 71.0 = +15.80 pts",
+          "calc_val": 15.8,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "#1 of 4",
+          "baseline_raw": "Baseline #1 of 4",
+          "badge_raw": "\u25b2 +1 places"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 222,
+        "b4_10": 202,
+        "b11_20": 86,
+        "b21_100": 438,
+        "total": 948,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 52,
+        "table_total": 52,
+        "headline": null
+      },
+      "sov_info": {
+        "baseline_sum": 101.0,
+        "final_sum": 100.0,
+        "final_vals": [
+          98.0,
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 0,
+      "audit_issues": []
+    },
+    {
+      "order": 6,
+      "id": "1sHosmkI_juqrkGWAFyYUAC6_HuRsT_ohqSeTewlIbCA",
+      "title": "Final SEO & AI Visibility Analysis - DoubleTree by Hilton Asheville Downtown",
+      "type": "FINAL",
+      "slides": 14,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "work_completed",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "traffic": {
+          "final_raw": "4.4K",
+          "baseline_raw": "Baseline 6.4K",
+          "badge_raw": "\u25bc \u22122.1K (\u221232%)",
+          "calc": "(4400 - 6400) / 6400 = -31.2% (\u0394=-2,000)",
+          "calc_pct": -31.2,
+          "calc_diff": -2000.0,
+          "calc_unit": "pct",
+          "stated_pct": -32.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "525",
+          "baseline_raw": "Baseline 459",
+          "badge_raw": "\u25b2 +66 (+14%)",
+          "calc": "(525 - 459) / 459 = +14.4% (\u0394=+66)",
+          "calc_pct": 14.4,
+          "calc_diff": 66.0,
+          "calc_unit": "pct",
+          "stated_pct": 14.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "97",
+          "baseline_raw": "Baseline 85",
+          "badge_raw": "\u25b2 +12 (+14%)",
+          "calc": "(97 - 85) / 85 = +14.1% (\u0394=+12)",
+          "calc_pct": 14.1,
+          "calc_diff": 12.0,
+          "calc_unit": "pct",
+          "stated_pct": 14.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "0 of 8",
+          "baseline_raw": "Baseline 0 of 8",
+          "badge_raw": "\u25cf 0"
+        },
+        "ref_domains": {
+          "final_raw": "165",
+          "baseline_raw": "Baseline 35",
+          "badge_raw": "\u25b2 +130 (+371%)",
+          "calc": "(165 - 35) / 35 = +371.4% (\u0394=+130)",
+          "calc_pct": 371.4,
+          "calc_diff": 130.0,
+          "calc_unit": "pct",
+          "stated_pct": 371.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "40.5%",
+          "baseline_raw": "Baseline 11.5%",
+          "badge_raw": "Baseline 11.5%",
+          "calc": "40.5 - 11.5 = +29.00 pts",
+          "calc_val": 29.0,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "2nd of 4",
+          "baseline_raw": "Baseline 2nd of 4",
+          "badge_raw": "\u25cf 0 places"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 45,
+        "b4_10": 52,
+        "b11_20": 61,
+        "b21_100": 369,
+        "total": 525,
+        "sum_ok": false
+      },
+      "work_info": {
+        "rows_sum": 49,
+        "table_total": 49,
+        "headline": 49
+      },
+      "sov_info": {},
+      "audit_passed": false,
+      "audit_critical": 1,
+      "audit_warning": 1,
+      "audit_issues": [
+        {
+          "code": "NEUTRAL_THRESHOLD_VIOLATION",
+          "severity": "WARNING",
+          "detail": "Badge '\u25bc \u22124%' uses directional arrow within \u00b15% neutral band (should be \u25cf)."
+        },
+        {
+          "code": "BUCKETS_SUM_MISMATCH",
+          "severity": "CRITICAL",
+          "detail": "Bucket sum 45+52+61+369=527 != 525."
+        }
+      ]
+    },
+    {
+      "order": 7,
+      "id": "1iC6AmuJ2scH9Lq2cDlVBlSxN77d52Iog-hT8xJXhdyk",
+      "title": "Final SEO & AI Visibility Analysis - The Bidwell Marriott Portland",
+      "type": "FINAL",
+      "slides": 15,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "work_completed",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "$10.9K/Month",
+          "baseline_raw": "Baseline  $19.6K",
+          "badge_raw": ""
+        },
+        "traffic": {
+          "final_raw": "5.6K",
+          "baseline_raw": "Baseline 5.9K",
+          "badge_raw": "",
+          "calc": "(5600 - 5900) / 5900 = -5.1% (\u0394=-300)",
+          "calc_pct": -5.1,
+          "calc_diff": -300.0,
+          "calc_unit": "pct"
+        },
+        "ranking_kw": {
+          "final_raw": "249",
+          "baseline_raw": "Baseline 348",
+          "badge_raw": "",
+          "calc": "(249 - 348) / 348 = -28.4% (\u0394=-99)",
+          "calc_pct": -28.4,
+          "calc_diff": -99.0,
+          "calc_unit": "pct"
+        },
+        "top10_kw": {
+          "final_raw": "79",
+          "baseline_raw": "Baseline 107",
+          "badge_raw": "",
+          "calc": "(79 - 107) / 107 = -26.2% (\u0394=-28)",
+          "calc_pct": -26.2,
+          "calc_diff": -28.0,
+          "calc_unit": "pct"
+        },
+        "tracked_top10": {
+          "final_raw": "0 of 6",
+          "baseline_raw": "Baseline 0 of 6",
+          "badge_raw": "\u25b2 No Change"
+        },
+        "ref_domains": {
+          "final_raw": "117",
+          "baseline_raw": "Baseline 180",
+          "badge_raw": "Backlinks 224 \u00b7 \u25b2 +315%",
+          "calc": "(117 - 180) / 180 = -35.0% (\u0394=-63)",
+          "calc_pct": -35.0,
+          "calc_diff": -63.0,
+          "calc_unit": "pct",
+          "stated_pct": 315.0,
+          "math_ok": false,
+          "sign_ok": false
+        },
+        "ai_vis": {
+          "final_raw": "30%",
+          "baseline_raw": "Baseline 23.1%",
+          "badge_raw": "Baseline 23.1%",
+          "calc": "30.0 - 23.1 = +6.90 pts",
+          "calc_val": 6.9,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "1st of 4",
+          "baseline_raw": "Baseline 4th of 4",
+          "badge_raw": "\u25b2 +3 places"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 38,
+        "b4_10": 41,
+        "b11_20": 25,
+        "b21_100": 145,
+        "total": 249,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 231,
+        "table_total": 30,
+        "headline": 30
+      },
+      "sov_info": {
+        "baseline_sum": 100.3,
+        "final_sum": 100.6,
+        "final_vals": [
+          51.6,
+          42.0,
+          7.0,
+          0.0
+        ]
+      },
+      "audit_passed": false,
+      "audit_critical": 1,
+      "audit_warning": 1,
+      "audit_issues": [
+        {
+          "code": "NEUTRAL_THRESHOLD_VIOLATION",
+          "severity": "WARNING",
+          "detail": "Badge '\u25bc -5%' uses directional arrow within \u00b15% neutral band (should be \u25cf)."
+        },
+        {
+          "code": "WORK_COMPLETED_MISMATCH",
+          "severity": "CRITICAL",
+          "detail": "Work Completed mismatch: rows_sum=231, table_total=30, headline=30."
+        }
+      ]
+    },
+    {
+      "order": 8,
+      "id": "1jYFf-6IloZcXgfN3l2YElucG23B0anxIhao9oo7rNPI",
+      "title": "Final SEO & AI Visibility Analysis - Morrison House (Vanity)",
+      "type": "FINAL_VANITY",
+      "slides": 17,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "work_completed",
+        "whats_next",
+        "appendix_a1",
+        "appendix_a2",
+        "unknown"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "N/A",
+          "baseline_raw": "Baseline N/A",
+          "badge_raw": "\u25cf N/A"
+        },
+        "traffic": {
+          "final_raw": "8,500",
+          "baseline_raw": "Baseline 7,900",
+          "badge_raw": "\u25b2 +600 (+8%)",
+          "calc": "(8500 - 7900) / 7900 = +7.6% (\u0394=+600)",
+          "calc_pct": 7.6,
+          "calc_diff": 600.0,
+          "calc_unit": "pct",
+          "stated_pct": 8.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "1,394",
+          "baseline_raw": "Baseline 1,863",
+          "badge_raw": "\u25bc \u2212469 (\u221225%)",
+          "calc": "(1394 - 1863) / 1863 = -25.2% (\u0394=-469)",
+          "calc_pct": -25.2,
+          "calc_diff": -469.0,
+          "calc_unit": "pct",
+          "stated_pct": -25.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "386",
+          "baseline_raw": "Baseline 268",
+          "badge_raw": "\u25b2 +118 (+44%)",
+          "calc": "(386 - 268) / 268 = +44.0% (\u0394=+118)",
+          "calc_pct": 44.0,
+          "calc_diff": 118.0,
+          "calc_unit": "pct",
+          "stated_pct": 44.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "4 of 9",
+          "baseline_raw": "Baseline 4 of 9",
+          "badge_raw": "\u25cf 0"
+        },
+        "ref_domains": {
+          "final_raw": "323",
+          "baseline_raw": "Baseline 122",
+          "badge_raw": "\u25b2 +201 (+165%)",
+          "calc": "(323 - 122) / 122 = +164.8% (\u0394=+201)",
+          "calc_pct": 164.8,
+          "calc_diff": 201.0,
+          "calc_unit": "pct",
+          "stated_pct": 165.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "81%",
+          "baseline_raw": "Baseline 51%",
+          "badge_raw": "Baseline 51%",
+          "calc": "81.0 - 51.0 = +30.00 pts",
+          "calc_val": 30.0,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "1st of 4",
+          "baseline_raw": "Baseline 1st of 4",
+          "badge_raw": "\u25cf 0"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 213,
+        "b4_10": 173,
+        "b11_20": 180,
+        "b21_100": 828,
+        "total": 1394,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 700,
+        "table_total": 700,
+        "headline": 700
+      },
+      "sov_info": {
+        "baseline_sum": 99.0,
+        "final_sum": 101.0,
+        "final_vals": [
+          61.0,
+          22.0,
+          15.0,
+          3.0
+        ]
+      },
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 0,
+      "audit_issues": []
+    },
+    {
+      "order": 9,
+      "id": "1lq1mlpHC79rPtwcV5jxah7D25tc3425I5RP4306TAM0",
+      "title": "Final SEO & AI Visibility Analysis - Example (dummy data) Sheraton Fort Worth Downtown \u2014",
+      "type": "DUMMY_TEMPLATE",
+      "slides": 16,
+      "id_style": "HYBRID_P_AND_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "ai_visibility",
+        "ai_visibility",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "$39.6K",
+          "baseline_raw": "Baseline $38.1K",
+          "badge_raw": "\u25cf +$1.5K (+4%)",
+          "calc": "(39600 - 38100) / 38100 = +3.9% (\u0394=+1,500)",
+          "calc_pct": 3.9,
+          "calc_diff": 1500.0,
+          "calc_unit": "pct",
+          "stated_pct": 4.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "traffic": {
+          "final_raw": "7.0K",
+          "baseline_raw": "Baseline 6.0K",
+          "badge_raw": "\u25b2 +1.0K (+17%)",
+          "calc": "(7000 - 6000) / 6000 = +16.7% (\u0394=+1,000)",
+          "calc_pct": 16.7,
+          "calc_diff": 1000.0,
+          "calc_unit": "pct",
+          "stated_pct": 17.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "1,436",
+          "baseline_raw": "Baseline 1,184",
+          "badge_raw": "\u25b2 +252 (+21%)",
+          "calc": "(1436 - 1184) / 1184 = +21.3% (\u0394=+252)",
+          "calc_pct": 21.3,
+          "calc_diff": 252.0,
+          "calc_unit": "pct",
+          "stated_pct": 21.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "299",
+          "baseline_raw": "Baseline 238",
+          "badge_raw": "\u25b2 +61 (+26%)",
+          "calc": "(299 - 238) / 238 = +25.6% (\u0394=+61)",
+          "calc_pct": 25.6,
+          "calc_diff": 61.0,
+          "calc_unit": "pct",
+          "stated_pct": 26.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "6 of 10",
+          "baseline_raw": "Baseline 3 of 10",
+          "badge_raw": "\u25b2 +3"
+        },
+        "ref_domains": {
+          "final_raw": "241",
+          "baseline_raw": "Baseline 186",
+          "badge_raw": "\u25b2 +55 (+30%)",
+          "calc": "(241 - 186) / 186 = +29.6% (\u0394=+55)",
+          "calc_pct": 29.6,
+          "calc_diff": 55.0,
+          "calc_unit": "pct",
+          "stated_pct": 30.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "34%",
+          "baseline_raw": "Baseline 18%",
+          "badge_raw": "Baseline 18%",
+          "calc": "34.0 - 18.0 = +16.00 pts",
+          "calc_val": 16.0,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "1st of 4",
+          "baseline_raw": "Baseline 3rd of 4",
+          "badge_raw": "\u25b2 +2 places"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 118,
+        "b4_10": 181,
+        "b11_20": 196,
+        "b21_100": 941,
+        "total": 1436,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 199,
+        "table_total": 199,
+        "headline": 199
+      },
+      "sov_info": {
+        "baseline_sum": 100.0,
+        "final_sum": 100.0,
+        "final_vals": [
+          31.4,
+          29.7,
+          21.6,
+          17.3
+        ]
+      },
+      "audit_passed": false,
+      "audit_critical": 1,
+      "audit_warning": 0,
+      "audit_issues": [
+        {
+          "code": "UNREPLACED_PLACEHOLDER",
+          "severity": "CRITICAL",
+          "detail": "Found unreplaced '[insert of ...]' template placeholder."
+        }
+      ]
+    },
+    {
+      "order": 10,
+      "id": "1G_t0Z2zg8qPZJwcf2xg-xd5GHC9McZhl72bMWm1FFp8",
+      "title": "Final SEO & AI Visibility Analysis - The Raphael Hotel, Autograph Collection",
+      "type": "FINAL",
+      "slides": 16,
+      "id_style": "HYBRID_P_AND_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "unknown",
+        "ai_sov",
+        "ai_visibility",
+        "ai_visibility",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "$3.9K",
+          "baseline_raw": "Baseline $2.4K",
+          "badge_raw": "\u25b2 +$1.5K (+62%)",
+          "calc": "(3900 - 2400) / 2400 = +62.5% (\u0394=+1,500)",
+          "calc_pct": 62.5,
+          "calc_diff": 1500.0,
+          "calc_unit": "pct",
+          "stated_pct": 62.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "traffic": {
+          "final_raw": "11.9K",
+          "baseline_raw": "Baseline 11.7K",
+          "badge_raw": "\u25b2 +200 (+2%)",
+          "calc": "(11900 - 11700) / 11700 = +1.7% (\u0394=+200)",
+          "calc_pct": 1.7,
+          "calc_diff": 200.0,
+          "calc_unit": "pct",
+          "stated_pct": 2.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "384",
+          "baseline_raw": "Baseline 366",
+          "badge_raw": "\u25b2 +18 (+5%)",
+          "calc": "(384 - 366) / 366 = +4.9% (\u0394=+18)",
+          "calc_pct": 4.9,
+          "calc_diff": 18.0,
+          "calc_unit": "pct",
+          "stated_pct": 5.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "154",
+          "baseline_raw": "Baseline 108",
+          "badge_raw": "\u25b2 +46 (+43%)",
+          "calc": "(154 - 108) / 108 = +42.6% (\u0394=+46)",
+          "calc_pct": 42.6,
+          "calc_diff": 46.0,
+          "calc_unit": "pct",
+          "stated_pct": 43.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "0 of 6",
+          "baseline_raw": "Baseline 0 of 6",
+          "badge_raw": ""
+        },
+        "ref_domains": {
+          "final_raw": "78",
+          "baseline_raw": "Baseline 48",
+          "badge_raw": "\u25b2 +55 (+62%)",
+          "calc": "(78 - 48) / 48 = +62.5% (\u0394=+30)",
+          "calc_pct": 62.5,
+          "calc_diff": 30.0,
+          "calc_unit": "pct",
+          "stated_pct": 62.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "60%",
+          "baseline_raw": "Baseline 54%",
+          "badge_raw": "Baseline 54%",
+          "calc": "60.0 - 54.0 = +6.00 pts",
+          "calc_val": 6.0,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "1st of 4",
+          "baseline_raw": "Baseline 1st of 4",
+          "badge_raw": "Referring domains 48 \u2192 78 (+62%) \u00b7 All keywords in top 10: 108 \u2192 154 (+43%)"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 88,
+        "b4_10": 66,
+        "b11_20": 40,
+        "b21_100": 190,
+        "total": 384,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 2,
+        "table_total": 2,
+        "headline": 2
+      },
+      "sov_info": {
+        "baseline_sum": 100.0,
+        "final_sum": 100.0,
+        "final_vals": [
+          40.4,
+          27.8,
+          21.0,
+          10.8
+        ]
+      },
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 2,
+      "audit_issues": [
+        {
+          "code": "NEUTRAL_THRESHOLD_VIOLATION",
+          "severity": "WARNING",
+          "detail": "Badge '\u25b2 +5%' uses directional arrow within \u00b15% neutral band (should be \u25cf)."
+        },
+        {
+          "code": "NEUTRAL_THRESHOLD_VIOLATION",
+          "severity": "WARNING",
+          "detail": "Badge '\u25bc -2%' uses directional arrow within \u00b15% neutral band (should be \u25cf)."
+        }
+      ]
+    },
+    {
+      "order": 11,
+      "id": "1-PI9gsdbrwbSV74buzlzEtPw1W94BWsE64GUoTuoSIA",
+      "title": "Final SEO & AI Visibility Analysis - Staybridge Suites IAH Airport East",
+      "type": "FINAL",
+      "slides": 16,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "ai_visibility",
+        "ai_visibility",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "traffic": {
+          "final_raw": "1,079",
+          "baseline_raw": "Baseline 1,323",
+          "badge_raw": "\u25bc \u2212244 (\u221218%)",
+          "calc": "(1079 - 1323) / 1323 = -18.4% (\u0394=-244)",
+          "calc_pct": -18.4,
+          "calc_diff": -244.0,
+          "calc_unit": "pct",
+          "stated_pct": -18.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "241",
+          "baseline_raw": "Baseline 279",
+          "badge_raw": "\u25bc -38(-14%)",
+          "calc": "(241 - 279) / 279 = -13.6% (\u0394=-38)",
+          "calc_pct": -13.6,
+          "calc_diff": -38.0,
+          "calc_unit": "pct",
+          "stated_pct": -14.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "20",
+          "baseline_raw": "Baseline 27",
+          "badge_raw": "\u25bc \u22127 (\u221226%)",
+          "calc": "(20 - 27) / 27 = -25.9% (\u0394=-7)",
+          "calc_pct": -25.9,
+          "calc_diff": -7.0,
+          "calc_unit": "pct",
+          "stated_pct": -26.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "0 of 9",
+          "baseline_raw": "Baseline 0 of 9",
+          "badge_raw": "\u25cf 0"
+        },
+        "ref_domains": {
+          "final_raw": "58",
+          "baseline_raw": "Baseline 4",
+          "badge_raw": "\u25b2 +54 (+1,350%)",
+          "calc": "(58 - 4) / 4 = +1350.0% (\u0394=+54)",
+          "calc_pct": 1350.0,
+          "calc_diff": 54.0,
+          "calc_unit": "pct",
+          "stated_pct": 350.0,
+          "math_ok": false,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "62%",
+          "baseline_raw": "Baseline 39%",
+          "badge_raw": "Baseline 39%",
+          "calc": "62.0 - 39.0 = +23.00 pts",
+          "calc_val": 23.0,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "1st of 4",
+          "baseline_raw": "Baseline 1st of 4",
+          "badge_raw": "\u25cf 0"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 9,
+        "b4_10": 11,
+        "b11_20": 9,
+        "b21_100": 212,
+        "total": 241,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 65,
+        "table_total": 65,
+        "headline": 65
+      },
+      "sov_info": {
+        "baseline_sum": 99.99,
+        "final_sum": 100.0,
+        "final_vals": [
+          73.71,
+          14.95,
+          6.19,
+          5.15
+        ]
+      },
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 0,
+      "audit_issues": []
+    },
+    {
+      "order": 12,
+      "id": "1dU2DDIldVLGQQRRBLENuHCzCCIOmnLbEjVHuBs0-ahk",
+      "title": "Final SEO & AI Visibility Analysis - Tru by Hilton Raleigh Durham Airport",
+      "type": "FINAL",
+      "slides": 14,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "work_completed",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "traffic": {
+          "final_raw": "5.2K",
+          "baseline_raw": "Baseline 3.6K",
+          "badge_raw": "\u25b2 +1.5K (+42%)",
+          "calc": "(5200 - 3600) / 3600 = +44.4% (\u0394=+1,600)",
+          "calc_pct": 44.4,
+          "calc_diff": 1600.0,
+          "calc_unit": "pct",
+          "stated_pct": 42.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "544",
+          "baseline_raw": "Baseline 492",
+          "badge_raw": "\u25b2 +52 (+11%)",
+          "calc": "(544 - 492) / 492 = +10.6% (\u0394=+52)",
+          "calc_pct": 10.6,
+          "calc_diff": 52.0,
+          "calc_unit": "pct",
+          "stated_pct": 11.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "38",
+          "baseline_raw": "Baseline 40",
+          "badge_raw": "\u25cf \u22122 (\u22125%)",
+          "calc": "(38 - 40) / 40 = -5.0% (\u0394=-2)",
+          "calc_pct": -5.0,
+          "calc_diff": -2.0,
+          "calc_unit": "pct",
+          "stated_pct": -5.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "0 of 6",
+          "baseline_raw": "Baseline 1 of 6",
+          "badge_raw": "\u25bc \u22121"
+        },
+        "ref_domains": {
+          "final_raw": "26",
+          "baseline_raw": "Baseline 9",
+          "badge_raw": "\u25b2 +17 (+189%)",
+          "calc": "(26 - 9) / 9 = +188.9% (\u0394=+17)",
+          "calc_pct": 188.9,
+          "calc_diff": 17.0,
+          "calc_unit": "pct",
+          "stated_pct": 189.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "73%",
+          "baseline_raw": "Baseline 52%",
+          "badge_raw": "Baseline 52%",
+          "calc": "73.0 - 52.0 = +21.00 pts",
+          "calc_val": 21.0,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "1st of 4",
+          "baseline_raw": "Baseline 2nd of 4",
+          "badge_raw": "\u25b2 +1 place"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 25,
+        "b4_10": 13,
+        "b11_20": 18,
+        "b21_100": 488,
+        "total": 544,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 43,
+        "table_total": 43,
+        "headline": 43
+      },
+      "sov_info": {},
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 0,
+      "audit_issues": []
+    },
+    {
+      "order": 13,
+      "id": "18qWHnIFPjsqUD3B7uoCwzuhBkULTKJ_HPK0p5JZgiCE",
+      "title": "Final SEO & AI Visibility Analysis - Hotel La Jolla (vanity)",
+      "type": "FINAL_VANITY",
+      "slides": 16,
+      "id_style": "HYBRID_P_AND_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "unknown",
+        "ai_topics",
+        "ai_sov",
+        "work_completed",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "$5.9K",
+          "baseline_raw": "Baseline $13.1K",
+          "badge_raw": "\u25b2 +$7.2K (+55%)",
+          "calc": "(5900 - 13100) / 13100 = -55.0% (\u0394=-7,200)",
+          "calc_pct": -55.0,
+          "calc_diff": -7200.0,
+          "calc_unit": "pct",
+          "stated_pct": 55.0,
+          "math_ok": false,
+          "sign_ok": false
+        },
+        "traffic": {
+          "final_raw": "3728",
+          "baseline_raw": "Baseline 5240",
+          "badge_raw": "\u25bc -1512 (-29%)",
+          "calc": "(3728 - 5240) / 5240 = -28.9% (\u0394=-1,512)",
+          "calc_pct": -28.9,
+          "calc_diff": -1512.0,
+          "calc_unit": "pct",
+          "stated_pct": -29.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "1165",
+          "baseline_raw": "Baseline 1163",
+          "badge_raw": "\u25cf +2 (+ 0.17%)",
+          "calc": "(1165 - 1163) / 1163 = +0.2% (\u0394=+2)",
+          "calc_pct": 0.2,
+          "calc_diff": 2.0,
+          "calc_unit": "pct",
+          "stated_pct": 0.17,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "264",
+          "baseline_raw": "Baseline 290",
+          "badge_raw": "\u25bc -26 (- 9%)",
+          "calc": "(264 - 290) / 290 = -9.0% (\u0394=-26)",
+          "calc_pct": -9.0,
+          "calc_diff": -26.0,
+          "calc_unit": "pct",
+          "stated_pct": 9.0,
+          "math_ok": false,
+          "sign_ok": false
+        },
+        "tracked_top10": {
+          "final_raw": "5 of 1 6",
+          "baseline_raw": "Baseline 5 of 16",
+          "badge_raw": ""
+        },
+        "ref_domains": {
+          "final_raw": "225",
+          "baseline_raw": "Baseline 13",
+          "badge_raw": "\u25b2 +212 (+638%)",
+          "calc": "(225 - 13) / 13 = +1630.8% (\u0394=+212)",
+          "calc_pct": 1630.8,
+          "calc_diff": 212.0,
+          "calc_unit": "pct",
+          "stated_pct": 638.0,
+          "math_ok": false,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "79%",
+          "baseline_raw": "Baseline 36%",
+          "badge_raw": "Baseline 36%",
+          "calc": "79.0 - 36.0 = +43.00 pts",
+          "calc_val": 43.0,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "1st of 4",
+          "baseline_raw": "Baseline 2nd of 4",
+          "badge_raw": "Referring domains 29 \u2192 214 (+638%) \u00b7 AI visibility 36% \u2192 79% (+43 pts)"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 100,
+        "b4_10": 164,
+        "b11_20": 174,
+        "b21_100": 727,
+        "total": 1165,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 465,
+        "table_total": 405,
+        "headline": 465
+      },
+      "sov_info": {
+        "baseline_sum": 100.0,
+        "final_sum": 100.0,
+        "final_vals": [
+          54.0,
+          35.0,
+          3.0,
+          8.0
+        ]
+      },
+      "audit_passed": false,
+      "audit_critical": 1,
+      "audit_warning": 0,
+      "audit_issues": [
+        {
+          "code": "WORK_COMPLETED_MISMATCH",
+          "severity": "CRITICAL",
+          "detail": "Work Completed mismatch: rows_sum=465, table_total=405, headline=465."
+        }
+      ]
+    },
+    {
+      "order": 14,
+      "id": "1kVWqcJLwxsPbpk6oSXebqrK1vtASkW0HRldZsD1ShUE",
+      "title": "Final SEO & AI Visibility Analysis - OLD BASELINE version (dummy data) Sheraton Fort Worth Downtown",
+      "type": "DUMMY_TEMPLATE",
+      "slides": 16,
+      "id_style": "STANDARD_P_IDS",
+      "roles": [
+        "ai_visibility",
+        "ob_rules",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "work_completed",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "$39.6K",
+          "baseline_raw": "Baseline $38.1K",
+          "badge_raw": "\u25cf +$1.5K (+4%)",
+          "calc": "(39600 - 38100) / 38100 = +3.9% (\u0394=+1,500)",
+          "calc_pct": 3.9,
+          "calc_diff": 1500.0,
+          "calc_unit": "pct",
+          "stated_pct": 4.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "traffic": {
+          "final_raw": "4.1K",
+          "baseline_raw": "Baseline 3.4K",
+          "badge_raw": "\u25b2 +700 (+21%)",
+          "calc": "(4100 - 3400) / 3400 = +20.6% (\u0394=+700)",
+          "calc_pct": 20.6,
+          "calc_diff": 700.0,
+          "calc_unit": "pct",
+          "stated_pct": 21.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "1,436",
+          "baseline_raw": "Baseline 1,184",
+          "badge_raw": "\u25b2 +252 (+21%)",
+          "calc": "(1436 - 1184) / 1184 = +21.3% (\u0394=+252)",
+          "calc_pct": 21.3,
+          "calc_diff": 252.0,
+          "calc_unit": "pct",
+          "stated_pct": 21.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "299",
+          "baseline_raw": "Baseline 238",
+          "badge_raw": "\u25b2 +61 (+26%)",
+          "calc": "(299 - 238) / 238 = +25.6% (\u0394=+61)",
+          "calc_pct": 25.6,
+          "calc_diff": 61.0,
+          "calc_unit": "pct",
+          "stated_pct": 26.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "6 of 10",
+          "baseline_raw": "Baseline 3 of 10",
+          "badge_raw": "\u25b2 +3"
+        },
+        "ref_domains": {
+          "final_raw": "241",
+          "baseline_raw": "Baseline 186",
+          "badge_raw": "\u25b2 +55 (+30%)",
+          "calc": "(241 - 186) / 186 = +29.6% (\u0394=+55)",
+          "calc_pct": 29.6,
+          "calc_diff": 55.0,
+          "calc_unit": "pct",
+          "stated_pct": 30.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "34%",
+          "baseline_raw": "Baseline 18%",
+          "badge_raw": "Baseline 18%",
+          "calc": "34.0 - 18.0 = +16.00 pts",
+          "calc_val": 16.0,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "1st of 4",
+          "baseline_raw": "Baseline 3rd of 4",
+          "badge_raw": "\u25b2 +2 places"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 118,
+        "b4_10": 181,
+        "b11_20": 196,
+        "b21_100": 941,
+        "total": 1436,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 199,
+        "table_total": 199,
+        "headline": 199
+      },
+      "sov_info": {
+        "baseline_sum": 100.0,
+        "final_sum": 100.0,
+        "final_vals": [
+          31.4,
+          29.7,
+          21.6,
+          17.3
+        ]
+      },
+      "audit_passed": false,
+      "audit_critical": 1,
+      "audit_warning": 0,
+      "audit_issues": [
+        {
+          "code": "UNREPLACED_PLACEHOLDER",
+          "severity": "CRITICAL",
+          "detail": "Found unreplaced '[insert of ...]' template placeholder."
+        }
+      ]
+    },
+    {
+      "order": 16,
+      "id": "1lEUVm5-iz1M3l1RgYxXPtz41jQtzGYi8Av-1r-aFiWQ",
+      "title": "Final SEO & AI Visibility Analysis - [property name]",
+      "type": "TEMPLATE",
+      "slides": 13,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "cover",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "ai_visibility",
+        "ai_visibility",
+        "ai_visibility"
+      ],
+      "kpis": {},
+      "bucket_info": {},
+      "work_info": {},
+      "sov_info": {},
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 0,
+      "audit_issues": []
+    },
+    {
+      "order": 17,
+      "id": "1W6UBkmECpVOMukzBTaS-stMGkPDmeYCjDvhaxPOEvlc",
+      "title": "Final SEO & AI Visibility Analysis - Morrison House Old Town Alexandria, Autograph Collection",
+      "type": "FINAL",
+      "slides": 17,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "work_completed",
+        "ai_visibility",
+        "appendix_a1",
+        "appendix_a2",
+        "unknown"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "Baseline",
+          "baseline_raw": "",
+          "badge_raw": "\u25cf"
+        },
+        "traffic": {
+          "final_raw": "5,499",
+          "baseline_raw": "Baseline 2,500",
+          "badge_raw": "\u25b2 +2,999 (+120%)",
+          "calc": "(5499 - 2500) / 2500 = +120.0% (\u0394=+2,999)",
+          "calc_pct": 120.0,
+          "calc_diff": 2999.0,
+          "calc_unit": "pct",
+          "stated_pct": 120.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "385",
+          "baseline_raw": "Baseline 257",
+          "badge_raw": "\u25b2 +128 (+50%)",
+          "calc": "(385 - 257) / 257 = +49.8% (\u0394=+128)",
+          "calc_pct": 49.8,
+          "calc_diff": 128.0,
+          "calc_unit": "pct",
+          "stated_pct": 50.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "66",
+          "baseline_raw": "Baseline 48",
+          "badge_raw": "\u25b2 +18 (+38%)",
+          "calc": "(66 - 48) / 48 = +37.5% (\u0394=+18)",
+          "calc_pct": 37.5,
+          "calc_diff": 18.0,
+          "calc_unit": "pct",
+          "stated_pct": 38.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "1 of 6",
+          "baseline_raw": "Baseline 1 of 6",
+          "badge_raw": "\u25cf 0"
+        },
+        "ref_domains": {
+          "final_raw": "60",
+          "baseline_raw": "Baseline 16",
+          "badge_raw": "\u25b2 +44 (+275%)",
+          "calc": "(60 - 16) / 16 = +275.0% (\u0394=+44)",
+          "calc_pct": 275.0,
+          "calc_diff": 44.0,
+          "calc_unit": "pct",
+          "stated_pct": 275.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "57%",
+          "baseline_raw": "Baseline 41%",
+          "badge_raw": "Baseline 41%",
+          "calc": "57.0 - 41.0 = +16.00 pts",
+          "calc_val": 16.0,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "1st of 4",
+          "baseline_raw": "Baseline 2nd of 4",
+          "badge_raw": "\u25b2 +1 place"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 36,
+        "b4_10": 30,
+        "b11_20": 12,
+        "b21_100": 307,
+        "total": 385,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 77,
+        "table_total": 77,
+        "headline": 77
+      },
+      "sov_info": {
+        "baseline_sum": 101.0,
+        "final_sum": 99.0,
+        "final_vals": [
+          65.0,
+          19.0,
+          14.0,
+          1.0
+        ]
+      },
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 0,
+      "audit_issues": []
+    },
+    {
+      "order": 18,
+      "id": "1TB7bCErKSGlP0mvieEZF6vWDAjE5yBRi-ORS5-R2U_s",
+      "title": "Final SEO & AI Visibility Analysis - Hotel Fauch\u00e8re",
+      "type": "FINAL",
+      "slides": 17,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "ai_visibility",
+        "ai_visibility",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "$58,026",
+          "baseline_raw": "Baseline $72,004",
+          "badge_raw": "\u25bc  -$13,978 (-19%)",
+          "calc": "(58026 - 72004) / 72004 = -19.4% (\u0394=-13,978)",
+          "calc_pct": -19.4,
+          "calc_diff": -13978.0,
+          "calc_unit": "pct",
+          "stated_pct": -19.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "traffic": {
+          "final_raw": "10.8K",
+          "baseline_raw": "Baseline 11.8K",
+          "badge_raw": "\u25bc -1K (-8%)",
+          "calc": "(10800 - 11800) / 11800 = -8.5% (\u0394=-1,000)",
+          "calc_pct": -8.5,
+          "calc_diff": -1000.0,
+          "calc_unit": "pct",
+          "stated_pct": -8.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "758",
+          "baseline_raw": "Baseline 659",
+          "badge_raw": "\u25b2 +99 (+15%)",
+          "calc": "(758 - 659) / 659 = +15.0% (\u0394=+99)",
+          "calc_pct": 15.0,
+          "calc_diff": 99.0,
+          "calc_unit": "pct",
+          "stated_pct": 15.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "156",
+          "baseline_raw": "Baseline 133",
+          "badge_raw": "\u25b2 +23 (+17%)",
+          "calc": "(156 - 133) / 133 = +17.3% (\u0394=+23)",
+          "calc_pct": 17.3,
+          "calc_diff": 23.0,
+          "calc_unit": "pct",
+          "stated_pct": 17.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "8 of 19",
+          "baseline_raw": "Baseline 6 of 19",
+          "badge_raw": "\u25b2 +2"
+        },
+        "ref_domains": {
+          "final_raw": "389",
+          "baseline_raw": "Baseline 186",
+          "badge_raw": "\u25b2 +203 (+109%)",
+          "calc": "(389 - 186) / 186 = +109.1% (\u0394=+203)",
+          "calc_pct": 109.1,
+          "calc_diff": 203.0,
+          "calc_unit": "pct",
+          "stated_pct": 109.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "79%",
+          "baseline_raw": "Baseline 72%",
+          "badge_raw": "Baseline 72%",
+          "calc": "79.0 - 72.0 = +7.00 pts",
+          "calc_val": 7.0,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "1st of 4",
+          "baseline_raw": "Baseline 1st of 4",
+          "badge_raw": ""
+        }
+      },
+      "bucket_info": {
+        "b1_3": 83,
+        "b4_10": 73,
+        "b11_20": 58,
+        "b21_100": 544,
+        "total": 758,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 76,
+        "table_total": 76,
+        "headline": 76
+      },
+      "sov_info": {
+        "baseline_sum": 100.0,
+        "final_sum": 100.0,
+        "final_vals": [
+          64.0,
+          2.0,
+          8.0,
+          26.0
+        ]
+      },
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 1,
+      "audit_issues": [
+        {
+          "code": "NEUTRAL_THRESHOLD_VIOLATION",
+          "severity": "WARNING",
+          "detail": "Badge '\u25bc -3%' uses directional arrow within \u00b15% neutral band (should be \u25cf)."
+        }
+      ]
+    },
+    {
+      "order": 19,
+      "id": "1LJeO7azMvCXOm0hFpYE2R3xd0za2wtyMiuW0FEw5Fag",
+      "title": "Final SEO & AI Visibility Analysis - The Alexandrian Old Town Alexandria",
+      "type": "FINAL",
+      "slides": 16,
+      "id_style": "HYBRID_P_AND_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "unknown",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "ai_visibility",
+        "ai_visibility",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "$155.8K",
+          "baseline_raw": "Baseline $145.7K",
+          "badge_raw": "\u25b2 +$10.1K (+7%)",
+          "calc": "(155800 - 145700) / 145700 = +6.9% (\u0394=+10,100)",
+          "calc_pct": 6.9,
+          "calc_diff": 10100.0,
+          "calc_unit": "pct",
+          "stated_pct": 7.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "traffic": {
+          "final_raw": "11.5K",
+          "baseline_raw": "Baseline 9.2K",
+          "badge_raw": "\u25b2 +2.3K (+25%)",
+          "calc": "(11500 - 9200) / 9200 = +25.0% (\u0394=+2,300)",
+          "calc_pct": 25.0,
+          "calc_diff": 2300.0,
+          "calc_unit": "pct",
+          "stated_pct": 25.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "1112",
+          "baseline_raw": "Baseline 860",
+          "badge_raw": "\u25b2 +252 (+29%)",
+          "calc": "(1112 - 860) / 860 = +29.3% (\u0394=+252)",
+          "calc_pct": 29.3,
+          "calc_diff": 252.0,
+          "calc_unit": "pct",
+          "stated_pct": 29.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "230",
+          "baseline_raw": "Baseline 193",
+          "badge_raw": "\u25b2 +37 (+19%)",
+          "calc": "(230 - 193) / 193 = +19.2% (\u0394=+37)",
+          "calc_pct": 19.2,
+          "calc_diff": 37.0,
+          "calc_unit": "pct",
+          "stated_pct": 19.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "0 of 6",
+          "baseline_raw": "Baseline 0 of 6",
+          "badge_raw": "\u25cf \u00b10"
+        },
+        "ref_domains": {
+          "final_raw": "98",
+          "baseline_raw": "Baseline 26",
+          "badge_raw": "\u25b2 +72 (+277%)",
+          "calc": "(98 - 26) / 26 = +276.9% (\u0394=+72)",
+          "calc_pct": 276.9,
+          "calc_diff": 72.0,
+          "calc_unit": "pct",
+          "stated_pct": 277.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "60%",
+          "baseline_raw": "Baseline 70%",
+          "badge_raw": "Baseline 70%",
+          "calc": "60.0 - 70.0 = -10.00 pts",
+          "calc_val": -10.0,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "1st of 4",
+          "baseline_raw": "Baseline 1st of 4",
+          "badge_raw": "\u25cf \u00b10 places"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 101,
+        "b4_10": 129,
+        "b11_20": 91,
+        "b21_100": 791,
+        "total": 1112,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 0,
+        "table_total": 0,
+        "headline": null
+      },
+      "sov_info": {
+        "baseline_sum": 100.0,
+        "final_sum": 100.0,
+        "final_vals": [
+          65.0,
+          0.0,
+          25.0,
+          10.0
+        ]
+      },
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 0,
+      "audit_issues": []
+    },
+    {
+      "order": 20,
+      "id": "1hVqYy-4nQmNGo6Ib86i7K25THjehGprUlJhfLDf_pXA",
+      "title": "Final SEO & AI Visibility Analysis - Renaissance Mobile Riverview Plaza Hotel",
+      "type": "FINAL",
+      "slides": 14,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "cover",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "ai_visibility",
+        "ai_visibility",
+        "ai_visibility",
+        "unknown"
+      ],
+      "kpis": {},
+      "bucket_info": {},
+      "work_info": {},
+      "sov_info": {},
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 0,
+      "audit_issues": []
+    },
+    {
+      "order": 21,
+      "id": "1CIzJGI7TOZwe3cmLWWmUrasEtjTDTylG90wyI0q5KVQ",
+      "title": "Final SEO & AI Visibility Analysis - Moxy Denver Cherry Creek",
+      "type": "FINAL",
+      "slides": 16,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "desktop_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "work_completed",
+        "ai_visibility",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "traffic": {
+          "final_raw": "24K",
+          "baseline_raw": "Baseline 8.9k",
+          "badge_raw": "\u25b2 +15.1K (+170%)",
+          "calc": "(24000 - 8900) / 8900 = +169.7% (\u0394=+15,100)",
+          "calc_pct": 169.7,
+          "calc_diff": 15100.0,
+          "calc_unit": "pct",
+          "stated_pct": 170.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "484",
+          "baseline_raw": "Baseline 389",
+          "badge_raw": "\u25b2 +95 (+24%)",
+          "calc": "(484 - 389) / 389 = +24.4% (\u0394=+95)",
+          "calc_pct": 24.4,
+          "calc_diff": 95.0,
+          "calc_unit": "pct",
+          "stated_pct": 24.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "69",
+          "baseline_raw": "Baseline 65",
+          "badge_raw": "\u25b2 +4 (+6%)",
+          "calc": "(69 - 65) / 65 = +6.2% (\u0394=+4)",
+          "calc_pct": 6.2,
+          "calc_diff": 4.0,
+          "calc_unit": "pct",
+          "stated_pct": 6.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "1 of 6",
+          "baseline_raw": "Baseline 2 of 6",
+          "badge_raw": "\u25bc \u22121"
+        },
+        "ref_domains": {
+          "final_raw": "100",
+          "baseline_raw": "Baseline 32",
+          "badge_raw": "\u25b2 +68 (+213%)",
+          "calc": "(100 - 32) / 32 = +212.5% (\u0394=+68)",
+          "calc_pct": 212.5,
+          "calc_diff": 68.0,
+          "calc_unit": "pct",
+          "stated_pct": 213.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "62.6%",
+          "baseline_raw": "Baseline 39.1%",
+          "badge_raw": "Baseline 39.1%",
+          "calc": "62.6 - 39.1 = +23.50 pts",
+          "calc_val": 23.5,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "1st of 4",
+          "baseline_raw": "Baseline 1st of 4",
+          "badge_raw": "\u25cf 0 places"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 32,
+        "b4_10": 37,
+        "b11_20": 26,
+        "b21_100": 384,
+        "total": 479,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 37,
+        "table_total": 37,
+        "headline": 37
+      },
+      "sov_info": {
+        "baseline_sum": 100.0,
+        "final_sum": 99.0,
+        "final_vals": [
+          85.0,
+          0.0,
+          14.0,
+          0.0
+        ]
+      },
+      "audit_passed": false,
+      "audit_critical": 1,
+      "audit_warning": 1,
+      "audit_issues": [
+        {
+          "code": "NEUTRAL_THRESHOLD_VIOLATION",
+          "severity": "WARNING",
+          "detail": "Badge '\u25bc -3%' uses directional arrow within \u00b15% neutral band (should be \u25cf)."
+        },
+        {
+          "code": "CROSS_SLIDE_TOTAL_KW_MISMATCH",
+          "severity": "CRITICAL",
+          "detail": "Slide 2 Ranking keywords (484) != Slide 5 total (479)."
+        }
+      ]
+    },
+    {
+      "order": 22,
+      "id": "16VSxws3JZkYyJkrfr7JwuXgumWjm-mhYxotkOEsaArU",
+      "title": "Copy of Final SEO & AI Visibility Analysis - OLD BASELINE version (dummy data) Sheraton Fort Worth Downtown",
+      "type": "CLIENT_COPY_FROM_DUMMY",
+      "slides": 15,
+      "id_style": "STANDARD_P_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "desktop_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "work_completed",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "N/A",
+          "baseline_raw": "",
+          "badge_raw": "\u25cf NOT AVAILABLE"
+        },
+        "traffic": {
+          "final_raw": "4.3K",
+          "baseline_raw": "Baseline 7.8K",
+          "badge_raw": "\u25bc \u22123,507 (\u221244.9%)",
+          "calc": "(4300 - 7800) / 7800 = -44.9% (\u0394=-3,500)",
+          "calc_pct": -44.9,
+          "calc_diff": -3500.0,
+          "calc_unit": "pct",
+          "stated_pct": -44.9,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "1,349",
+          "baseline_raw": "Baseline 1,316",
+          "badge_raw": "\u25cf +33 (+2.5%)",
+          "calc": "(1349 - 1316) / 1316 = +2.5% (\u0394=+33)",
+          "calc_pct": 2.5,
+          "calc_diff": 33.0,
+          "calc_unit": "pct",
+          "stated_pct": 2.5,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "273",
+          "baseline_raw": "Baseline 269",
+          "badge_raw": "\u25cf +4 (+1.5%)",
+          "calc": "(273 - 269) / 269 = +1.5% (\u0394=+4)",
+          "calc_pct": 1.5,
+          "calc_diff": 4.0,
+          "calc_unit": "pct",
+          "stated_pct": 1.5,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "N/A",
+          "baseline_raw": "",
+          "badge_raw": "\u25cf N/A"
+        },
+        "ref_domains": {
+          "final_raw": "2,696",
+          "baseline_raw": "",
+          "badge_raw": "\u25cf Snapshot"
+        },
+        "ai_vis": {
+          "final_raw": "18%",
+          "baseline_raw": "",
+          "badge_raw": "\u25cf Snapshot"
+        },
+        "sov_rank": {
+          "final_raw": "N/A",
+          "baseline_raw": "",
+          "badge_raw": "\u25cf NOT AVAILABLE"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 89,
+        "b4_10": 184,
+        "b11_20": 225,
+        "b21_100": 851,
+        "total": 1349,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": null,
+        "table_total": null,
+        "headline": null
+      },
+      "sov_info": {},
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 0,
+      "audit_issues": []
+    },
+    {
+      "order": 23,
+      "id": "1OOb8VEaKm_AF_vXf4gHuTr2OFoIm7PuUohIwcs5UCXM",
+      "title": "Final SEO & AI Visibility Analysis - The Nines, a Luxury Collection Hotel, Portland",
+      "type": "FINAL",
+      "slides": 18,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "unknown",
+        "tracked_keywords",
+        "extra_keywords",
+        "unknown",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "ai_visibility",
+        "ai_visibility",
+        "ai_visibility",
+        "appendix_a1",
+        "appendix_a2",
+        "unknown"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "$447,326",
+          "baseline_raw": "Baseline $?",
+          "badge_raw": "\u25bc -?%"
+        },
+        "traffic": {
+          "final_raw": "39.6K",
+          "baseline_raw": "Baseline 8.4K",
+          "badge_raw": "",
+          "calc": "(39600 - 8400) / 8400 = +371.4% (\u0394=+31,200)",
+          "calc_pct": 371.4,
+          "calc_diff": 31200.0,
+          "calc_unit": "pct"
+        },
+        "ranking_kw": {
+          "final_raw": "859",
+          "baseline_raw": "Baseline 727",
+          "badge_raw": "",
+          "calc": "(859 - 727) / 727 = +18.2% (\u0394=+132)",
+          "calc_pct": 18.2,
+          "calc_diff": 132.0,
+          "calc_unit": "pct"
+        },
+        "top10_kw": {
+          "final_raw": "261",
+          "baseline_raw": "Baseline  244",
+          "badge_raw": "",
+          "calc": "(261 - 244) / 244 = +7.0% (\u0394=+17)",
+          "calc_pct": 7.0,
+          "calc_diff": 17.0,
+          "calc_unit": "pct"
+        },
+        "tracked_top10": {
+          "final_raw": "1 of 6",
+          "baseline_raw": "Baseline 0",
+          "badge_raw": ""
+        },
+        "ref_domains": {
+          "final_raw": "133",
+          "baseline_raw": "Baseline  17",
+          "badge_raw": "AI visibility \u00b7 target 30%+",
+          "calc": "(133 - 17) / 17 = +682.4% (\u0394=+116)",
+          "calc_pct": 682.4,
+          "calc_diff": 116.0,
+          "calc_unit": "pct",
+          "stated_pct": 30.0,
+          "math_ok": false,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "54%",
+          "baseline_raw": "",
+          "badge_raw": "UpdatedB. 65%"
+        },
+        "sov_rank": {
+          "final_raw": "1st of 4",
+          "baseline_raw": "Baseline 1st",
+          "badge_raw": "Est. organic traffic 8.4K \u2192 39.6K (+371%) \u00b7 Backlinks 63 \u2192 549 (+771%)"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 139,
+        "b4_10": 122,
+        "b11_20": 81,
+        "b21_100": 517,
+        "total": 859,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 6,
+        "table_total": 6,
+        "headline": 6
+      },
+      "sov_info": {
+        "baseline_sum": 99.0,
+        "final_sum": 0,
+        "final_vals": []
+      },
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 0,
+      "audit_issues": []
+    },
+    {
+      "order": 24,
+      "id": "1MAyGdsuW52L8e50gMiik7JrtYlr_432N_mmP9bX3zCQ",
+      "title": "Final SEO & AI Visibility Analysis - Renaissance Birmingham Ross Bridge Golf Resort & Spa",
+      "type": "FINAL",
+      "slides": 16,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "cover",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "ai_visibility",
+        "ai_visibility",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "$53.2K",
+          "baseline_raw": "Baseline $79.9K",
+          "badge_raw": "",
+          "calc": "(53200 - 79900) / 79900 = -33.4% (\u0394=-26,700)",
+          "calc_pct": -33.4,
+          "calc_diff": -26700.0,
+          "calc_unit": "pct"
+        },
+        "traffic": {
+          "final_raw": "29.1K",
+          "baseline_raw": "Baseline 45.5K",
+          "badge_raw": "",
+          "calc": "(29100 - 45500) / 45500 = -36.0% (\u0394=-16,400)",
+          "calc_pct": -36.0,
+          "calc_diff": -16400.0,
+          "calc_unit": "pct"
+        },
+        "ranking_kw": {
+          "final_raw": "1,400",
+          "baseline_raw": "Baseline 1,465",
+          "badge_raw": "",
+          "calc": "(1400 - 1465) / 1465 = -4.4% (\u0394=-65)",
+          "calc_pct": -4.4,
+          "calc_diff": -65.0,
+          "calc_unit": "pct"
+        },
+        "top10_kw": {
+          "final_raw": "606",
+          "baseline_raw": "Baseline 819",
+          "badge_raw": "",
+          "calc": "(606 - 819) / 819 = -26.0% (\u0394=-213)",
+          "calc_pct": -26.0,
+          "calc_diff": -213.0,
+          "calc_unit": "pct"
+        },
+        "tracked_top10": {
+          "final_raw": "3 of 6",
+          "baseline_raw": "Baseline 4 of 6",
+          "badge_raw": ""
+        },
+        "ref_domains": {
+          "final_raw": "325",
+          "baseline_raw": "Baseline 79",
+          "badge_raw": "\u25b2 +246 (+311%)",
+          "calc": "(325 - 79) / 79 = +311.4% (\u0394=+246)",
+          "calc_pct": 311.4,
+          "calc_diff": 246.0,
+          "calc_unit": "pct",
+          "stated_pct": 311.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "48%",
+          "baseline_raw": "Baseline 49%",
+          "badge_raw": "Baseline 49%",
+          "calc": "48.0 - 49.0 = -1.00 pts",
+          "calc_val": -1.0,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "1st of 4",
+          "baseline_raw": "Baseline 1st of 4",
+          "badge_raw": "Referring domains 79 \u2192 325 (+311%) \u00b7 Backlinks 270 \u2192 836 (+210%)"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 281,
+        "b4_10": 324,
+        "b11_20": 111,
+        "b21_100": 684,
+        "total": 1400,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 574,
+        "table_total": 574,
+        "headline": 571
+      },
+      "sov_info": {
+        "baseline_sum": 100.0,
+        "final_sum": 99.99,
+        "final_vals": [
+          69.36,
+          18.5,
+          7.51,
+          4.62
+        ]
+      },
+      "audit_passed": false,
+      "audit_critical": 2,
+      "audit_warning": 1,
+      "audit_issues": [
+        {
+          "code": "NEUTRAL_THRESHOLD_VIOLATION",
+          "severity": "WARNING",
+          "detail": "Badge '\u25bc -4%' uses directional arrow within \u00b15% neutral band (should be \u25cf)."
+        },
+        {
+          "code": "CROSS_SLIDE_TOP10_MISMATCH",
+          "severity": "CRITICAL",
+          "detail": "Slide 2 Top 10 (606) != Slide 5 buckets #1\u20133 + #4\u201310 (605)."
+        },
+        {
+          "code": "WORK_COMPLETED_MISMATCH",
+          "severity": "CRITICAL",
+          "detail": "Work Completed mismatch: rows_sum=574, table_total=574, headline=571."
+        }
+      ]
+    },
+    {
+      "order": 25,
+      "id": "1y1SIfsHjcskVoCJmlyNbYh9Es2MwEkgsc17dUaPE578",
+      "title": "Copy of Final SEO & AI Visibility Analysis - OLD BASELINE version (dummy data) Sheraton Fort Worth Downtown",
+      "type": "CLIENT_COPY_FROM_DUMMY",
+      "slides": 15,
+      "id_style": "STANDARD_P_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "work_completed",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "N/A",
+          "baseline_raw": "",
+          "badge_raw": "\u25cf NOT AVAILABLE"
+        },
+        "traffic": {
+          "final_raw": "4.3K",
+          "baseline_raw": "Baseline 7.8K",
+          "badge_raw": "\u25bc \u22123,507 (\u221244.9%)",
+          "calc": "(4300 - 7800) / 7800 = -44.9% (\u0394=-3,500)",
+          "calc_pct": -44.9,
+          "calc_diff": -3500.0,
+          "calc_unit": "pct",
+          "stated_pct": -44.9,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "1,349",
+          "baseline_raw": "Baseline 1,316",
+          "badge_raw": "\u25cf +33 (+2.5%)",
+          "calc": "(1349 - 1316) / 1316 = +2.5% (\u0394=+33)",
+          "calc_pct": 2.5,
+          "calc_diff": 33.0,
+          "calc_unit": "pct",
+          "stated_pct": 2.5,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "273",
+          "baseline_raw": "Baseline 269",
+          "badge_raw": "\u25cf +4 (+1.5%)",
+          "calc": "(273 - 269) / 269 = +1.5% (\u0394=+4)",
+          "calc_pct": 1.5,
+          "calc_diff": 4.0,
+          "calc_unit": "pct",
+          "stated_pct": 1.5,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "6 of 10",
+          "baseline_raw": "Baseline 3 of 10",
+          "badge_raw": "\u25b2 +3"
+        },
+        "ref_domains": {
+          "final_raw": "2,696",
+          "baseline_raw": "",
+          "badge_raw": "\u25cf Snapshot"
+        },
+        "ai_vis": {
+          "final_raw": "18%",
+          "baseline_raw": "",
+          "badge_raw": "\u25cf Snapshot"
+        },
+        "sov_rank": {
+          "final_raw": "N/A",
+          "baseline_raw": "",
+          "badge_raw": "\u25cf NOT AVAILABLE"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 89,
+        "b4_10": 184,
+        "b11_20": 187,
+        "b21_100": 851,
+        "total": 1349,
+        "sum_ok": false
+      },
+      "work_info": {
+        "rows_sum": 199,
+        "table_total": 78,
+        "headline": 78
+      },
+      "sov_info": {
+        "baseline_sum": 100.0,
+        "final_sum": 100.0,
+        "final_vals": [
+          31.4,
+          29.7,
+          21.6,
+          17.3
+        ]
+      },
+      "audit_passed": false,
+      "audit_critical": 2,
+      "audit_warning": 0,
+      "audit_issues": [
+        {
+          "code": "BUCKETS_SUM_MISMATCH",
+          "severity": "CRITICAL",
+          "detail": "Bucket sum 89+184+187+851=1311 != 1349."
+        },
+        {
+          "code": "WORK_COMPLETED_MISMATCH",
+          "severity": "CRITICAL",
+          "detail": "Work Completed mismatch: rows_sum=199, table_total=78, headline=78."
+        }
+      ]
+    },
+    {
+      "order": 26,
+      "id": "1qrqVB-lfwW87ozOOFIJIyJitwHElzTXLDRPuLbe94Qg",
+      "title": "Copy of Final SEO & AI Visibility Analysis - The Nines Hotel Portland",
+      "type": "FINAL",
+      "slides": 17,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "ai_visibility",
+        "ai_visibility",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "$39.1K",
+          "baseline_raw": "Baseline $39.1K",
+          "badge_raw": "",
+          "calc": "(39100 - 39100) / 39100 = +0.0% (\u0394=+0)",
+          "calc_pct": 0.0,
+          "calc_diff": 0.0,
+          "calc_unit": "pct"
+        },
+        "traffic": {
+          "final_raw": "45.4K",
+          "baseline_raw": "Baseline 75.2K",
+          "badge_raw": "\u25bc -29.8K (- 40%)",
+          "calc": "(45400 - 75200) / 75200 = -39.6% (\u0394=-29,800)",
+          "calc_pct": -39.6,
+          "calc_diff": -29800.0,
+          "calc_unit": "pct",
+          "stated_pct": 40.0,
+          "math_ok": false,
+          "sign_ok": false
+        },
+        "ranking_kw": {
+          "final_raw": "7,592",
+          "baseline_raw": "Baseline 4,439",
+          "badge_raw": "\u25b2 +3,153 (+71%)",
+          "calc": "(7592 - 4439) / 4439 = +71.0% (\u0394=+3,153)",
+          "calc_pct": 71.0,
+          "calc_diff": 3153.0,
+          "calc_unit": "pct",
+          "stated_pct": 71.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "767",
+          "baseline_raw": "Baseline 1167",
+          "badge_raw": "\u25bc -400 (- 34%)",
+          "calc": "(767 - 1167) / 1167 = -34.3% (\u0394=-400)",
+          "calc_pct": -34.3,
+          "calc_diff": -400.0,
+          "calc_unit": "pct",
+          "stated_pct": 34.0,
+          "math_ok": false,
+          "sign_ok": false
+        },
+        "tracked_top10": {
+          "final_raw": "7 of 20",
+          "baseline_raw": "Baseline 2 of 20",
+          "badge_raw": "\u25b2 +5"
+        },
+        "ref_domains": {
+          "final_raw": "785",
+          "baseline_raw": "Baseline 274",
+          "badge_raw": "\u25b2 +511 (+186%)",
+          "calc": "(785 - 274) / 274 = +186.5% (\u0394=+511)",
+          "calc_pct": 186.5,
+          "calc_diff": 511.0,
+          "calc_unit": "pct",
+          "stated_pct": 186.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "46%",
+          "baseline_raw": "Baseline 44%",
+          "badge_raw": "Baseline 44%",
+          "calc": "46.0 - 44.0 = +2.00 pts",
+          "calc_val": 2.0,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "3 of 4",
+          "baseline_raw": "Baseline 3rd of 4",
+          "badge_raw": "Referring domains 274 \u2192 785 (+186%) \u00b7 Ranking keywords: 4,439 \u2192 7,592 (+71%),  Backlinks 1.4K \u2192 2.9K (+107%)"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 411,
+        "b4_10": 356,
+        "b11_20": 1682,
+        "b21_100": 5143,
+        "total": 7592,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 73,
+        "table_total": 73,
+        "headline": 73
+      },
+      "sov_info": {
+        "baseline_sum": 100.0,
+        "final_sum": 100.0,
+        "final_vals": [
+          7.0,
+          74.0,
+          17.0,
+          2.0
+        ]
+      },
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 1,
+      "audit_issues": [
+        {
+          "code": "NEUTRAL_THRESHOLD_VIOLATION",
+          "severity": "WARNING",
+          "detail": "Badge '\u25bc -4%' uses directional arrow within \u00b15% neutral band (should be \u25cf)."
+        }
+      ]
+    },
+    {
+      "order": 27,
+      "id": "1B4Eklvn2kPy6fbjrXCs-VXNo2F8AtC6ErsQYKM2fTZE",
+      "title": "Final SEO & AI Visibility Analysis - The Nines Hotel Portland",
+      "type": "FINAL",
+      "slides": 17,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "ai_visibility",
+        "ai_visibility",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "$39.1K",
+          "baseline_raw": "Baseline $39.1K",
+          "badge_raw": "",
+          "calc": "(39100 - 39100) / 39100 = +0.0% (\u0394=+0)",
+          "calc_pct": 0.0,
+          "calc_diff": 0.0,
+          "calc_unit": "pct"
+        },
+        "traffic": {
+          "final_raw": "45.4K",
+          "baseline_raw": "Baseline 75.2K",
+          "badge_raw": "\u25bc -29.8K (- 40%)",
+          "calc": "(45400 - 75200) / 75200 = -39.6% (\u0394=-29,800)",
+          "calc_pct": -39.6,
+          "calc_diff": -29800.0,
+          "calc_unit": "pct",
+          "stated_pct": 40.0,
+          "math_ok": false,
+          "sign_ok": false
+        },
+        "ranking_kw": {
+          "final_raw": "7,592",
+          "baseline_raw": "Baseline 4,439",
+          "badge_raw": "\u25b2 +3,153 (+71%)",
+          "calc": "(7592 - 4439) / 4439 = +71.0% (\u0394=+3,153)",
+          "calc_pct": 71.0,
+          "calc_diff": 3153.0,
+          "calc_unit": "pct",
+          "stated_pct": 71.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "767",
+          "baseline_raw": "Baseline 1167",
+          "badge_raw": "\u25bc -400 (- 34%)",
+          "calc": "(767 - 1167) / 1167 = -34.3% (\u0394=-400)",
+          "calc_pct": -34.3,
+          "calc_diff": -400.0,
+          "calc_unit": "pct",
+          "stated_pct": 34.0,
+          "math_ok": false,
+          "sign_ok": false
+        },
+        "tracked_top10": {
+          "final_raw": "7 of 20",
+          "baseline_raw": "Baseline 2 of 20",
+          "badge_raw": "\u25b2 +5"
+        },
+        "ref_domains": {
+          "final_raw": "785",
+          "baseline_raw": "Baseline 274",
+          "badge_raw": "\u25b2 +511 (+186%)",
+          "calc": "(785 - 274) / 274 = +186.5% (\u0394=+511)",
+          "calc_pct": 186.5,
+          "calc_diff": 511.0,
+          "calc_unit": "pct",
+          "stated_pct": 186.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "46%",
+          "baseline_raw": "Baseline 44%",
+          "badge_raw": "Baseline 44%",
+          "calc": "46.0 - 44.0 = +2.00 pts",
+          "calc_val": 2.0,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "3 of 4",
+          "baseline_raw": "Baseline 3rd of 4",
+          "badge_raw": "Referring domains 274 \u2192 785 (+186%) \u00b7 Ranking keywords: 4,439 \u2192 7,592 (+71%),  Backlinks 1.4K \u2192 2.9K (+107%)"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 411,
+        "b4_10": 356,
+        "b11_20": 1682,
+        "b21_100": 5143,
+        "total": 7592,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 73,
+        "table_total": 73,
+        "headline": 73
+      },
+      "sov_info": {
+        "baseline_sum": 100.0,
+        "final_sum": 100.0,
+        "final_vals": [
+          7.0,
+          74.0,
+          17.0,
+          2.0
+        ]
+      },
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 1,
+      "audit_issues": [
+        {
+          "code": "NEUTRAL_THRESHOLD_VIOLATION",
+          "severity": "WARNING",
+          "detail": "Badge '\u25bc -4%' uses directional arrow within \u00b15% neutral band (should be \u25cf)."
+        }
+      ]
+    },
+    {
+      "order": 28,
+      "id": "1knUwbGVKqeB6qwkEeqa89pcB6x33kkAhcunJ6U7C8J4",
+      "title": "Final SEO & AI Visibility Analysis - The Alexandrian Old Town Alexandria",
+      "type": "FINAL",
+      "slides": 17,
+      "id_style": "HYBRID_P_AND_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "work_completed",
+        "ai_visibility",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "$00",
+          "baseline_raw": "Baseline $00",
+          "badge_raw": "\u25cf +$00 (+0%)"
+        },
+        "traffic": {
+          "final_raw": "14.5K",
+          "baseline_raw": "Baseline 14.7K",
+          "badge_raw": "\u25bc -0.2k (-1.4%)",
+          "calc": "(14500 - 14700) / 14700 = -1.4% (\u0394=-200)",
+          "calc_pct": -1.4,
+          "calc_diff": -200.0,
+          "calc_unit": "pct",
+          "stated_pct": -1.4,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "3066",
+          "baseline_raw": "Baseline 2801",
+          "badge_raw": "\u25b2 +265 (+9%)",
+          "calc": "(3066 - 2801) / 2801 = +9.5% (\u0394=+265)",
+          "calc_pct": 9.5,
+          "calc_diff": 265.0,
+          "calc_unit": "pct",
+          "stated_pct": 9.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "548",
+          "baseline_raw": "Baseline 500",
+          "badge_raw": "",
+          "calc": "(548 - 500) / 500 = +9.6% (\u0394=+48)",
+          "calc_pct": 9.6,
+          "calc_diff": 48.0,
+          "calc_unit": "pct"
+        },
+        "tracked_top10": {
+          "final_raw": "11 of 21",
+          "baseline_raw": "Baseline 08 of 21",
+          "badge_raw": "\u25b2 +3"
+        },
+        "ref_domains": {
+          "final_raw": "189",
+          "baseline_raw": "Baseline 25",
+          "badge_raw": "\u25b2 +164 (+656%)",
+          "calc": "(189 - 25) / 25 = +656.0% (\u0394=+164)",
+          "calc_pct": 656.0,
+          "calc_diff": 164.0,
+          "calc_unit": "pct",
+          "stated_pct": 656.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "79%",
+          "baseline_raw": "Baseline 62%",
+          "badge_raw": "Baseline 62%",
+          "calc": "79.0 - 62.0 = +17.00 pts",
+          "calc_val": 17.0,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "1st of 4",
+          "baseline_raw": "Baseline 1st of 4",
+          "badge_raw": ""
+        }
+      },
+      "bucket_info": {
+        "b1_3": 282,
+        "b4_10": 266,
+        "b11_20": 280,
+        "b21_100": 2238,
+        "total": 3066,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 153,
+        "table_total": 153,
+        "headline": 153
+      },
+      "sov_info": {
+        "baseline_sum": 98.0,
+        "final_sum": 98.0,
+        "final_vals": [
+          59.0,
+          20.0,
+          13.0,
+          6.0
+        ]
+      },
+      "audit_passed": false,
+      "audit_critical": 1,
+      "audit_warning": 1,
+      "audit_issues": [
+        {
+          "code": "ZERO_DOLLAR_TYPO",
+          "severity": "CRITICAL",
+          "detail": "Found '$00' revenue formatting typo."
+        },
+        {
+          "code": "SOV_SUM_DRIFT",
+          "severity": "WARNING",
+          "detail": "AI Share of Voice Final column sums to 98.00% (expected ~100%)."
+        }
+      ]
+    },
+    {
+      "order": 29,
+      "id": "14NE8JDhgn34mLhx9ghE3WT7kw-VucTMJtmyQNEbVQ1I",
+      "title": "Final SEO & AI Visibility Analysis - Renaissance Birmingham Ross Bridge Golf Resort & Spa",
+      "type": "FINAL",
+      "slides": 13,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "cover",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "ai_visibility",
+        "ai_visibility",
+        "ai_visibility"
+      ],
+      "kpis": {},
+      "bucket_info": {},
+      "work_info": {},
+      "sov_info": {},
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 0,
+      "audit_issues": []
+    },
+    {
+      "order": 30,
+      "id": "11fyhW8J_vWCDnTSV-mGlbvL_1L4HmFGK85wX10x5hzg",
+      "title": "Final SEO & AI Visibility Analysis - the Curtis Denver - a DoubleTree by Hilton Hotel",
+      "type": "FINAL",
+      "slides": 16,
+      "id_style": "HYBRID_P_AND_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "unknown",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "ai_visibility",
+        "ai_visibility",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "$8.0K",
+          "baseline_raw": "Baseline $11.7K",
+          "badge_raw": "\u25b2 +$3.7K (+32%)",
+          "calc": "(8000 - 11700) / 11700 = -31.6% (\u0394=-3,700)",
+          "calc_pct": -31.6,
+          "calc_diff": -3700.0,
+          "calc_unit": "pct",
+          "stated_pct": 32.0,
+          "math_ok": false,
+          "sign_ok": false
+        },
+        "traffic": {
+          "final_raw": "26.7K",
+          "baseline_raw": "Baseline 26.2K",
+          "badge_raw": "\u25b2 +0.5K (+2%)",
+          "calc": "(26700 - 26200) / 26200 = +1.9% (\u0394=+500)",
+          "calc_pct": 1.9,
+          "calc_diff": 500.0,
+          "calc_unit": "pct",
+          "stated_pct": 2.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "1,072",
+          "baseline_raw": "Baseline 517",
+          "badge_raw": "\u25b2 +555 (+107%)",
+          "calc": "(1072 - 517) / 517 = +107.4% (\u0394=+555)",
+          "calc_pct": 107.4,
+          "calc_diff": 555.0,
+          "calc_unit": "pct",
+          "stated_pct": 107.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "258",
+          "baseline_raw": "Baseline 142",
+          "badge_raw": "\u25b2 +116 (+82%)",
+          "calc": "(258 - 142) / 142 = +81.7% (\u0394=+116)",
+          "calc_pct": 81.7,
+          "calc_diff": 116.0,
+          "calc_unit": "pct",
+          "stated_pct": 82.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "1 of 8",
+          "baseline_raw": "Baseline 2 of 8",
+          "badge_raw": "\u25cf -1"
+        },
+        "ref_domains": {
+          "final_raw": "115",
+          "baseline_raw": "Baseline 28",
+          "badge_raw": "\u25b2 +87 (+311%)",
+          "calc": "(115 - 28) / 28 = +310.7% (\u0394=+87)",
+          "calc_pct": 310.7,
+          "calc_diff": 87.0,
+          "calc_unit": "pct",
+          "stated_pct": 311.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "10%",
+          "baseline_raw": "Baseline 28%",
+          "badge_raw": "Baseline 28%",
+          "calc": "10.0 - 28.0 = -18.00 pts",
+          "calc_val": -18.0,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "4th of 4",
+          "baseline_raw": "Baseline 1st of 4",
+          "badge_raw": "\u25bc -3 places"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 146,
+        "b4_10": 112,
+        "b11_20": 76,
+        "b21_100": 738,
+        "total": 1072,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 30,
+        "table_total": 30,
+        "headline": 30
+      },
+      "sov_info": {
+        "baseline_sum": 100.0,
+        "final_sum": 100.0,
+        "final_vals": [
+          14.0,
+          29.0,
+          35.0,
+          22.0
+        ]
+      },
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 0,
+      "audit_issues": []
+    },
+    {
+      "order": 31,
+      "id": "1SOZP-op_DTew9W0vUAUsUow6Os6_vtn8S2ez5ehVpjg",
+      "title": "Final SEO & AI Visibility Analysis - Governors' Inn ND Hotel",
+      "type": "FINAL",
+      "slides": 14,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "cover",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "ai_visibility",
+        "ai_visibility",
+        "ai_visibility",
+        "unknown"
+      ],
+      "kpis": {},
+      "bucket_info": {},
+      "work_info": {},
+      "sov_info": {},
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 0,
+      "audit_issues": []
+    },
+    {
+      "order": 32,
+      "id": "1tUU0eVbvgobjqF4jrRAvonEugpETSjwvvaP2MykTvUQ",
+      "title": "Final SEO & AI Visibility Analysis - Embassy Suites by Hilton Boulder",
+      "type": "FINAL",
+      "slides": 16,
+      "id_style": "HYBRID_P_AND_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "unknown",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "ai_visibility",
+        "ai_visibility",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "$358,156",
+          "baseline_raw": "Baseline $619,395",
+          "badge_raw": "-$261,239 (-42%)",
+          "calc": "(358156 - 619395) / 619395 = -42.2% (\u0394=-261,239)",
+          "calc_pct": -42.2,
+          "calc_diff": -261239.0,
+          "calc_unit": "pct",
+          "stated_pct": -42.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "traffic": {
+          "final_raw": "14639",
+          "baseline_raw": "Baseline 18447",
+          "badge_raw": "\u25bc -3808 (-21%)",
+          "calc": "(14639 - 18447) / 18447 = -20.6% (\u0394=-3,808)",
+          "calc_pct": -20.6,
+          "calc_diff": -3808.0,
+          "calc_unit": "pct",
+          "stated_pct": -21.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "268",
+          "baseline_raw": "Baseline 414",
+          "badge_raw": "\u25bc -146 (-35%)",
+          "calc": "(268 - 414) / 414 = -35.3% (\u0394=-146)",
+          "calc_pct": -35.3,
+          "calc_diff": -146.0,
+          "calc_unit": "pct",
+          "stated_pct": -35.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "45",
+          "baseline_raw": "Baseline 160",
+          "badge_raw": "\u25bc -115 (-72%)",
+          "calc": "(45 - 160) / 160 = -71.9% (\u0394=-115)",
+          "calc_pct": -71.9,
+          "calc_diff": -115.0,
+          "calc_unit": "pct",
+          "stated_pct": -72.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "3 of 8",
+          "baseline_raw": "Baseline 3 of 8",
+          "badge_raw": "\u25cf \u00b10"
+        },
+        "ref_domains": {
+          "final_raw": "146",
+          "baseline_raw": "Baseline 47",
+          "badge_raw": "\u25b2 +99 (+211%)",
+          "calc": "(146 - 47) / 47 = +210.6% (\u0394=+99)",
+          "calc_pct": 210.6,
+          "calc_diff": 99.0,
+          "calc_unit": "pct",
+          "stated_pct": 211.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "82%",
+          "baseline_raw": "Baseline 69%",
+          "badge_raw": "Baseline 69%",
+          "calc": "82.0 - 69.0 = +13.00 pts",
+          "calc_val": 13.0,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "1st of 4",
+          "baseline_raw": "Baseline 3rd of 4",
+          "badge_raw": "\u25b2 +2 places"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 27,
+        "b4_10": 18,
+        "b11_20": 33,
+        "b21_100": 190,
+        "total": 268,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 78,
+        "table_total": 78,
+        "headline": 78
+      },
+      "sov_info": {
+        "baseline_sum": 100.0,
+        "final_sum": 100.0,
+        "final_vals": [
+          51.0,
+          29.0,
+          20.0,
+          0.0
+        ]
+      },
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 0,
+      "audit_issues": []
+    },
+    {
+      "order": 33,
+      "id": "1uydw_kXUrpE7TJUAE-qi_ELmX5mvFcKbCeDTeEmd_Tg",
+      "title": "Final SEO & AI Visibility Analysis - Tom Quick Inn",
+      "type": "FINAL",
+      "slides": 16,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "work_completed",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "revenue": {
+          "final_raw": "$35,435",
+          "baseline_raw": "Baseline $8,124",
+          "badge_raw": "",
+          "calc": "(35435 - 8124) / 8124 = +336.2% (\u0394=+27,311)",
+          "calc_pct": 336.2,
+          "calc_diff": 27311.0,
+          "calc_unit": "pct"
+        },
+        "traffic": {
+          "final_raw": "1,542",
+          "baseline_raw": "Baseline 1.5K",
+          "badge_raw": "\u25bc -42 (-3%)",
+          "calc": "(1542 - 1500) / 1500 = +2.8% (\u0394=+42)",
+          "calc_pct": 2.8,
+          "calc_diff": 42.0,
+          "calc_unit": "pct",
+          "stated_pct": -3.0,
+          "math_ok": false,
+          "sign_ok": false
+        },
+        "ranking_kw": {
+          "final_raw": "365",
+          "baseline_raw": "Baseline 483",
+          "badge_raw": "",
+          "calc": "(365 - 483) / 483 = -24.4% (\u0394=-118)",
+          "calc_pct": -24.4,
+          "calc_diff": -118.0,
+          "calc_unit": "pct"
+        },
+        "top10_kw": {
+          "final_raw": "99",
+          "baseline_raw": "Baseline 91",
+          "badge_raw": "\u25b2  +8",
+          "calc": "(99 - 91) / 91 = +8.8% (\u0394=+8)",
+          "calc_pct": 8.8,
+          "calc_diff": 8.0,
+          "calc_unit": "pct"
+        },
+        "tracked_top10": {
+          "final_raw": "3 of 12",
+          "baseline_raw": "Baseline 5 of 12",
+          "badge_raw": "\u25bc -2"
+        },
+        "ref_domains": {
+          "final_raw": "127",
+          "baseline_raw": "Baseline 13",
+          "badge_raw": "\u25b2 +114(+877%)",
+          "calc": "(127 - 13) / 13 = +876.9% (\u0394=+114)",
+          "calc_pct": 876.9,
+          "calc_diff": 114.0,
+          "calc_unit": "pct",
+          "stated_pct": 877.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "66.8%",
+          "baseline_raw": "Baseline 55.2%",
+          "badge_raw": "Baseline 55.2%",
+          "calc": "66.8 - 55.2 = +11.60 pts",
+          "calc_val": 11.6,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "#1 of 4",
+          "baseline_raw": "Baseline #1 of 4",
+          "badge_raw": "\u25b2 flat places"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 49,
+        "b4_10": 50,
+        "b11_20": 37,
+        "b21_100": 229,
+        "total": 365,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 105,
+        "table_total": 105,
+        "headline": 105
+      },
+      "sov_info": {
+        "baseline_sum": 101.0,
+        "final_sum": 100.0,
+        "final_vals": [
+          72.0,
+          16.0,
+          6.0,
+          6.0
+        ]
+      },
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 0,
+      "audit_issues": []
+    },
+    {
+      "order": 34,
+      "id": "1zTCkCdxrOc_zGBew_ue5WEY4RGa42BdDRV7QJN4dZ1I",
+      "title": "Final SEO & AI Visibility Analysis - Homewood Suites by Hilton Raleigh Cary I-40",
+      "type": "FINAL",
+      "slides": 14,
+      "id_style": "STANDARD_P_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "mobile_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "ai_sov",
+        "unknown",
+        "ai_topics",
+        "work_completed",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "traffic": {
+          "final_raw": "2.2K",
+          "baseline_raw": "Baseline 3.6K",
+          "badge_raw": "",
+          "calc": "(2200 - 3600) / 3600 = -38.9% (\u0394=-1,400)",
+          "calc_pct": -38.9,
+          "calc_diff": -1400.0,
+          "calc_unit": "pct"
+        },
+        "ranking_kw": {
+          "final_raw": "227",
+          "baseline_raw": "Baseline 287",
+          "badge_raw": "\u25bc \u221260 (\u221221%)",
+          "calc": "(227 - 287) / 287 = -20.9% (\u0394=-60)",
+          "calc_pct": -20.9,
+          "calc_diff": -60.0,
+          "calc_unit": "pct",
+          "stated_pct": -21.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "29",
+          "baseline_raw": "Baseline 39",
+          "badge_raw": "\u25bc \u221210 (\u221226%)",
+          "calc": "(29 - 39) / 39 = -25.6% (\u0394=-10)",
+          "calc_pct": -25.6,
+          "calc_diff": -10.0,
+          "calc_unit": "pct",
+          "stated_pct": -26.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "1 of 6",
+          "baseline_raw": "Baseline 1 of 6",
+          "badge_raw": ""
+        },
+        "ref_domains": {
+          "final_raw": "35",
+          "baseline_raw": "Baseline 14",
+          "badge_raw": "\u25b2 +21 (+150%)",
+          "calc": "(35 - 14) / 14 = +150.0% (\u0394=+21)",
+          "calc_pct": 150.0,
+          "calc_diff": 21.0,
+          "calc_unit": "pct",
+          "stated_pct": 150.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "76%",
+          "baseline_raw": "Baseline 43.6%",
+          "badge_raw": "Baseline 43.6%",
+          "calc": "76.0 - 43.6 = +32.40 pts",
+          "calc_val": 32.4,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "1st of 4",
+          "baseline_raw": "Baseline 1st of 4",
+          "badge_raw": "Referring domains 14 \u2192 35 (+150%) \u00b7 AI visibility 43.6% \u2192 76% (+32 pts*)"
+        }
+      },
+      "bucket_info": {},
+      "work_info": {
+        "rows_sum": 38,
+        "table_total": 38,
+        "headline": 38
+      },
+      "sov_info": {},
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 0,
+      "audit_issues": []
+    },
+    {
+      "order": 35,
+      "id": "1zK1AXy0XfCBdvWmbwcbaARZC8BF6aGnWRwRkzi50DDk",
+      "title": "Final SEO & AI Visibility Analysis - Embassy Suites by Hilton Asheville Downtown",
+      "type": "FINAL",
+      "slides": 15,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "work_completed",
+        "ai_visibility",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "traffic": {
+          "final_raw": "5.6K",
+          "baseline_raw": "Baseline 6.3K",
+          "badge_raw": "\u25bc \u2212684 (\u221211%)",
+          "calc": "(5600 - 6300) / 6300 = -11.1% (\u0394=-700)",
+          "calc_pct": -11.1,
+          "calc_diff": -700.0,
+          "calc_unit": "pct",
+          "stated_pct": -11.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "396",
+          "baseline_raw": "Baseline 508",
+          "badge_raw": "\u25bc \u2212112 (\u221222%)",
+          "calc": "(396 - 508) / 508 = -22.0% (\u0394=-112)",
+          "calc_pct": -22.0,
+          "calc_diff": -112.0,
+          "calc_unit": "pct",
+          "stated_pct": -22.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "77",
+          "baseline_raw": "Baseline 73",
+          "badge_raw": "\u25b2 +4 (+5%)",
+          "calc": "(77 - 73) / 73 = +5.5% (\u0394=+4)",
+          "calc_pct": 5.5,
+          "calc_diff": 4.0,
+          "calc_unit": "pct",
+          "stated_pct": 5.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "0 of 8",
+          "baseline_raw": "Baseline 1 of 8",
+          "badge_raw": "\u25bc \u22121"
+        },
+        "ref_domains": {
+          "final_raw": "186",
+          "baseline_raw": "Baseline 84",
+          "badge_raw": "\u25b2 +102 (+121%)",
+          "calc": "(186 - 84) / 84 = +121.4% (\u0394=+102)",
+          "calc_pct": 121.4,
+          "calc_diff": 102.0,
+          "calc_unit": "pct",
+          "stated_pct": 121.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "42%",
+          "baseline_raw": "Baseline 38.5%",
+          "badge_raw": "Baseline 38.5%",
+          "calc": "42.0 - 38.5 = +3.50 pts",
+          "calc_val": 3.5,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "1st of 4",
+          "baseline_raw": "",
+          "badge_raw": "57.0% \u00b7 baseline 59.0%"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 23,
+        "b4_10": 54,
+        "b11_20": 30,
+        "b21_100": 239,
+        "total": 346,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 11,
+        "table_total": null,
+        "headline": null
+      },
+      "sov_info": {
+        "baseline_sum": 100.1,
+        "final_sum": 100.0,
+        "final_vals": [
+          57.0,
+          21.0,
+          18.0,
+          4.0
+        ]
+      },
+      "audit_passed": false,
+      "audit_critical": 1,
+      "audit_warning": 0,
+      "audit_issues": [
+        {
+          "code": "CROSS_SLIDE_TOTAL_KW_MISMATCH",
+          "severity": "CRITICAL",
+          "detail": "Slide 2 Ranking keywords (396) != Slide 5 total (346)."
+        }
+      ]
+    },
+    {
+      "order": 36,
+      "id": "1w-q2o3ocAwJxBZKKtvJd-Gh_Mj_8ixzcNCV_V4m9fQ4",
+      "title": "Final SEO & AI Visibility Analysis - Homewood Suites by Hilton Greenville Downtown",
+      "type": "FINAL",
+      "slides": 15,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "ai_visibility",
+        "glance",
+        "desktop_trend",
+        "keyword_portfolio",
+        "tracked_keywords",
+        "extra_keywords",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "ai_topics",
+        "ai_sov",
+        "work_completed",
+        "ai_visibility",
+        "appendix_a1",
+        "appendix_a2"
+      ],
+      "kpis": {
+        "traffic": {
+          "final_raw": "2.4K",
+          "baseline_raw": "Baseline 4.4K",
+          "badge_raw": "\u25bc \u22122,017 (\u221245%)",
+          "calc": "(2400 - 4400) / 4400 = -45.5% (\u0394=-2,000)",
+          "calc_pct": -45.5,
+          "calc_diff": -2000.0,
+          "calc_unit": "pct",
+          "stated_pct": -45.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ranking_kw": {
+          "final_raw": "356",
+          "baseline_raw": "Baseline 325",
+          "badge_raw": "\u25b2 +31 (+10%)",
+          "calc": "(356 - 325) / 325 = +9.5% (\u0394=+31)",
+          "calc_pct": 9.5,
+          "calc_diff": 31.0,
+          "calc_unit": "pct",
+          "stated_pct": 10.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "top10_kw": {
+          "final_raw": "34",
+          "baseline_raw": "Baseline 37",
+          "badge_raw": "\u25bc \u22123 (\u22128%)",
+          "calc": "(34 - 37) / 37 = -8.1% (\u0394=-3)",
+          "calc_pct": -8.1,
+          "calc_diff": -3.0,
+          "calc_unit": "pct",
+          "stated_pct": -8.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "tracked_top10": {
+          "final_raw": "0 of 7",
+          "baseline_raw": "Baseline 1 of 7",
+          "badge_raw": "\u25bc \u22121"
+        },
+        "ref_domains": {
+          "final_raw": "76",
+          "baseline_raw": "Baseline 17",
+          "badge_raw": "\u25b2 +59 (+347%)",
+          "calc": "(76 - 17) / 17 = +347.1% (\u0394=+59)",
+          "calc_pct": 347.1,
+          "calc_diff": 59.0,
+          "calc_unit": "pct",
+          "stated_pct": 347.0,
+          "math_ok": true,
+          "sign_ok": true
+        },
+        "ai_vis": {
+          "final_raw": "44%",
+          "baseline_raw": "Baseline 33.7%",
+          "badge_raw": "Baseline 33.7%",
+          "calc": "44.0 - 33.7 = +10.30 pts",
+          "calc_val": 10.3,
+          "calc_unit": "pts"
+        },
+        "sov_rank": {
+          "final_raw": "1st of 4",
+          "baseline_raw": "",
+          "badge_raw": "62.2% \u00b7 baseline 39.9%"
+        }
+      },
+      "bucket_info": {
+        "b1_3": 20,
+        "b4_10": 14,
+        "b11_20": 24,
+        "b21_100": 289,
+        "total": 347,
+        "sum_ok": true
+      },
+      "work_info": {
+        "rows_sum": 51,
+        "table_total": 51,
+        "headline": 51
+      },
+      "sov_info": {
+        "baseline_sum": 99.9,
+        "final_sum": 100.0,
+        "final_vals": [
+          62.2,
+          23.0,
+          8.8,
+          6.0
+        ]
+      },
+      "audit_passed": false,
+      "audit_critical": 1,
+      "audit_warning": 0,
+      "audit_issues": [
+        {
+          "code": "CROSS_SLIDE_TOTAL_KW_MISMATCH",
+          "severity": "CRITICAL",
+          "detail": "Slide 2 Ranking keywords (356) != Slide 5 total (347)."
+        }
+      ]
+    },
+    {
+      "order": 37,
+      "id": "1U_Dth8B7fSYj9I-8_irx6akf6KgWUy-waUfZLA_lJo0",
+      "title": "Final SEO & AI Visibility Analysis- The Montford Rooftop Bar",
+      "type": "FINAL_FB_BAR",
+      "slides": 14,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "cover",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "ai_visibility",
+        "ai_visibility",
+        "ai_visibility",
+        "unknown"
+      ],
+      "kpis": {},
+      "bucket_info": {},
+      "work_info": {},
+      "sov_info": {},
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 0,
+      "audit_issues": []
+    },
+    {
+      "order": 38,
+      "id": "1Glzx0X8QtxXJCZGOcX8uuvpuR8wr_0GX7YGYl99koCA",
+      "title": "Final SEO & AI Visibility Analysis - The Raphael Hotel, Autograph Collection",
+      "type": "FINAL",
+      "slides": 15,
+      "id_style": "RANDOM_H_IDS",
+      "roles": [
+        "cover",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "ai_visibility",
+        "ai_visibility",
+        "ai_visibility",
+        "unknown"
+      ],
+      "kpis": {},
+      "bucket_info": {},
+      "work_info": {},
+      "sov_info": {},
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 0,
+      "audit_issues": []
+    },
+    {
+      "order": 39,
+      "id": "1Cm6NEzYkCxY_eJCzMe5UHZTK2bCjTrqWLjQq9EZN1mk",
+      "title": "SEO & AI Visibility Baseline \u2014 Canopy by Hilton Nashville Downtown The Gulch",
+      "type": "BASELINE",
+      "slides": 14,
+      "id_style": "STANDARD_P_IDS",
+      "roles": [
+        "ai_visibility",
+        "ai_visibility",
+        "unknown",
+        "keyword_portfolio",
+        "unknown",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "unknown",
+        "ai_sov",
+        "unknown",
+        "appendix_a1",
+        "appendix_a2",
+        "unknown"
+      ],
+      "kpis": {},
+      "bucket_info": {},
+      "work_info": {},
+      "sov_info": {},
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 0,
+      "audit_issues": []
+    },
+    {
+      "order": 40,
+      "id": "19IvnNeoqFvyUl_hTrhfDJ9mYlhG1td8cYtS7caHa8sU",
+      "title": "SEO & AI Visibility Baseline \u2014Homewood Suites by Hilton Nashville Downtown The Gulch",
+      "type": "BASELINE",
+      "slides": 14,
+      "id_style": "STANDARD_P_IDS",
+      "roles": [
+        "ai_visibility",
+        "ai_visibility",
+        "unknown",
+        "keyword_portfolio",
+        "unknown",
+        "link_authority",
+        "comp_set",
+        "ai_visibility",
+        "unknown",
+        "ai_sov",
+        "unknown",
+        "appendix_a1",
+        "appendix_a2",
+        "unknown"
+      ],
+      "kpis": {},
+      "bucket_info": {},
+      "work_info": {},
+      "sov_info": {},
+      "audit_passed": true,
+      "audit_critical": 0,
+      "audit_warning": 0,
+      "audit_issues": []
+    }
+  ]
+}
