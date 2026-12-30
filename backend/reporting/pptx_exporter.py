@@ -546,7 +546,7 @@ def build_pptx_bytes(
     _add_text(s3, 6.2, 1.64, 2.25, 0.22, "1M   6M   1Y   2Y   All time", size=7, color=MUTED, align=PP_ALIGN.RIGHT)
 
     # Bottom card: Estimated Traffic Trend
-    _add_rect(s3, 0.72, 4.18, 7.94, 2.48, WHITE, BORDER, radius=0.03)
+    _add_rect(s3, 0.72, 4.18, 7.94, 2.02, WHITE, BORDER, radius=0.03)
     _add_text(s3, 0.88, 4.26, 4.2, 0.26, "Estimated Traffic Trend", size=10, bold=True, color=DARK)
     _add_text(s3, 6.2, 4.26, 2.25, 0.22, "1M   6M   1Y   2Y   All time", size=7, color=MUTED, align=PP_ALIGN.RIGHT)
 
@@ -569,7 +569,7 @@ def build_pptx_bytes(
                 [("Organic Keywords", kw_series, RGBColor(0x63, 0x66, 0xF1))],
             )
         if tr_series:
-            _add_area_trend_chart(s3, 0.82, 4.52, 7.72, 2.06, labels, tr_series, "Est. Organic Traffic")
+            _add_area_trend_chart(s3, 0.82, 4.52, 7.72, 1.60, labels, tr_series, "Est. Organic Traffic")
 
         # Vertical Cogwheel purple Baseline & Final marker lines across BOTH charts
         n = max(len(raw_months) - 1, 1)
@@ -578,8 +578,8 @@ def build_pptx_bytes(
         f_idx = int(trend.get("final_idx", len(raw_months) - 1))
         x_base = plot_left + (b_idx / n) * (plot_right - plot_left)
         x_final = plot_left + (f_idx / n) * (plot_right - plot_left)
-        _add_marker_line_with_pill(s3, x_base, 1.24, 6.62, "Baseline")
-        _add_marker_line_with_pill(s3, x_final, 1.24, 6.62, "Final")
+        _add_marker_line_with_pill(s3, x_base, 1.24, 6.16, "Baseline")
+        _add_marker_line_with_pill(s3, x_final, 1.24, 6.16, "Final")
     elif trend.get("traffic_baseline") is not None or gsc.get("baseline_clicks") is not None:
         _add_bar_chart(
             s3, 0.82, 2.05, 7.72, 4.4,
@@ -593,19 +593,61 @@ def build_pptx_bytes(
         _add_text(s3, 0.9, 2.6, 7.5, 0.7, f"{NA} — upload overview-trend.xlsx for 24-month trend visual.", size=11, color=MUTED, align=PP_ALIGN.CENTER)
         _add_text(s3, 0.9, 5.1, 7.5, 0.7, f"{NA} — upload overview-trend.xlsx and GSC Performance export.", size=11, color=MUTED, align=PP_ALIGN.CENTER)
 
-    # Right summary rail: KPI Snapshot + What the Data Shows
-    _add_kpi_tile(s3, 9.0, 1.38, 3.73, 1.42, f"Est. Traffic ({base_lbl} → {final_lbl})", _fmt_num(trend.get("traffic_final")), f"Baseline {_fmt_num(trend.get('traffic_baseline'))}", t_badge["text"], t_badge["direction"])
-    _add_kpi_tile(s3, 9.0, 2.94, 3.73, 1.42, "GSC Organic Clicks", _fmt_num(gsc.get("final_clicks")), f"Baseline {_fmt_num(gsc.get('baseline_clicks'))}", gsc_badge["text"], gsc_badge["direction"])
-    _add_rect(s3, 9.0, 4.50, 3.73, 2.30, WHITE, BORDER)
-    _add_text(s3, 9.18, 4.62, 3.38, 0.24, "WHAT THE DATA SHOWS", size=8, bold=True, color=ACCENT)
-    s3_notes = [
-        f"• Traffic: {_fmt_num(trend.get('traffic_baseline'))} → {_fmt_num(trend.get('traffic_final'))} ({t_badge['text']})",
-        f"• Keywords: {_fmt_num(trend.get('keywords_baseline'))} → {_fmt_num(trend.get('keywords_final'))}",
-        f"• GSC Clicks: {_fmt_num(gsc.get('baseline_clicks'))} → {_fmt_num(gsc.get('final_clicks'))} ({gsc_badge['text']})",
-        f"• Window: {period_str}",
-        "• Neutral band: ±5% (±2 pts AI).",
-    ]
-    _add_text(s3, 9.18, 4.90, 3.38, 1.78, "\n".join(s3_notes), size=9.5, color=DARK)
+    # Caption below dual chart matching Cogwheel reference Slide 3
+    _add_text(
+        s3, 0.72, 6.26, 7.94, 0.46,
+        "Ranking keywords by Google position (Top 3 · 4–10 · 11–20 · 21–50 · 51–100 · SERP Features), desktop, last 24 months. "
+        "Chart source: SEMrush estimate (Organic Research > Overview > Organic Keywords Trend).",
+        size=8, color=MUTED,
+    )
+
+    # Right summary rail: single polished card with WHAT THE DATA SHOWS + pills + WHAT DOES THE DATA MEAN
+    _add_rect(s3, 9.0, 1.38, 3.73, 5.42, WHITE, BORDER, radius=0.04)
+    _add_text(s3, 9.18, 1.52, 3.38, 0.24, "WHAT THE DATA SHOWS", size=9, bold=True, color=ACCENT)
+    _add_text(
+        s3, 9.18, 1.80, 3.38, 0.46,
+        f"Est. organic traffic went from {_fmt_num(trend.get('traffic_baseline'))} at baseline ({base_lbl}) to {_fmt_num(trend.get('traffic_final'))} in {final_lbl}:",
+        size=9.5, color=DARK,
+    )
+    t_fg, t_bg = _badge_colors(t_badge["direction"])
+    _add_pill(s3, 9.18, 2.30, 2.05, 0.30, t_badge["text"], t_fg, t_bg, size=8.5)
+
+    # Brand / Non-brand keyword pills (strictly N/A if not provided)
+    brand_kw = trend.get("brand_keywords_badge")
+    nonbrand_kw = trend.get("nonbrand_keywords_badge")
+    _add_text(s3, 9.18, 2.74, 1.58, 0.24, "Brand keywords:", size=9, color=DARK)
+    if isinstance(brand_kw, dict) and brand_kw.get("text"):
+        bfg, bbg = _badge_colors(brand_kw.get("direction", "neutral"))
+        _add_pill(s3, 10.80, 2.71, 1.72, 0.27, brand_kw["text"], bfg, bbg, size=8)
+    else:
+        _add_pill(s3, 10.80, 2.71, 1.72, 0.27, "● N/A", RGBColor(0x4A, 0x46, 0x56), NEUTRAL_BG, size=8)
+
+    _add_text(s3, 9.18, 3.08, 1.58, 0.24, "Non-brand keywords:", size=9, color=DARK)
+    if isinstance(nonbrand_kw, dict) and nonbrand_kw.get("text"):
+        nfg, nbg = _badge_colors(nonbrand_kw.get("direction", "neutral"))
+        _add_pill(s3, 10.80, 3.05, 1.72, 0.27, nonbrand_kw["text"], nfg, nbg, size=8)
+    else:
+        _add_pill(s3, 10.80, 3.05, 1.72, 0.27, "● N/A", RGBColor(0x4A, 0x46, 0x56), NEUTRAL_BG, size=8)
+
+    # Auto-detect largest month-over-month swing from real 24-month traffic_series
+    swing_text = f"Window: {period_str}. Neutral band: ±5% (±2 pts AI)."
+    if len(tr_series) >= 3 and len(raw_months) == len(tr_series):
+        deltas = [(tr_series[i] - tr_series[i - 1], raw_months[i - 1], raw_months[i], tr_series[i - 1], tr_series[i]) for i in range(1, len(tr_series))]
+        big = max(deltas, key=lambda d: abs(d[0]))
+        verb = "increased" if big[0] >= 0 else "dropped"
+        swing_text = f"The largest single-month change was between {_short_mon(big[1])} and {_short_mon(big[2])}, when est. traffic {verb} from {_fmt_num(big[3])} to {_fmt_num(big[4])}."
+    _add_text(s3, 9.18, 3.48, 3.38, 0.78, swing_text, size=9, color=DARK)
+    _add_text(s3, 9.18, 4.30, 3.38, 0.42, "Comp set est. organic traffic: NOT AVAILABLE (no competitor SEMrush trend exports provided).", size=8.5, color=MUTED)
+
+    _add_text(s3, 9.18, 4.88, 3.38, 0.24, "WHAT DOES THE DATA MEAN", size=9, bold=True, color=ACCENT)
+    meaning = (
+        f"Desktop/worldwide estimated traffic shifted {t_badge['text']} over {period_str} while ranking keywords moved "
+        f"{_fmt_num(trend.get('keywords_baseline'))} → {_fmt_num(trend.get('keywords_final'))}. "
+        "Review non-brand content and seasonal demand alongside GA4/GSC clicks before final client delivery."
+        if trend.get("traffic_baseline") is not None
+        else "Upload SEMrush Overview Trend XLSX to populate verified trend commentary."
+    )
+    _add_text(s3, 9.18, 5.16, 3.38, 1.48, meaning, size=9, color=DARK)
 
     # ── SLIDE 4: ORGANIC TREND · MOBILE ─────────────────────────────────────
     s4 = prs.slides.add_slide(blank)

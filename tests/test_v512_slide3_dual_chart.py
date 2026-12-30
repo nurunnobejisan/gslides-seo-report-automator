@@ -46,3 +46,7 @@ def test_slide_3_renders_dual_charts_and_baseline_final_markers():
     assert "Estimated Traffic Trend" in all_text
     assert "Baseline" in all_text
     assert "Final" in all_text
+    assert "WHAT THE DATA SHOWS" in all_text
+    assert "WHAT DOES THE DATA MEAN" in all_text
+    assert "Brand keywords:" in all_text
+    assert "Non-brand keywords:" in all_text
