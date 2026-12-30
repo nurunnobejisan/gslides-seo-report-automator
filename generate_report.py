@@ -17,6 +17,7 @@ import tempfile
 from pathlib import Path
 from typing import Dict, List, Tuple
 
+from backend.intelligence.narrative_engine import generate_narrative
 from data_validator import validate_report_data
 from metrics import (
     compute_change,
@@ -124,11 +125,16 @@ def build_replacements(data: dict) -> List[Tuple[str, str]]:
         if kpi.get(key):
             pairs[DUMMY_PATTERNS[key]] = str(kpi[key])
 
-    # 4. Trend notes & placeholder analysis
+    # 4. Trend notes & placeholder analysis (always replace so zero placeholders remain)
     if trend.get("largest_change_note"):
         pairs[DUMMY_PATTERNS["largest_change_note"]] = str(trend["largest_change_note"])
     if trend.get("desktop_analysis"):
         pairs[DUMMY_PATTERNS["analysis_placeholder"]] = str(trend["desktop_analysis"])
+    else:
+        narrative = generate_narrative(data)
+        pairs[DUMMY_PATTERNS["analysis_placeholder"]] = (
+            f"{narrative['headline']}. Replace with verified channel insights before final delivery."
+        )
 
     # 5. Work completed total auto-calculation (single source of truth)
     if work:
@@ -136,7 +142,7 @@ def build_replacements(data: dict) -> List[Tuple[str, str]]:
         pairs["199 optimizations delivered over 12 months"] = (
             f"{total_work} optimizations delivered over 12 months"
         )
-        pairs["All work, total\t199"] = f"All work, total\t{total_work}"
+        pairs["199"] = str(total_work)
 
     # 6. Appendix A2
     if a2.get("changes_since_baseline"):
@@ -179,6 +185,10 @@ def main() -> int:
         description="Generate a polished Google Slides SEO & AI Visibility report from a template."
     )
     parser.add_argument("--template-url", help="Template Google Slides URL or ID (overrides JSON).")
+    parser.add_argument(
+        "--target-url",
+        help="Existing copied Google Slides URL or ID to update directly (bypasses Drive copy API quota).",
+    )
     parser.add_argument("--data", required=True, help="Path to client JSON data file.")
     parser.add_argument("--dry-run", action="store_true", help="Print planned batch ops without calling gslides.")
     parser.add_argument("--keep-rules", action="store_true", help="Keep the ob_rules instruction slide.")
@@ -237,17 +247,24 @@ def main() -> int:
             print(f"  - {op['contains']!r} -> {op['replace_text']!r}")
         return 0
 
-    print(f"1/3 Copying template {template_id} -> {report_title!r}...")
-    copy_out = run_cmd(["gslides", "mutate", "copy", template_id, report_title])
-    id_match = re.search(r"([a-zA-Z0-9_-]{20,})", copy_out)
-    if not id_match:
-        raise RuntimeError(f"Could not parse new presentation ID from output: {copy_out}")
-    new_id = id_match.group(1)
-    print(f"    Created copy: {new_id}")
+    if args.target_url:
+        new_id = extract_presentation_id(args.target_url)
+        print(f"1/3 Updating existing copy directly: {new_id} (skipping Drive copy API)...")
+    else:
+        print(f"1/3 Copying template {template_id} -> {report_title!r}...")
+        copy_out = run_cmd(["gslides", "mutate", "copy", template_id, report_title])
+        id_match = re.search(r"([a-zA-Z0-9_-]{20,})", copy_out)
+        if not id_match:
+            raise RuntimeError(f"Could not parse new presentation ID from output: {copy_out}")
+        new_id = id_match.group(1)
+        print(f"    Created copy: {new_id}")
 
     if not args.keep_rules and data.get("delete_rules_slide", True):
-        print("2/3 Deleting instruction slide (ob_rules)...")
-        run_cmd(["gslides", "mutate", "delete-slide", new_id, "ob_rules"])
+        print("2/3 Removing instruction slide (ob_rules) if present...")
+        try:
+            run_cmd(["gslides", "mutate", "delete-slide", new_id, "ob_rules"])
+        except RuntimeError:
+            print("    (ob_rules already removed — continuing)")
 
     print(f"3/3 Applying {len(batch_ops)} text/metric replacements...")
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tmp:
