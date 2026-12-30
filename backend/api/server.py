@@ -18,8 +18,10 @@ from backend.ingestion.file_requirements import export_requirements
 from backend.metrics.metric_dictionary import export_dictionary
 from backend.orchestration.job_manager import JobManager
 from backend.orchestration.pipeline import run_backend_pipeline
+from backend.reporting.export_service import export_report_csv, export_report_html, export_report_json
 from backend.reporting.report_blueprint import export_blueprint
 from backend.reporting.report_builder import build_report_ready_json
+from backend.reporting.template_intelligence import list_templates
 from backend.storage.sqlite_repository import SQLiteReportRepository
 from data_validator import validate_report_data
 
@@ -73,6 +75,21 @@ def handle_api_request(
 
     if method == "GET" and path == "/api/metrics/dictionary":
         return 200, {"metrics": export_dictionary()}
+
+    if method == "GET" and path == "/api/templates":
+        return 200, {"templates": list_templates()}
+
+    if method == "POST" and path == "/api/report/export":
+        payload = body if isinstance(body, dict) else {}
+        fmt = str(payload.get("format") or "json").lower()
+        report = payload.get("report") if isinstance(payload.get("report"), dict) else None
+        if report is None:
+            return 400, {"error": "Missing required object: report"}
+        if fmt == "csv":
+            return 200, {"format": "csv", "content": export_report_csv(report)}
+        if fmt == "html":
+            return 200, {"format": "html", "content": export_report_html(report)}
+        return 200, {"format": "json", "content": export_report_json(report)}
 
     if method == "GET" and path == "/api/blueprint":
         return 200, {"slides": export_blueprint()}

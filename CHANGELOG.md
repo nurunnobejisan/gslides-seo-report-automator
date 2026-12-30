@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.4.0 — Advanced Report Generation, Preview & Export Workflow
+- Added `backend/reporting/export_service.py`: JSON, CSV summary, and HTML preview exports (with HTML escaping).
+- Added `GET /api/templates` and `POST /api/report/export` to `backend/api/server.py`.
+- Added `tests/test_export_v44.py` (51 total tests passing).
+
 ## v4.3.0 — Presentation Template Intelligence
 - Added `backend/reporting/template_intelligence.py` defining `standard_16_final` and `compact_10_11` reusable deck blueprints.
 - Added `tests/test_template_intelligence_v43.py` (50 total tests passing).
