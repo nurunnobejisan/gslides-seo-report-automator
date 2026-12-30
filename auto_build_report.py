@@ -60,19 +60,50 @@ def extract_overview_trend(xlsx_path: Path) -> Dict[str, Any]:
     final_idx, final_month = month_cols[-1]
     base_idx, base_month = month_cols[max(0, len(month_cols) - 13)]
 
+    def _to_num(v: Any) -> float:
+        try:
+            return float(str(v).replace(",", "").strip()) if v is not None and str(v).strip() != "" else 0.0
+        except ValueError:
+            return 0.0
+
+    # Keep up to last 24 months for the Slide 3 dual-chart visual
+    view_cols = month_cols[-24:]
+    view_months = [h for _, h in view_cols]
+    view_base_pos = next((k for k, (ci, _) in enumerate(view_cols) if ci == base_idx), max(0, len(view_cols) - 13))
+    view_final_pos = len(view_cols) - 1
+
     out: Dict[str, Any] = {
         "source": xlsx_path.name,
         "baseline_month": base_month,
         "final_month": final_month,
+        "months": view_months,
+        "baseline_idx": view_base_pos,
+        "final_idx": view_final_pos,
+    }
+    bucket_series: Dict[str, List[float]] = {}
+    bucket_aliases = {
+        "top 3": "top_3",
+        "1-3": "top_3",
+        "4-10": "4_10",
+        "11-20": "11_20",
+        "21-50": "21_50",
+        "51-100": "51_100",
+        "serp features": "serp_features",
     }
     for r in rows[1:]:
         metric = str(r[2] or "").strip().lower()
         if metric == "organic traffic":
             out["traffic_baseline"] = r[base_idx]
             out["traffic_final"] = r[final_idx]
+            out["traffic_series"] = [_to_num(r[ci]) for ci, _ in view_cols]
         elif metric == "organic keywords":
             out["keywords_baseline"] = r[base_idx]
             out["keywords_final"] = r[final_idx]
+            out["keywords_series"] = [_to_num(r[ci]) for ci, _ in view_cols]
+        elif metric in bucket_aliases:
+            bucket_series[bucket_aliases[metric]] = [_to_num(r[ci]) for ci, _ in view_cols]
+    if bucket_series:
+        out["kw_buckets_series"] = bucket_series
     return out
 
 

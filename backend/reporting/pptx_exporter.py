@@ -288,6 +288,115 @@ def _add_bar_chart(
     chart.value_axis.has_major_gridlines = True
 
 
+def _add_stacked_column_chart(
+    slide: Any,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    categories: List[str],
+    series_list: List[Tuple[str, List[float], RGBColor]],
+) -> Any:
+    chart_data = CategoryChartData()
+    chart_data.categories = categories
+    for name, vals, _ in series_list:
+        chart_data.add_series(name, vals)
+    chart_type = XL_CHART_TYPE.COLUMN_STACKED if len(series_list) > 1 else XL_CHART_TYPE.COLUMN_CLUSTERED
+    chart = slide.shapes.add_chart(chart_type, Inches(x), Inches(y), Inches(w), Inches(h), chart_data).chart
+    chart.has_title = False
+    for idx, (_, _, color) in enumerate(series_list):
+        s = chart.series[idx]
+        s.format.fill.solid()
+        s.format.fill.fore_color.rgb = color
+        s.format.line.fill.background()
+    try:
+        chart.plots[0].gap_width = 75
+    except Exception:
+        pass
+    chart.value_axis.has_major_gridlines = True
+    chart.value_axis.major_gridlines.format.line.color.rgb = BORDER
+    chart.value_axis.tick_labels.font.size = Pt(7)
+    chart.value_axis.tick_labels.font.color.rgb = MUTED
+    chart.category_axis.tick_labels.font.size = Pt(7)
+    chart.category_axis.tick_labels.font.color.rgb = MUTED
+    chart.category_axis.has_major_gridlines = False
+    if len(series_list) > 1:
+        chart.has_legend = True
+        chart.legend.position = XL_LEGEND_POSITION.TOP
+        chart.legend.include_in_layout = False
+        chart.legend.font.size = Pt(7)
+    else:
+        chart.has_legend = False
+    return chart
+
+
+def _add_area_trend_chart(
+    slide: Any,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    categories: List[str],
+    values: List[float],
+    series_name: str = "Est. Organic Traffic",
+) -> Any:
+    chart_data = CategoryChartData()
+    chart_data.categories = categories
+    chart_data.add_series(series_name, values)
+    chart = slide.shapes.add_chart(XL_CHART_TYPE.AREA, Inches(x), Inches(y), Inches(w), Inches(h), chart_data).chart
+    chart.has_title = False
+    chart.has_legend = False
+    s = chart.series[0]
+    s.format.fill.solid()
+    s.format.fill.fore_color.rgb = RGBColor(0xD8, 0xDB, 0xFB)
+    s.format.line.color.rgb = RGBColor(0x63, 0x66, 0xF1)
+    s.format.line.width = Pt(1.75)
+    chart.value_axis.has_major_gridlines = True
+    chart.value_axis.major_gridlines.format.line.color.rgb = BORDER
+    chart.value_axis.tick_labels.font.size = Pt(7)
+    chart.value_axis.tick_labels.font.color.rgb = MUTED
+    chart.category_axis.tick_labels.font.size = Pt(7)
+    chart.category_axis.tick_labels.font.color.rgb = MUTED
+    chart.category_axis.has_major_gridlines = False
+    return chart
+
+
+def _add_dashed_frame(slide: Any, x: float, y: float, w: float, h: float) -> Any:
+    from pptx.enum.dml import MSO_LINE_DASH_STYLE
+
+    shape = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
+    shape.adjustments[0] = 0.03
+    shape.fill.background()
+    shape.line.color.rgb = RGBColor(0xB8, 0xB2, 0xD8)
+    shape.line.width = Pt(1.25)
+    shape.line.dash_style = MSO_LINE_DASH_STYLE.DASH
+    spPr = shape._element.spPr
+    for old in spPr.findall(f"{{{A_NS}}}effectLst"):
+        spPr.remove(old)
+    spPr.append(etree.Element(f"{{{A_NS}}}effectLst"))
+    return shape
+
+
+def _add_marker_line_with_pill(
+    slide: Any,
+    x: float,
+    y_top: float,
+    y_bottom: float,
+    label: str,
+) -> None:
+    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x - 0.018), Inches(y_top + 0.16), Inches(0.036), Inches(y_bottom - y_top - 0.16))
+    bar.fill.solid()
+    bar.fill.fore_color.rgb = PURPLE
+    bar.line.fill.background()
+    spPr = bar._element.spPr
+    for old in spPr.findall(f"{{{A_NS}}}effectLst"):
+        spPr.remove(old)
+    spPr.append(etree.Element(f"{{{A_NS}}}effectLst"))
+    pill_w, pill_h = 1.12, 0.34
+    px = max(0.55, min(12.2, x - pill_w / 2))
+    _add_pill(slide, px, y_top - 0.02, pill_w, pill_h, label, WHITE, PURPLE, size=9)
+
+
 def _slugify(name: str) -> str:
     slug = re.sub(r"[^a-zA-Z0-9]+", "_", (name or "client").strip()).strip("_").lower()
     return slug or "client"
@@ -408,24 +517,72 @@ def build_pptx_bytes(
     _add_text(s2, 6.95, 5.78, 5.5, 0.55, " · ".join(below_list) if below_list else "No flagged declines in provided exports.", size=10, color=DARK)
     _add_text(s2, 0.6, 6.56, 12.1, 0.28, "Comp set organic trend: NOT AVAILABLE (no competitor exports provided).     ▲ better   ▼ worse   ● within ±5% (±2 pts AI)", size=9, color=MUTED)
 
-    # ── SLIDE 3: ORGANIC TREND · DESKTOP ────────────────────────────────────
+    # ── SLIDE 3: ORGANIC TREND · DESKTOP (DUAL SEMRUSH CHART + BASELINE/FINAL) ──
     s3 = prs.slides.add_slide(blank)
     _add_header(
         s3, "3", "Organic Trend · Desktop · Last 24 Months",
         f"Desktop/worldwide estimated organic traffic is {t_badge['value']:+.1f}%" if t_badge["value"] is not None else "Desktop estimated organic traffic: NOT AVAILABLE",
         f"Source: {trend.get('source') or NA}  &  {gsc.get('source') or NA}",
     )
-    _add_kpi_tile(s3, 0.6, 1.35, 3.8, 1.75, f"Est. Traffic ({base_lbl} → {final_lbl})", _fmt_num(trend.get("traffic_final")), f"Baseline {_fmt_num(trend.get('traffic_baseline'))}", t_badge["text"], t_badge["direction"])
-    _add_kpi_tile(s3, 4.65, 1.35, 3.8, 1.75, "GSC Organic Clicks", _fmt_num(gsc.get("final_clicks")), f"Baseline {_fmt_num(gsc.get('baseline_clicks'))}", gsc_badge["text"], gsc_badge["direction"])
-    _add_rect(s3, 8.7, 1.35, 4.03, 1.75, WHITE, BORDER)
-    _add_text(s3, 8.9, 1.5, 3.6, 0.26, "WHAT DOES THE DATA MEAN", size=8, bold=True, color=ACCENT)
-    _add_text(s3, 8.9, 1.8, 3.6, 1.2, f"Summary derived strictly from verified {domain_str} exports. Add channel/GA4 commentary (e.g. site updates, seasonality, paid shifts) before final client delivery.", size=10, color=DARK)
+    # Dashed lavender outer frame matching reference Slide 3 visual
+    _add_dashed_frame(s3, 0.55, 1.38, 8.28, 5.42)
 
-    _add_rect(s3, 0.6, 3.32, 7.85, 3.38, WHITE, BORDER)
-    _add_text(s3, 0.85, 3.46, 7.3, 0.28, "Baseline vs Final Comparison (Editable Chart)", size=10, bold=True, color=DARK)
-    if trend.get("traffic_baseline") is not None or gsc.get("baseline_clicks") is not None:
+    raw_months = list(trend.get("months") or [])
+    kw_series = list(trend.get("keywords_series") or [])
+    tr_series = list(trend.get("traffic_series") or [])
+    kb_series = trend.get("kw_buckets_series") or {}
+
+    def _short_mon(m: str) -> str:
+        names = {"01": "Jan", "02": "Feb", "03": "Mar", "04": "Apr", "05": "May", "06": "Jun",
+                 "07": "Jul", "08": "Aug", "09": "Sep", "10": "Oct", "11": "Nov", "12": "Dec"}
+        parts = str(m).split("-")
+        if len(parts) == 2 and parts[1] in names:
+            return f"{names[parts[1]]} {parts[0][-2:]}"
+        return str(m)
+
+    # Top card: Organic Keywords Trend
+    _add_rect(s3, 0.72, 1.56, 7.94, 2.50, WHITE, BORDER, radius=0.03)
+    _add_text(s3, 0.88, 1.64, 4.2, 0.26, "Organic Keywords Trend", size=10, bold=True, color=DARK)
+    _add_text(s3, 6.2, 1.64, 2.25, 0.22, "1M   6M   1Y   2Y   All time", size=7, color=MUTED, align=PP_ALIGN.RIGHT)
+
+    # Bottom card: Estimated Traffic Trend
+    _add_rect(s3, 0.72, 4.18, 7.94, 2.48, WHITE, BORDER, radius=0.03)
+    _add_text(s3, 0.88, 4.26, 4.2, 0.26, "Estimated Traffic Trend", size=10, bold=True, color=DARK)
+    _add_text(s3, 6.2, 4.26, 2.25, 0.22, "1M   6M   1Y   2Y   All time", size=7, color=MUTED, align=PP_ALIGN.RIGHT)
+
+    if len(raw_months) >= 2 and (tr_series or kw_series):
+        labels = [_short_mon(m) if (i % 2 == 0 or i == len(raw_months) - 1) else "" for i, m in enumerate(raw_months)]
+        if kb_series:
+            semrush_palette = [
+                ("Top 3", "top_3", RGBColor(0xF5, 0x9E, 0x0B)),
+                ("4-10", "4_10", RGBColor(0x43, 0x38, 0xCA)),
+                ("11-20", "11_20", RGBColor(0x63, 0x66, 0xF1)),
+                ("21-50", "21_50", RGBColor(0x93, 0xA8, 0xF4)),
+                ("51-100", "51_100", RGBColor(0xBF, 0xD0, 0xFA)),
+                ("SERP Features", "serp_features", RGBColor(0x6D, 0xD4, 0x6B)),
+            ]
+            slist = [(lbl, kb_series[k], col) for lbl, k, col in semrush_palette if k in kb_series]
+            _add_stacked_column_chart(s3, 0.82, 1.90, 7.72, 2.08, labels, slist)
+        elif kw_series:
+            _add_stacked_column_chart(
+                s3, 0.82, 1.90, 7.72, 2.08, labels,
+                [("Organic Keywords", kw_series, RGBColor(0x63, 0x66, 0xF1))],
+            )
+        if tr_series:
+            _add_area_trend_chart(s3, 0.82, 4.52, 7.72, 2.06, labels, tr_series, "Est. Organic Traffic")
+
+        # Vertical Cogwheel purple Baseline & Final marker lines across BOTH charts
+        n = max(len(raw_months) - 1, 1)
+        plot_left, plot_right = 1.42, 8.32
+        b_idx = int(trend.get("baseline_idx", max(0, len(raw_months) - 13)))
+        f_idx = int(trend.get("final_idx", len(raw_months) - 1))
+        x_base = plot_left + (b_idx / n) * (plot_right - plot_left)
+        x_final = plot_left + (f_idx / n) * (plot_right - plot_left)
+        _add_marker_line_with_pill(s3, x_base, 1.24, 6.62, "Baseline")
+        _add_marker_line_with_pill(s3, x_final, 1.24, 6.62, "Final")
+    elif trend.get("traffic_baseline") is not None or gsc.get("baseline_clicks") is not None:
         _add_bar_chart(
-            s3, 0.8, 3.78, 7.4, 2.8,
+            s3, 0.82, 2.05, 7.72, 4.4,
             ["SEMrush Est. Traffic", "GSC Organic Clicks"],
             [
                 ("Baseline", [float(trend.get("traffic_baseline") or 0), float(gsc.get("baseline_clicks") or 0)], MUTED),
@@ -433,18 +590,22 @@ def build_pptx_bytes(
             ],
         )
     else:
-        _add_text(s3, 0.85, 4.6, 7.3, 0.8, f"{NA} — upload overview-trend.xlsx and GSC Performance export.", size=12, color=MUTED, align=PP_ALIGN.CENTER)
+        _add_text(s3, 0.9, 2.6, 7.5, 0.7, f"{NA} — upload overview-trend.xlsx for 24-month trend visual.", size=11, color=MUTED, align=PP_ALIGN.CENTER)
+        _add_text(s3, 0.9, 5.1, 7.5, 0.7, f"{NA} — upload overview-trend.xlsx and GSC Performance export.", size=11, color=MUTED, align=PP_ALIGN.CENTER)
 
-    _add_rect(s3, 8.7, 3.32, 4.03, 3.38, WHITE, BORDER)
-    _add_text(s3, 8.9, 3.48, 3.6, 0.26, "WHAT THE DATA SHOWS", size=8, bold=True, color=ACCENT)
+    # Right summary rail: KPI Snapshot + What the Data Shows
+    _add_kpi_tile(s3, 9.0, 1.38, 3.73, 1.42, f"Est. Traffic ({base_lbl} → {final_lbl})", _fmt_num(trend.get("traffic_final")), f"Baseline {_fmt_num(trend.get('traffic_baseline'))}", t_badge["text"], t_badge["direction"])
+    _add_kpi_tile(s3, 9.0, 2.94, 3.73, 1.42, "GSC Organic Clicks", _fmt_num(gsc.get("final_clicks")), f"Baseline {_fmt_num(gsc.get('baseline_clicks'))}", gsc_badge["text"], gsc_badge["direction"])
+    _add_rect(s3, 9.0, 4.50, 3.73, 2.30, WHITE, BORDER)
+    _add_text(s3, 9.18, 4.62, 3.38, 0.24, "WHAT THE DATA SHOWS", size=8, bold=True, color=ACCENT)
     s3_notes = [
         f"• Traffic: {_fmt_num(trend.get('traffic_baseline'))} → {_fmt_num(trend.get('traffic_final'))} ({t_badge['text']})",
+        f"• Keywords: {_fmt_num(trend.get('keywords_baseline'))} → {_fmt_num(trend.get('keywords_final'))}",
         f"• GSC Clicks: {_fmt_num(gsc.get('baseline_clicks'))} → {_fmt_num(gsc.get('final_clicks'))} ({gsc_badge['text']})",
-        f"• Trend period: {period_str}",
-        "• Comp set organic trend: NOT AVAILABLE (no competitor exports provided).",
-        "• Brand vs non-brand split: NOT AVAILABLE (not in single overview export).",
+        f"• Window: {period_str}",
+        "• Neutral band: ±5% (±2 pts AI).",
     ]
-    _add_text(s3, 8.9, 3.82, 3.6, 2.65, "\n\n".join(s3_notes), size=10, color=DARK)
+    _add_text(s3, 9.18, 4.90, 3.38, 1.78, "\n".join(s3_notes), size=9.5, color=DARK)
 
     # ── SLIDE 4: ORGANIC TREND · MOBILE ─────────────────────────────────────
     s4 = prs.slides.add_slide(blank)

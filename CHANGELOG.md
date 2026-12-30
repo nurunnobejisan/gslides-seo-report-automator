@@ -1,5 +1,10 @@
 # Changelog
 
+## v5.12.0 — Slide 3 Dual SEMrush Trend Chart with Baseline / Final Markers
+- Upgraded `extract_overview_trend()` in `auto_build_report.py` to extract up to **24 monthly points** (`months`, `traffic_series`, `keywords_series`, `baseline_idx`, `final_idx`, and stacked `kw_buckets_series` when present).
+- Upgraded Slide 3 in `backend/reporting/pptx_exporter.py` to render the **exact SEMrush dual-chart layout** inside a dashed lavender rounded frame: stacked **`Organic Keywords Trend`** column chart + **`Estimated Traffic Trend`** lavender area chart + two full-height Cogwheel purple vertical marker lines with rounded **`Baseline`** and **`Final`** pill badges.
+- Added `tests/test_v512_slide3_dual_chart.py` (78 total tests passing) and bumped `/api/health` to `5.12.0`.
+
 ## v5.11.0 — Canonical Hospitality SEO & AI Reporting Rules Engine
 - Added `backend/analytics/reporting_rules.py` encoding the December-to-December cycle, November 20 prompt update reference date, Mobile + Desktop combined traffic calculation, 3-competitor traffic summation, SoV highest gain/drop extremes, `"New"` labeling for absent SLR baselines, explicit pre-flight missing-slot checks, and mandatory `"Vanity URL"`/`"Vanity Link"` terminology sanitization (never `"Independent"`).
 - Wired `reporting_rules` directly into `backend/reporting/sheet_exporter.py` (`INSTRUCTION FOR AI`, SLR `"New"` baseline labeling, `Highest SoV Gain` / `Highest SoV Drop` summary rows, Vanity sanitization).
