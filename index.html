@@ -770,6 +770,7 @@
 
       let googleAccessToken = "";
       let googleOAuthClientId = "";
+      let googleTokenClient = null;
       let gsiScriptPromise = null;
 
       function loadGsiScript() {
@@ -787,6 +788,31 @@
           document.head.appendChild(s);
         });
         return gsiScriptPromise;
+      }
+
+      function initGoogleTokenClientIfReady() {
+        if (!googleOAuthClientId || googleTokenClient) return;
+        if (!(window.google && window.google.accounts && window.google.accounts.oauth2)) return;
+        const statusEl = document.getElementById("formStatus");
+        googleTokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: googleOAuthClientId,
+          scope: "https://www.googleapis.com/auth/presentations",
+          callback: (resp) => {
+            if (resp && resp.access_token) {
+              googleAccessToken = resp.access_token;
+              updateGoogleSignInUi();
+              refreshBackendStatus();
+              if (statusEl) {
+                statusEl.textContent = "Google account connected (session only). Click 'Generate Slides' to update your copied deck.";
+                statusEl.style.color = "var(--success)";
+              }
+              showToast("Signed in with Google", "ok");
+            } else if (statusEl) {
+              statusEl.textContent = "Google sign-in did not return an access token.";
+              statusEl.style.color = "var(--danger)";
+            }
+          }
+        });
       }
 
       function updateGoogleSignInUi() {
@@ -824,6 +850,7 @@
           const data = await resp.json();
           if (data.google_oauth_client_id) {
             googleOAuthClientId = String(data.google_oauth_client_id).trim();
+            loadGsiScript().then(initGoogleTokenClientIfReady).catch(() => {});
           }
           if (data.gslides_configured || googleAccessToken) {
             badge.className = "pill ok";
@@ -898,7 +925,7 @@
         return { extracted, skipped };
       }
 
-      document.getElementById("googleSignInBtn").addEventListener("click", async () => {
+      document.getElementById("googleSignInBtn").addEventListener("click", () => {
         const statusEl = document.getElementById("formStatus");
         if (!googleOAuthClientId) {
           statusEl.textContent = "Google OAuth is not configured yet. Add GOOGLE_OAUTH_CLIENT_ID in Vercel Environment Variables (with authorized origin https://gslides-seo-report-automator.vercel.app), redeploy, or click 'Download .pptx' right now with zero setup.";
@@ -906,28 +933,23 @@
           showToast("GOOGLE_OAUTH_CLIENT_ID not set yet", "err");
           return;
         }
-        try {
-          await loadGsiScript();
-          const tokenClient = window.google.accounts.oauth2.initTokenClient({
-            client_id: googleOAuthClientId,
-            scope: "https://www.googleapis.com/auth/presentations",
-            callback: (resp) => {
-              if (resp && resp.access_token) {
-                googleAccessToken = resp.access_token;
-                updateGoogleSignInUi();
-                refreshBackendStatus();
-                statusEl.textContent = "Google account connected (session only). Click 'Generate Slides' to update your copied deck.";
-                statusEl.style.color = "var(--success)";
-                showToast("Signed in with Google", "ok");
-              } else {
-                statusEl.textContent = "Google sign-in did not return an access token.";
-                statusEl.style.color = "var(--danger)";
-              }
-            }
+        initGoogleTokenClientIfReady();
+        if (!googleTokenClient) {
+          statusEl.textContent = "Loading Google Sign-In… please click 'Sign in with Google' again in 1 second.";
+          statusEl.style.color = "#B47412";
+          loadGsiScript().then(initGoogleTokenClientIfReady).catch((err) => {
+            statusEl.textContent = "Google sign-in failed: " + err.message;
+            statusEl.style.color = "var(--danger)";
           });
-          tokenClient.requestAccessToken({ prompt: "" });
+          return;
+        }
+        try {
+          googleTokenClient.requestAccessToken({ prompt: "consent" });
         } catch (err) {
-          statusEl.textContent = "Google sign-in failed: " + err.message;
+          const msg = String((err && err.message) || err || "");
+          statusEl.textContent = msg.includes("open is not a function")
+            ? "Popup blocked or unsupported browser view. Open https://gslides-seo-report-automator.vercel.app directly in Chrome/Safari (not an embedded preview tab) and try again."
+            : "Google sign-in failed: " + msg;
           statusEl.style.color = "var(--danger)";
           showToast("Google sign-in failed", "err");
         }
