@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.1.0 — Advanced SEO & AI Visibility Calculation Engine
+- Added `backend/analytics/ai_visibility.py`: prompt-weighted AI visibility & percentage-point change (`final_pct - baseline_pct`).
+- Added `backend/analytics/link_authority.py`: net domain growth & link authority summary reusing `metrics.compute_change`.
+- Added `backend/analytics/keyword_intelligence.py`: keyword movement classifier (lower position = improvement; missing never treated as rank `0`).
+- Added `tests/test_calculation_engine_v41.py` (47 total tests passing).
+
 ## v4.0.0 — Integrated Client API & Release Milestone
 - Wired `GET /api/clients` and `POST /api/clients` into `backend/api/server.py` backed by `ClientService` and `SQLiteReportRepository`.
 - Added `tests/test_api_clients_v40.py` (44 total tests passing).
