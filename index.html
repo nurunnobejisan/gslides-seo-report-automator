@@ -539,29 +539,28 @@
               <div id="checklistItems" style="display:grid;gap:6px;"></div>
             </div>
 
-            <label for="jsonData">Client Data (JSON)</label>
+            <label for="jsonData">Client Data (JSON) <span style="font-weight:400;color:var(--text-secondary);">(auto-updates as you type or upload files)</span></label>
             <textarea id="jsonData">{
   "meta": {
     "badge_top": "FINAL REPORT",
-    "brand_line": "BRAND.COM · HOTEL BRAND",
-    "hotel_short": "Grand Hotel Downtown",
+    "brand_line": "",
+    "hotel_name": "",
+    "hotel_short": "",
+    "domain_line": "",
     "program_period": "2026-01-01 to 2026-12-31",
     "baseline_date": "2026-01-01",
     "final_date": "2026-12-31",
-    "ai_baseline_week": "2026-01-05",
-    "ai_final_week": "2026-12-21"
+    "ai_baseline_week": "",
+    "ai_final_week": ""
   },
   "kpi_glance": {
-    "organic_revenue_baseline": 38100,
-    "organic_revenue_final": 44200,
-    "organic_traffic_baseline": 7400,
-    "organic_traffic_final": 8300
+    "organic_revenue_baseline": null,
+    "organic_revenue_final": null,
+    "organic_traffic_baseline": null,
+    "organic_traffic_final": null
   },
-  "work_completed": {
-    "pages_optimized": 16,
-    "titles_metas_updated": 20,
-    "links_secured": 42
-  }
+  "uploaded_sources": [],
+  "work_completed": {}
 }</textarea>
             <div class="actions" style="margin-top:16px;">
               <button class="btn btn-primary" id="validateBtn">Validate &amp; Build Command</button>
@@ -871,18 +870,70 @@
         renderFiles();
       };
 
+      function syncJsonFromForm() {
+        try {
+          const p = JSON.parse(document.getElementById("jsonData").value || "{}");
+          p.meta = p.meta || {};
+          const h = (document.getElementById("hotelName").value || "").trim();
+          const d = (document.getElementById("clientDomain").value || "").trim();
+          const t = (document.getElementById("reportTitle").value || "").trim();
+          const tpl = (document.getElementById("templateUrl").value || "").trim();
+          const tgt = (document.getElementById("targetUrl").value || "").trim();
+          const sht = (document.getElementById("googleSheetUrl").value || "").trim();
+          if (h) { p.meta.hotel_name = h; p.meta.hotel_short = h; }
+          if (d) p.meta.domain_line = d;
+          if (t) p.report_title = t;
+          if (tpl) p.template_url = tpl;
+          if (tgt) p.target_url = tgt; else delete p.target_url;
+          if (sht) p.google_sheet_url = sht; else delete p.google_sheet_url;
+          p.uploaded_sources = uploadedFiles.map(f => ({
+            filename: f.name,
+            category: guessCategory(f.name),
+            size_kb: Number((f.size / 1024).toFixed(1))
+          }));
+          document.getElementById("jsonData").value = JSON.stringify(p, null, 2);
+        } catch {
+          // Leave editor untouched if user is mid-edit with invalid JSON
+        }
+      }
+
+      ["hotelName", "clientDomain", "reportTitle", "templateUrl", "targetUrl", "googleSheetUrl"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("input", syncJsonFromForm);
+      });
+
       function handleFiles(fileList) {
         Array.from(fileList).forEach(file => {
           uploadedFiles.push(file);
-          if (file.name.toLowerCase().endsWith(".json")) {
+          const lower = file.name.toLowerCase();
+          if (lower.endsWith(".json")) {
             const reader = new FileReader();
             reader.onload = () => {
               document.getElementById("jsonData").value = reader.result;
+              syncJsonFromForm();
+              showToast(`Loaded ${file.name}`, "ok");
+            };
+            reader.readAsText(file);
+          } else if (lower.endsWith(".csv")) {
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const lines = String(reader.result || "").split(/\r?\n/).filter(l => l.trim());
+                if (lines.length > 1 && /content type/i.test(lines[0]) && /indexability/i.test(lines[0])) {
+                  const p = JSON.parse(document.getElementById("jsonData").value || "{}");
+                  p.appendix_a2 = p.appendix_a2 || {};
+                  p.appendix_a2.crawled_urls = lines.length - 1;
+                  document.getElementById("jsonData").value = JSON.stringify(p, null, 2);
+                  showToast(`Parsed ${lines.length - 1} URLs from ${file.name}`, "ok");
+                }
+              } catch {}
+              syncJsonFromForm();
             };
             reader.readAsText(file);
           }
         });
         renderFiles();
+        syncJsonFromForm();
       }
 
       dropZone.addEventListener("click", () => fileInput.click());
