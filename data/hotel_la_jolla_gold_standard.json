@@ -1,0 +1,99 @@
+{
+  "_source_deck_id": "18qWHnIFPjsqUD3B7uoCwzuhBkULTKJ_HPK0p5JZgiCE",
+  "_source_deck_title": "Final SEO & AI Visibility Analysis - Hotel La Jolla (vanity)",
+  "_extracted_at": "2026-12-30",
+  "_qa_notes": [
+    "Human Slide 2 KPI tile showed Referring Domains 13->225 (+638%) and Biggest gains 29->214 (+638%); true math for 13->225 is +212 (+1630.8%).",
+    "Human Slide 10 Change row showed Ranking Keywords 1163->1165 as +5% (true: +0.17%) and Top-10 290->264 as +43% (true: -9.0%).",
+    "Human Slide 14 headline says 465 optimizations and sum of rows is 465 (10+27+1+15+342+25+8+18+11+0+8 = 465), while table footer erroneously printed 405.",
+    "Human Slide 12 topic 'Business meetings and events' omitted '+' sign ('13 pts' instead of '+13 pts').",
+    "Human Slide 2 Traffic Cost shows $13.1K -> $5.9K labeled '▲ +$7.2K (+55%)'; mathematically a drop from $13.1K to $5.9K is -$7.2K (-55.0%)."
+  ],
+  "meta": {
+    "property_name": "Hotel La Jolla, Curio Collection by Hilton",
+    "url": "https://hotellajolla.com/",
+    "program_period": "June 13, 2025 – December 12, 2026",
+    "ai_baseline_week": "Nov 6, 2026",
+    "ai_final_week": "Dec 12, 2026",
+    "indexed_pages": { "baseline": 16, "final": 17 },
+    "comp_set": [
+      "La Valencia Hotel",
+      "Empress Hotel La Jolla",
+      "Hilton La Jolla Torrey Pines"
+    ]
+  },
+  "kpi_glance": {
+    "traffic_cost_monthly": { "baseline": 13100, "final": 5900 },
+    "organic_traffic_desktop_overview": { "baseline": 5240, "final": 3728 },
+    "desktop_trend_traffic": { "baseline": 9700, "final": 3700, "pct": -62 },
+    "mobile_trend_traffic": { "baseline": 7700, "final": 4500, "pct": -42 },
+    "ranking_keywords": { "baseline": 1163, "final": 1165, "brand_base": 187, "nonbrand_base": 976, "brand_final": 190, "nonbrand_final": 975 },
+    "top10_keywords": { "baseline": 290, "final": 264 },
+    "tracked_top10": { "baseline": 5, "final": 5, "total_tracked": 16 },
+    "referring_domains": { "baseline": 13, "final": 225 },
+    "backlinks": { "baseline": 51, "final": 678 },
+    "authority_score": { "baseline": 32, "final": 31 },
+    "disavowed_spam_domains": 1425,
+    "ai_visibility_pct": { "baseline": 54, "final": 79 },
+    "ai_sov_rank": { "baseline": "2nd of 4", "final": "1st of 4" },
+    "sentiment_score": { "baseline": 69, "final": 59 },
+    "brand_mentions": { "baseline": 184, "final": 263 },
+    "own_pages_cited": { "baseline": 18, "final": 16 }
+  },
+  "keyword_buckets": {
+    "baseline": { "1_3": 120, "4_10": 170, "11_20": 149, "21_100": 724, "total": 1163 },
+    "final":    { "1_3": 100, "4_10": 164, "11_20": 174, "21_100": 727, "total": 1165 }
+  },
+  "ai_platforms": [
+    { "platform": "ChatGPT",            "start": 74, "final": 78, "change_pts": 4,  "mentions": 62, "target": "Meets" },
+    { "platform": "Gemini",             "start": 70, "final": 84, "change_pts": 14, "mentions": 61, "target": "Meets" },
+    { "platform": "Google AI Overview", "start": 16, "final": 74, "change_pts": 58, "mentions": 61, "target": "Meets" },
+    { "platform": "Google AI Mode",     "start": 54, "final": 80, "change_pts": 26, "mentions": 79, "target": "Meets" }
+  ],
+  "ai_topics": [
+    { "topic": "Hotel rooms and suite options",       "prompts": 4,  "baseline": 25, "final": 75,  "change_pts": 50 },
+    { "topic": "Reviews and reputation signals",      "prompts": 1,  "baseline": 25, "final": 75,  "change_pts": 50 },
+    { "topic": "boutique Hotel",                      "prompts": 7,  "baseline": 43, "final": 71,  "change_pts": 28 },
+    { "topic": "Rooftop Dining",                      "prompts": 6,  "baseline": 75, "final": 100, "change_pts": 25 },
+    { "topic": "Rates, fees, and booking tips",       "prompts": 2,  "baseline": 75, "final": 100, "change_pts": 25 },
+    { "topic": "Curio Collection boutique stay",      "prompts": 1,  "baseline": 75, "final": 100, "change_pts": 25 },
+    { "topic": "Hotel Offers",                        "prompts": 4,  "baseline": 50, "final": 75,  "change_pts": 25 },
+    { "topic": "Parking, accessibility, and policies","prompts": 6,  "baseline": 42, "final": 67,  "change_pts": 25 },
+    { "topic": "Event and Wedding",                   "prompts": 5,  "baseline": 55, "final": 75,  "change_pts": 20 },
+    { "topic": "Hotel Amenities and Services",        "prompts": 10, "baseline": 53, "final": 73,  "change_pts": 20 },
+    { "topic": "Business meetings and events",        "prompts": 2,  "baseline": 75, "final": 88,  "change_pts": 13 },
+    { "topic": "On-site dining hours",                "prompts": 2,  "baseline": 88, "final": 100, "change_pts": 12 }
+  ],
+  "ai_share_of_voice": [
+    { "rank": 1, "hotel": "Hotel La Jolla, Curio Collection by Hilton", "baseline": 61, "final": 54, "change_pts": -7 },
+    { "rank": 2, "hotel": "La Valencia Hotel",                          "baseline": 31, "final": 35, "change_pts": 4 },
+    { "rank": 3, "hotel": "Empress Hotel La Jolla",                     "baseline": 4,  "final": 3,  "change_pts": -1 },
+    { "rank": 4, "hotel": "Hilton La Jolla Torrey Pines",               "baseline": 4,  "final": 8,  "change_pts": 4 }
+  ],
+  "link_quality": {
+    "relevant": { "start_pct": 42, "final_pct": 50 },
+    "neutral":  { "start_pct": 58, "final_pct": 50 },
+    "spam":     { "start_pct": null, "final_pct": null }
+  },
+  "outreach": {
+    "sites_contacted": 18,
+    "completed": 10,
+    "awaiting_response": 6,
+    "declined": 0,
+    "paid_opportunity": 2
+  },
+  "work_completed": {
+    "pages_optimized": 10,
+    "title_meta_updated": 27,
+    "headlines_updated": 1,
+    "copy_content_added": 15,
+    "image_alt_filenames": 342,
+    "internal_links_added": 25,
+    "technical_fixes": 8,
+    "links_secured": 18,
+    "listings_updated": 11,
+    "faq_ai_content": 0,
+    "gbp_posts": 8,
+    "computed_total": 465
+  }
+}
