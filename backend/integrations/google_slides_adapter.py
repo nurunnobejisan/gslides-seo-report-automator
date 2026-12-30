@@ -115,6 +115,9 @@ def build_badge_color_requests(pres_json: Dict[str, Any] | None) -> List[Dict[st
                 continue
             col = BADGE_PALETTE[kind]
             oid = el["objectId"]
+            sz = el.get("size") or {}
+            tr = el.get("transform") or {}
+            width_pt = (sz.get("width", {}).get("magnitude", 0) * tr.get("scaleX", 1)) / 12700.0
             reqs.append({
                 "updateShapeProperties": {
                     "objectId": oid,
@@ -124,12 +127,20 @@ def build_badge_color_requests(pres_json: Dict[str, Any] | None) -> List[Dict[st
                     "fields": "shapeBackgroundFill.solidFill.color",
                 }
             })
+            style: Dict[str, Any] = {
+                "foregroundColor": {"opaqueColor": {"rgbColor": col["fg"]}}
+            }
+            fields = "foregroundColor"
+            # Prevent narrow template pills from wrapping text onto 2 lines
+            if width_pt and width_pt < 105 and len(txt) >= 10:
+                style["fontSize"] = {"magnitude": 10, "unit": "PT"}
+                fields = "foregroundColor,fontSize"
             reqs.append({
                 "updateTextStyle": {
                     "objectId": oid,
                     "textRange": {"type": "ALL"},
-                    "style": {"foregroundColor": {"opaqueColor": {"rgbColor": col["fg"]}}},
-                    "fields": "foregroundColor",
+                    "style": style,
+                    "fields": fields,
                 }
             })
     return reqs
