@@ -68,6 +68,73 @@ def get_oauth_client_id() -> str:
     return os.getenv("GOOGLE_OAUTH_CLIENT_ID", "").strip()
 
 
+def _rgb(r: int, g: int, b: int) -> Dict[str, float]:
+    return {"red": r / 255.0, "green": g / 255.0, "blue": b / 255.0}
+
+
+BADGE_PALETTE: Dict[str, Dict[str, Dict[str, float]]] = {
+    # Exact Cogwheel semantic pill palette
+    "better":  {"bg": _rgb(230, 240, 220), "fg": _rgb(46, 97, 0)},    # #E6F0DC / #2E6100
+    "worse":   {"bg": _rgb(249, 227, 216), "fg": _rgb(166, 58, 0)},   # #F9E3D8 / #A63A00
+    "neutral": {"bg": _rgb(236, 235, 242), "fg": _rgb(74, 70, 86)},   # #ECEBF2 / #4A4656
+}
+
+
+def build_badge_color_requests(pres_json: Dict[str, Any] | None) -> List[Dict[str, Any]]:
+    """Build Slides API requests that recolor every ▲ / ▼ / ● pill to match its data."""
+    if not isinstance(pres_json, dict):
+        return []
+    reqs: List[Dict[str, Any]] = []
+    for slide in pres_json.get("slides") or []:
+        for el in slide.get("pageElements") or []:
+            sh = el.get("shape")
+            if not isinstance(sh, dict) or "text" not in sh:
+                continue
+            txt = "".join(
+                (r.get("textRun") or {}).get("content", "")
+                for r in (sh["text"].get("textElements") or [])
+            ).strip()
+            if not txt or len(txt) > 36 or "\n" in txt:
+                continue
+            bg = (
+                sh.get("shapeProperties", {})
+                .get("shapeBackgroundFill", {})
+                .get("solidFill", {})
+                .get("color", {})
+                .get("rgbColor")
+            )
+            if not bg:
+                continue
+            if "▲" in txt:
+                kind = "better"
+            elif "▼" in txt:
+                kind = "worse"
+            elif "●" in txt:
+                kind = "neutral"
+            else:
+                continue
+            col = BADGE_PALETTE[kind]
+            oid = el["objectId"]
+            reqs.append({
+                "updateShapeProperties": {
+                    "objectId": oid,
+                    "shapeProperties": {
+                        "shapeBackgroundFill": {"solidFill": {"color": {"rgbColor": col["bg"]}}}
+                    },
+                    "fields": "shapeBackgroundFill.solidFill.color",
+                }
+            })
+            reqs.append({
+                "updateTextStyle": {
+                    "objectId": oid,
+                    "textRange": {"type": "ALL"},
+                    "style": {"foregroundColor": {"opaqueColor": {"rgbColor": col["fg"]}}},
+                    "fields": "foregroundColor",
+                }
+            })
+    return reqs
+
+
 def _remap_ops_if_possible(
     scoped_ops: List[Dict[str, Any]] | None,
     pres_json: Dict[str, Any] | None,
@@ -156,12 +223,25 @@ def apply_replacements_with_oauth_token(
                 raise PermissionError(f"Permission denied on this Google Slides deck: {detail}") from exc
             raise RuntimeError(f"Google Slides API HTTP {exc.code}: {detail}") from exc
 
+    badge_reqs_applied = 0
+    try:
+        get_req = urllib.request.Request(base_url, headers=headers, method="GET")
+        with urllib.request.urlopen(get_req, timeout=20) as resp:
+            updated_pres = json.loads(resp.read().decode("utf-8"))
+        badge_reqs = build_badge_color_requests(updated_pres)
+        if badge_reqs:
+            _post(badge_reqs)
+            badge_reqs_applied = len(badge_reqs)
+    except Exception:
+        pass
+
     return {
         "ok": True,
         "auth_mode": "oauth",
         "presentation_id": presentation_id,
         "url": f"https://docs.google.com/presentation/d/{presentation_id}/edit",
-        "requests_applied": len(text_reqs),
+        "requests_applied": len(text_reqs) + badge_reqs_applied,
+        "badges_recolored": badge_reqs_applied // 2,
     }
 
 

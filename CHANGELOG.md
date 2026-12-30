@@ -1,5 +1,11 @@
 # Changelog
 
+## v5.13.0 — Automatic Semantic Badge Recoloring (`▲` / `▼` / `●`)
+- Added `BADGE_PALETTE` and `build_badge_color_requests()` in `backend/integrations/google_slides_adapter.py` using the exact Cogwheel semantic pill palette (`▲ better`: `#E6F0DC` / `#2E6100`, `▼ worse`: `#F9E3D8` / `#A63A00`, `● within ±5%` / `Snapshot`: `#ECEBF2` / `#4A4656`).
+- Wired automatic post-update badge recoloring into `apply_replacements_with_oauth_token()` so every future `Generate Slides` run automatically updates pill colors to match the real data direction.
+- Aligned `backend/reporting/pptx_exporter.py` badge colors to the exact same palette.
+- Added `tests/test_v513_badge_colors.py` (80 total tests passing) and bumped `/api/health` to `5.13.0`.
+
 ## v5.12.0 — Slide 3 Dual SEMrush Trend Chart with Baseline / Final Markers
 - Upgraded `extract_overview_trend()` in `auto_build_report.py` to extract up to **24 monthly points** (`months`, `traffic_series`, `keywords_series`, `baseline_idx`, `final_idx`, and stacked `kw_buckets_series` when present).
 - Upgraded Slide 3 in `backend/reporting/pptx_exporter.py` to render the **exact SEMrush dual-chart layout** inside a dashed lavender rounded frame: stacked **`Organic Keywords Trend`** column chart + **`Estimated Traffic Trend`** lavender area chart + two full-height Cogwheel purple vertical marker lines with rounded **`Baseline`** and **`Final`** pill badges.
