@@ -496,6 +496,16 @@
             <input id="templateUrl" type="text" value="https://docs.google.com/presentation/d/1kVWqcJLwxsPbpk6oSXebqrK1vtASkW0HRldZsD1ShUE/edit?usp=sharing" />
             <div class="grid-2">
               <div>
+                <label for="targetUrl">Target Slides Copy URL <span style="font-weight:400;color:var(--text-secondary);">(optional, skips Drive copy)</span></label>
+                <input id="targetUrl" type="text" placeholder="https://docs.google.com/presentation/d/.../edit" />
+              </div>
+              <div>
+                <label for="googleSheetUrl">Google Sheet Data Link <span style="font-weight:400;color:var(--text-secondary);">(optional)</span></label>
+                <input id="googleSheetUrl" type="text" placeholder="https://docs.google.com/spreadsheets/d/.../edit" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
                 <label for="reportTitle">Report Title</label>
                 <input id="reportTitle" type="text" placeholder="Client Hotel - Final SEO & AI Visibility Report" />
               </div>
@@ -651,6 +661,10 @@
       function buildPayload() {
         const p = JSON.parse(document.getElementById("jsonData").value);
         p.template_url = document.getElementById("templateUrl").value.trim();
+        const targetUrl = document.getElementById("targetUrl").value.trim();
+        const sheetUrl = document.getElementById("googleSheetUrl").value.trim();
+        if (targetUrl) p.target_url = targetUrl;
+        if (sheetUrl) p.google_sheet_url = sheetUrl;
         const t = document.getElementById("reportTitle").value.trim();
         const h = document.getElementById("hotelName").value.trim();
         if (t) p.report_title = t;
@@ -709,9 +723,10 @@
           renderChecklist();
       renderHistory();
 
+          const targetFlag = payload.target_url ? ` --target-url "${payload.target_url}"` : "";
           document.getElementById("commandOut").textContent =
-            `python3 generate_report.py --template-url "${payload.template_url}" --data my_client.json --dry-run\n` +
-            `python3 generate_report.py --template-url "${payload.template_url}" --data my_client.json`;
+            `python3 generate_report.py --template-url "${payload.template_url}"${targetFlag} --data my_client.json --dry-run\n` +
+            `python3 generate_report.py --template-url "${payload.template_url}"${targetFlag} --data my_client.json`;
           document.getElementById("commandCard").style.display = "block";
           statusEl.textContent = critical > 0
             ? `Blocked: ${critical} critical error(s) found. Check Validation Center.`
