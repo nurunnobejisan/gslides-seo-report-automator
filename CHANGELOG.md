@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.0.0 — Production-Ready End-to-End SEO Reporting Platform
+- Finalized `v5.0.0` release across ingestion, analytics, intelligence, narrative, template profiles, SQLite persistence, PostgreSQL DDL, migration exporter, export service, HTTP API, and animated white SaaS UI.
+- Bumped `/api/health` to `5.0.0` and sidebar release badge to `v5.0.0 / 51 automated tests passing`.
+
 ## v4.4.0 — Advanced Report Generation, Preview & Export Workflow
 - Added `backend/reporting/export_service.py`: JSON, CSV summary, and HTML preview exports (with HTML escaping).
 - Added `GET /api/templates` and `POST /api/report/export` to `backend/api/server.py`.

@@ -54,7 +54,7 @@ def handle_api_request(
 ) -> Tuple[int, Dict[str, Any]]:
     """Pure request router (easy to unit test without opening a socket)."""
     if method == "GET" and path == "/api/health":
-        return 200, {"status": "ok", "version": "4.0.0", "env": CONFIG.env}
+        return 200, {"status": "ok", "version": "5.0.0", "env": CONFIG.env}
 
     if method == "GET" and path == "/api/clients":
         return 200, {"clients": CLIENT_SERVICE.list_clients()}
