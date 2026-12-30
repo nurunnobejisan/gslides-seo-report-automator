@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.10.0 — Full 7-Section Analysis Sheet Parity (`COPY_TO_AI` + `Raw_Data_Sources`)
+- Upgraded `backend/reporting/sheet_exporter.py` to generate **all 7 sections** for every project matching the Hotel La Jolla reference Google Sheet 1:1 (`FINAL AT A GLANCE`, `ORGANIC TREND`, `KEYWORD PORTFOLIO` with `Total` + `Top 10` auto-SUMs, `TOP 10 US ORGANIC KEYWORDS` with `Q1–Q3` + rank delta formula, `AI VISIBILITY & SENTIMENT BY PLATFORM` with `Diff vs Comp` formula, `AI SHARE OF VOICE & COMPETITORS` with `Avg Pos` + `100%` SUM check, and `DATA SOURCES & MISSING ITEMS`).
+- Updated `tests/test_v59_sheet_exporter.py`, `tests/test_api_v24.py`, `README.md`, `index.html`, and bumped `/api/health` to `5.10.0`.
+
 ## v5.9.0 — 1-Click `COPY_TO_AI` Analysis Sheet (`.xlsx`) Generator
 - Added `backend/reporting/sheet_exporter.py` (`build_analysis_sheet_bytes(...)`) generating the 2-tab **`COPY_TO_AI` + `Raw_Data_Sources`** Excel workbook matching the reference `Final Analysis data` Google Sheet structure, with live formulas (`=C-B`, `=IFERROR`, `=SUM`, keyword position change formulas), Cogwheel purple headers, frozen panes, zero `#ERROR!` tokens, and zero fabricated metrics.
 - Wired `POST /api/export-sheet` into `backend/api/server.py` and bumped `/api/health` to `5.9.0`.

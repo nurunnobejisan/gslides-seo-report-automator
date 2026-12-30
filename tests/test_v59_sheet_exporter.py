@@ -124,6 +124,18 @@ def test_export_sheet_api_returns_valid_xlsx_with_live_formulas():
     assert any(t.startswith("=SUM(") for t in text_values)
     assert any("Increased " in t and "Fell " in t for t in text_values)
 
+    # All 7 sections present (full parity with Hotel La Jolla Google Sheet)
+    for sec in (
+        "SECTION 1 — FINAL AT A GLANCE / DASHBOARD",
+        "SECTION 2 — ORGANIC TREND",
+        "SECTION 3 — KEYWORD PORTFOLIO (US Organic Export)",
+        "SECTION 4 — TOP 10 US ORGANIC KEYWORDS BY VOLUME",
+        "SECTION 5 — AI VISIBILITY & SENTIMENT BY PLATFORM",
+        "SECTION 6 — AI SHARE OF VOICE & COMPETITORS (Visibility Suite .mhtml)",
+        "SECTION 7 — DATA SOURCES & MISSING ITEMS",
+    ):
+        assert any(sec in t for t in text_values), f"Missing {sec}"
+
     # Real Visibility Suite rows included
     assert any("Hotel La Jolla" in t for t in text_values)
     assert any("La Valencia Hotel" in t for t in text_values)

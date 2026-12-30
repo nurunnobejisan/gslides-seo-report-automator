@@ -1,7 +1,7 @@
-"""Multi-tab Final Analysis Data (.xlsx) workbook generator (v5.9.0).
+"""Multi-tab Final Analysis Data (.xlsx) workbook generator (v5.10.0).
 
-Matches the exact ``COPY_TO_AI`` + ``Raw_Data_Sources`` structure of the user's
-reference Google Sheet ``Final Analysis data``, with live Excel/Sheets formulas
+Full 7-section parity with the reference Google Sheet ``Final Analysis data``
+(``COPY_TO_AI`` + ``Raw_Data_Sources``), with live Excel/Google Sheets formulas
 (zero ``#ERROR!``), Cogwheel purple headers, and zero fabricated metrics.
 """
 
@@ -28,6 +28,12 @@ def _slugify(name: str) -> str:
     return slug or "client"
 
 
+def _add_delta_formulas(ws: Any, row: int, base_val: Any, final_val: Any) -> None:
+    if isinstance(base_val, (int, float)) and isinstance(final_val, (int, float)):
+        ws.cell(row, 4, f"=C{row}-B{row}")
+        ws.cell(row, 5, f'=IFERROR((C{row}-B{row})/B{row},"")').number_format = "0.0%"
+
+
 def build_analysis_sheet_bytes(
     *,
     client: str,
@@ -35,7 +41,7 @@ def build_analysis_sheet_bytes(
     brand: str = "",
     extracted: Dict[str, Any] | None = None,
 ) -> tuple[bytes, str]:
-    """Generate a live-formula .xlsx workbook ready to upload/open in Google Sheets."""
+    """Generate a live-formula 7-section .xlsx workbook ready for Google Sheets."""
     ext = extracted if isinstance(extracted, dict) else {}
     trend = ext.get("trend") or {}
     pos = ext.get("pos") or {}
@@ -51,12 +57,21 @@ def build_analysis_sheet_bytes(
     domain_str = (domain or "").strip() or "[ ]"
     comps = (vs.get("competitors") or []) if vs_ok else []
     comp_names = "; ".join(c["brand"] for c in comps if not c.get("is_you")) or "[ ]"
+    base_mo = trend.get("baseline_month") or "[ ]"
+    final_mo = trend.get("final_month") or "[ ]"
+    period_str = f"{base_mo} to {final_mo}" if base_mo != "[ ]" and final_mo != "[ ]" else "[ ]"
 
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "COPY_TO_AI"
 
-    def append_row(vals: List[Any], *, section: bool = False, header: bool = False, bold_row: bool = False) -> int:
+    def append_row(
+        vals: List[Any],
+        *,
+        section: bool = False,
+        header: bool = False,
+        bold_row: bool = False,
+    ) -> int:
         ws.append(vals)
         r = ws.max_row
         if header:
@@ -75,64 +90,163 @@ def build_analysis_sheet_bytes(
                 ws.cell(row=r, column=c).font = BOLD_FONT
         return r
 
+    # Header & Metadata
     append_row([f"{client_name.upper()} — FINAL SEO & AI VISIBILITY ANALYSIS DATA"], header=True)
     append_row([
         "INSTRUCTION FOR AI",
-        "Use only the data in this sheet. Prepare copy-paste-ready slide text in screenshot order: Kicker, Headline, Chart Caption, WHAT THE DATA SHOWS, WHAT DOES THE DATA MEAN, Tables, Callouts, Source Line. Percentage-point changes = pts. Neutral band: ±5% (±2 pts AI). '–' = not measured, not zero. Do not invent missing values; use [ ] placeholders.",
+        "Use only the data in this sheet. Prepare copy-paste-ready slide text in screenshot order: Kicker, Headline, Chart Caption, WHAT THE DATA SHOWS, WHAT DOES THE DATA MEAN, Tables, Callouts, Source Line. Percentage-point changes = pts. Neutral band: ±5% (±2 pts AI). '–' = not measured, not zero. Do not invent missing values; use [ ] placeholders and flag them.",
     ])
     append_row(["Property", client_name])
     append_row(["URL", f"https://{domain_str}" if domain_str != "[ ]" else "[ ]"])
-    append_row(["SEO baseline", trend.get("baseline_month") or "[ ]"])
-    append_row(["SEO final", trend.get("final_month") or "[ ]"])
+    append_row(["SEO baseline", base_mo])
+    append_row(["SEO final", final_mo])
+    append_row(["Period", period_str])
     append_row(["Visibility Suite range", vs.get("date_range") if vs_ok else "[ ]"])
     append_row(["Comp set", comp_names])
     append_row([""])
 
+    # SECTION 1 — FINAL AT A GLANCE / DASHBOARD
     append_row(["SECTION 1 — FINAL AT A GLANCE / DASHBOARD"], section=True)
     append_row(["Metric", "Baseline", "Final", "Change", "Change % / pts", "Basis / Note"], bold_row=True)
-    r_tr = append_row(["Est. organic traffic (SEMrush)", trend.get("traffic_baseline", "[ ]"), trend.get("traffic_final", "[ ]"), "", "", trend.get("source", "Not provided")])
-    if trend.get("traffic_baseline") is not None and trend.get("traffic_final") is not None:
-        ws.cell(r_tr, 4, f"=C{r_tr}-B{r_tr}")
-        ws.cell(r_tr, 5, f'=IFERROR((C{r_tr}-B{r_tr})/B{r_tr},"")').number_format = "0.0%"
 
-    r_gsc = append_row(["GSC organic clicks", gsc.get("baseline_clicks", "[ ]"), gsc.get("final_clicks", "[ ]"), "", "", gsc.get("source", "Not provided")])
-    if gsc.get("baseline_clicks") is not None and gsc.get("final_clicks") is not None:
-        ws.cell(r_gsc, 4, f"=C{r_gsc}-B{r_gsc}")
-        ws.cell(r_gsc, 5, f'=IFERROR((C{r_gsc}-B{r_gsc})/B{r_gsc},"")').number_format = "0.0%"
+    tb, tf = trend.get("traffic_baseline"), trend.get("traffic_final")
+    r_tr = append_row([
+        "Est. organic traffic (SEMrush)",
+        tb if tb is not None else "[ ]",
+        tf if tf is not None else "[ ]",
+        "", "",
+        trend.get("source", "Not provided"),
+    ])
+    _add_delta_formulas(ws, r_tr, tb, tf)
 
-    r_kw = append_row(["Ranking keywords (US organic)", pos.get("organic_total_prev", "[ ]"), pos.get("organic_total_final", "[ ]"), "", "", pos.get("source", "Not provided")])
-    if pos.get("organic_total_prev") is not None and pos.get("organic_total_final") is not None:
-        ws.cell(r_kw, 4, f"=C{r_kw}-B{r_kw}")
-        ws.cell(r_kw, 5, f'=IFERROR((C{r_kw}-B{r_kw})/B{r_kw},"")').number_format = "0.0%"
+    gb, gf = gsc.get("baseline_clicks"), gsc.get("final_clicks")
+    r_gsc = append_row([
+        "GSC organic clicks",
+        gb if gb is not None else "[ ]",
+        gf if gf is not None else "[ ]",
+        "", "",
+        gsc.get("source", "Not provided"),
+    ])
+    _add_delta_formulas(ws, r_gsc, gb, gf)
 
-    r_t10 = append_row(["Top-10 keywords (#1–3 + #4–10)", pos.get("top10_prev", "[ ]"), pos.get("top10_final", "[ ]"), "", "", "Sum of Rank #1–3 + #4–10"])
-    if pos.get("top10_prev") is not None and pos.get("top10_final") is not None:
-        ws.cell(r_t10, 4, f"=C{r_t10}-B{r_t10}")
-        ws.cell(r_t10, 5, f'=IFERROR((C{r_t10}-B{r_t10})/B{r_t10},"")').number_format = "0.0%"
+    kb, kf = pos.get("organic_total_prev"), pos.get("organic_total_final")
+    r_kw = append_row([
+        "Ranking keywords (US organic)",
+        kb if kb is not None else "[ ]",
+        kf if kf is not None else "[ ]",
+        "", "",
+        pos.get("source", "Not provided"),
+    ])
+    _add_delta_formulas(ws, r_kw, kb, kf)
 
+    t10b, t10f = pos.get("top10_prev"), pos.get("top10_final")
+    r_t10 = append_row([
+        "Top-10 keywords (#1–3 + #4–10)",
+        t10b if t10b is not None else "[ ]",
+        t10f if t10f is not None else "[ ]",
+        "", "",
+        "Sum of Rank #1–3 + #4–10",
+    ])
+    _add_delta_formulas(ws, r_t10, t10b, t10f)
+
+    append_row(["Tracked keywords in top 10", "[ ]", "[ ]", "", "", "No Position Tracking export provided"])
     append_row(["Referring domains (snapshot)", "–", bl.get("ref_domains", "[ ]"), "", "", bl.get("source", "Not provided")])
     append_row(["Backlinks (snapshot)", "–", bl.get("backlinks", "[ ]"), "", "", bl.get("source", "Not provided")])
     append_row(["Authority Score (SEMrush)", "–", ai.get("authority_score", "[ ]"), "", "", ai.get("authority_label", "Not provided")])
+
     if vs_ok:
-        r_ai = append_row(["AI visibility (Visibility Suite)", vs["visibility_baseline_pct"] / 100, vs["visibility_pct"] / 100, "", "", f"Rank #{vs.get('visibility_rank', 1)} of {vs.get('comp_count', len(comps))}"])
-        ws.cell(r_ai, 2).number_format = "0.0%"
+        vb = vs.get("visibility_baseline_pct")
+        vf = vs.get("visibility_pct")
+        r_ai = append_row([
+            "AI visibility (Visibility Suite)",
+            (vb / 100) if vb is not None else "[ ]",
+            vf / 100,
+            "", "",
+            f"Rank #{vs.get('visibility_rank', 1)} of {vs.get('comp_count', len(comps))} · Target 30%+",
+        ])
+        if vb is not None:
+            ws.cell(r_ai, 2).number_format = "0.0%"
+            ws.cell(r_ai, 4, f"=C{r_ai}-B{r_ai}").number_format = "0.0%"
+            ws.cell(r_ai, 5, f"=C{r_ai}-B{r_ai}").number_format = "0.0%"
         ws.cell(r_ai, 3).number_format = "0.0%"
-        ws.cell(r_ai, 4, f"=C{r_ai}-B{r_ai}").number_format = "0.0%"
-        r_sv = append_row(["AI share of voice (Visibility Suite)", vs["sov_baseline_pct"] / 100, vs["sov_pct"] / 100, "", "", f"{vs.get('mentions', 0)} mentions"])
-        ws.cell(r_sv, 2).number_format = "0.00%"
-        ws.cell(r_sv, 3).number_format = "0.00%"
-        ws.cell(r_sv, 4, f"=C{r_sv}-B{r_sv}").number_format = "0.00%"
-        append_row(["Reputation / Sentiment score", "–", vs.get("reputation_score", "[ ]"), "", "", f"{vs.get('reputation_vs_comp', 0):+.2f} vs comp"])
+
+        sb = vs.get("sov_baseline_pct")
+        sf_pct = vs.get("sov_pct")
+        if sf_pct is not None:
+            r_sv = append_row([
+                "AI share of voice (Visibility Suite)",
+                (sb / 100) if sb is not None else "[ ]",
+                sf_pct / 100,
+                "", "",
+                f"Rank #{vs.get('sov_rank', 1)} of {vs.get('comp_count', len(comps))} · {vs.get('mentions', 0)} mentions",
+            ])
+            if sb is not None:
+                ws.cell(r_sv, 2).number_format = "0.00%"
+                ws.cell(r_sv, 4, f"=C{r_sv}-B{r_sv}").number_format = "0.00%"
+                ws.cell(r_sv, 5, f"=C{r_sv}-B{r_sv}").number_format = "0.00%"
+            ws.cell(r_sv, 3).number_format = "0.00%"
+        cit_share = vs.get("citation_share_pct")
+        cit_note = f"Citation share {cit_share:.2f}%" if isinstance(cit_share, (int, float)) else vs.get("source", "")
+        append_row(["Brand mentions (Visibility Suite)", "–", vs.get("mentions", "[ ]"), "", "", cit_note])
+        rep = vs.get("reputation_score")
+        rep_vs = vs.get("reputation_vs_comp")
+        rep_note = f"{rep_vs:+.2f} vs comp" if isinstance(rep_vs, (int, float)) else "Visibility Suite"
+        append_row(["Reputation / Sentiment score", "–", rep if rep is not None else "[ ]", "", "", rep_note])
     else:
-        append_row(["AI visibility (SEMrush PDF)", "–", ai.get("ai_visibility", "[ ]"), "", "", ai.get("source", "Not provided")])
+        ai_v = ai.get("ai_visibility")
+        append_row(["AI visibility (SEMrush PDF)", "–", (ai_v / 100) if isinstance(ai_v, (int, float)) else "[ ]", "", "", ai.get("source", "Not provided")])
+        if isinstance(ai_v, (int, float)):
+            ws.cell(ws.max_row, 3).number_format = "0.0%"
         append_row(["AI share of voice", "[ ]", "[ ]", "", "", "Save Visibility Suite page as .mhtml"])
-    append_row(["Site Health score", "–", audit.get("site_health_pct", "[ ]"), "", "", f"Broken: {audit.get('broken', 'N/A')}"])
-    append_row(["Indexable HTML pages", "–", sf.get("indexable_html", "[ ]"), "", "", f"Total URLs: {sf.get('total_urls', 'N/A')}"])
+        append_row(["Brand mentions (SEMrush PDF)", "–", ai.get("ai_mentions", "[ ]"), "", "", ai.get("source", "Not provided")])
+
+    append_row(["Own pages cited (SEMrush PDF)", "–", ai.get("ai_cited_pages", "[ ]"), "", "", ai.get("source", "Not provided")])
+    sh_pct = audit.get("site_health_pct")
+    r_sh = append_row([
+        "Site Health score",
+        "–",
+        (sh_pct / 100) if isinstance(sh_pct, (int, float)) else "[ ]",
+        "", "",
+        f"Broken: {audit.get('broken', 'N/A')} · {audit.get('source', 'Not provided')}",
+    ])
+    if isinstance(sh_pct, (int, float)):
+        ws.cell(r_sh, 3).number_format = "0%"
+    append_row([
+        "Indexable HTML pages (Screaming Frog)",
+        "–",
+        sf.get("indexable_html", "[ ]"),
+        "", "",
+        f"{sf.get('html_total', 'N/A')} HTML / {sf.get('total_urls', 'N/A')} total URLs",
+    ])
     append_row(["Avg. monthly organic revenue", "[ ]", "[ ]", "", "", "Missing — request GA4 / brand report"])
     append_row(["Work completed total", "", "[ ]", "", "", "Missing — add ClickUp / quarterly log"])
     append_row([""])
 
-    append_row(["SECTION 2 — KEYWORD PORTFOLIO"], section=True)
+    # SECTION 2 — ORGANIC TREND
+    append_row(["SECTION 2 — ORGANIC TREND"], section=True)
+    append_row(["Device", "Metric", "Baseline", "Final", "Change", "Change %"], bold_row=True)
+    trend_rows = [
+        ("Worldwide / Overview", "Est. Organic Traffic", tb, tf),
+        ("Worldwide / Overview", "Organic Keywords", trend.get("keywords_baseline"), trend.get("keywords_final")),
+        ("US Desktop", "Ranking Keywords", kb, kf),
+        ("Mobile only", "Est. Organic Traffic", None, None),
+        ("GSC Verified", "Organic Clicks", gb, gf),
+    ]
+    for dev, met, bv, fv in trend_rows:
+        rt = append_row([
+            dev, met,
+            bv if bv is not None else "[ ]",
+            fv if fv is not None else "[ ]",
+            "",
+            "" if (bv is not None and fv is not None) else ("Mobile-only trend export not provided" if dev == "Mobile only" else "Not provided"),
+        ])
+        if isinstance(bv, (int, float)) and isinstance(fv, (int, float)):
+            ws.cell(rt, 5, f"=D{rt}-C{rt}")
+            ws.cell(rt, 6, f'=IFERROR((D{rt}-C{rt})/C{rt},"")').number_format = "0.0%"
+    append_row([""])
+
+    # SECTION 3 — KEYWORD PORTFOLIO
+    append_row(["SECTION 3 — KEYWORD PORTFOLIO (US Organic Export)"], section=True)
     append_row(["Bucket", "Baseline", "Final", "Change", "Change %", "Note"], bold_row=True)
     fb = pos.get("final_buckets") or {}
     pb = pos.get("prev_buckets") or {}
@@ -141,37 +255,85 @@ def build_analysis_sheet_bytes(
         bv = pb.get(key)
         fv = fb.get(key)
         rb = append_row([lbl, bv if bv is not None else "[ ]", fv if fv is not None else "[ ]", "", "", ""])
-        if bv is not None and fv is not None:
-            ws.cell(rb, 4, f"=C{rb}-B{rb}")
-            ws.cell(rb, 5, f'=IFERROR((C{rb}-B{rb})/B{rb},"")').number_format = "0.0%"
+        _add_delta_formulas(ws, rb, bv, fv)
     b_end = ws.max_row
-    r_btot = append_row(["Total (auto SUM)", f"=SUM(B{b_start}:B{b_end})", f"=SUM(C{b_start}:C{b_end})", "", "", "Reconciles with Slide 2"], bold_row=True)
+    r_btot = append_row(["Total (auto SUM)", f"=SUM(B{b_start}:B{b_end})", f"=SUM(C{b_start}:C{b_end})", "", "", "Matches total organic rows 100%"], bold_row=True)
     ws.cell(r_btot, 4, f"=C{r_btot}-B{r_btot}")
     ws.cell(r_btot, 5, f'=IFERROR((C{r_btot}-B{r_btot})/B{r_btot},"")').number_format = "0.0%"
+    r_top10 = append_row(["Top 10 (auto SUM)", f"=SUM(B{b_start}:B{b_start + 1})", f"=SUM(C{b_start}:C{b_start + 1})", "", "", "Matches Slide 2 Top-10 tile 100%"], bold_row=True)
+    ws.cell(r_top10, 4, f"=C{r_top10}-B{r_top10}")
+    ws.cell(r_top10, 5, f'=IFERROR((C{r_top10}-B{r_top10})/B{r_top10},"")').number_format = "0.0%"
     append_row([""])
 
-    append_row(["SECTION 3 — TOP 10 US ORGANIC KEYWORDS"], section=True)
-    append_row(["#", "Keyword", "Searches /mo", "Prev Pos", "Final Pos", "Change (auto)", "Landing Path"], bold_row=True)
+    # SECTION 4 — TOP 10 US ORGANIC KEYWORDS BY VOLUME
+    append_row(["SECTION 4 — TOP 10 US ORGANIC KEYWORDS BY VOLUME"], section=True)
+    append_row(["#", "Keyword", "Searches /mo", "Prev Pos", "Q1", "Q2", "Q3", "Final Pos", "Change (auto)", "Landing Path"], bold_row=True)
     for idx, kw in enumerate((pos.get("top_10_keywords") or [])[:10], start=1):
         pv = kw.get("prev")
         fn = kw.get("final")
         url = str(kw.get("url") or "")
         path = ("/" + url.split("/", 3)[3]) if url.count("/") >= 3 else (url or "–")
-        rk = append_row([idx, kw.get("keyword", ""), kw.get("volume", "–"), pv if pv is not None else "–", fn if fn is not None else "–", "", path])
-        ws.cell(rk, 6, f'=IF(AND(ISNUMBER(D{rk}),ISNUMBER(E{rk})),IF(D{rk}-E{rk}>0,"Increased "&(D{rk}-E{rk}),IF(D{rk}-E{rk}<0,"Fell "&ABS(D{rk}-E{rk}),"No change")),"New")')
+        rk = append_row([
+            idx,
+            kw.get("keyword", ""),
+            kw.get("volume", "–"),
+            pv if pv is not None else "–",
+            "–", "–", "–",
+            fn if fn is not None else "–",
+            "",
+            path,
+        ])
+        ws.cell(
+            rk, 9,
+            f'=IF(AND(ISNUMBER(D{rk}),ISNUMBER(H{rk})),IF(D{rk}-H{rk}>0,"Increased "&(D{rk}-H{rk}),IF(D{rk}-H{rk}<0,"Fell "&ABS(D{rk}-H{rk}),"No change")),"New")',
+        )
     append_row([""])
 
-    append_row(["SECTION 4 — AI SHARE OF VOICE & COMPETITORS"], section=True)
-    append_row(["Rank", "Hotel / Brand", "Domain", "Visibility %", "Vis Δ pts", "Share of Voice %", "SOV Δ pts", "Mentions", "Citations"], bold_row=True)
+    # SECTION 5 — AI VISIBILITY & SENTIMENT BY PLATFORM
+    append_row(["SECTION 5 — AI VISIBILITY & SENTIMENT BY PLATFORM"], section=True)
+    append_row(["Platform", "Sentiment (You)", "Sentiment (Comp)", "Diff vs Comp", "SEMrush Mentions", "SEMrush Cited Pages"], bold_row=True)
+    ai_plats = ai.get("ai_platforms") or {}
+    sent_plats = (vs.get("sentiment_by_platform") or {}) if vs_ok else {}
+    p_start = ws.max_row + 1
+    for plat in ("ChatGPT", "AI Overview", "AI Mode", "Gemini"):
+        sp = sent_plats.get(plat) or {}
+        ap = ai_plats.get(plat) or {}
+        s_you = sp.get("you")
+        s_comp = sp.get("comp")
+        rp = append_row([
+            plat,
+            s_you if s_you is not None else "–",
+            s_comp if s_comp is not None else "–",
+            "",
+            ap.get("mentions", "–"),
+            ap.get("cited", "–"),
+        ])
+        if isinstance(s_you, (int, float)) and isinstance(s_comp, (int, float)):
+            ws.cell(rp, 4, f"=B{rp}-C{rp}").number_format = "0.00"
+    p_end = ws.max_row
+    append_row([
+        "Total / Unique", "", "", "",
+        ai.get("ai_mentions", f"=SUM(E{p_start}:E{p_end})") if ai_plats else "–",
+        ai.get("ai_cited_pages", "–"),
+        "Cited pages overlap across platforms",
+    ], bold_row=True)
+    append_row([""])
+
+    # SECTION 6 — AI SHARE OF VOICE & COMPETITORS
+    append_row(["SECTION 6 — AI SHARE OF VOICE & COMPETITORS (Visibility Suite .mhtml)"], section=True)
+    append_row(["Rank", "Hotel / Brand", "Domain", "Visibility %", "Vis Δ pts", "Share of Voice %", "SOV Δ pts", "Mentions", "Avg Pos", "Citations"], bold_row=True)
     s_start = ws.max_row + 1
     for c in comps:
         rc = append_row([
-            c.get("rank"), c.get("brand"), c.get("domain"),
+            c.get("rank"),
+            c.get("brand"),
+            c.get("domain"),
             (c["visibility_pct"] / 100) if c.get("visibility_pct") is not None else "–",
             c.get("visibility_delta_pts", "–"),
             (c["sov_pct"] / 100) if c.get("sov_pct") is not None else "–",
             c.get("sov_delta_pts", "–"),
             c.get("mentions", "–"),
+            c.get("avg_pos", "–"),
             c.get("citations", "–"),
         ])
         if c.get("visibility_pct") is not None:
@@ -180,13 +342,51 @@ def build_analysis_sheet_bytes(
             ws.cell(rc, 6).number_format = "0.00%"
     if comps:
         s_end = ws.max_row
-        rt = append_row(["", "TOTAL (Check = 100%)", "", "", "", f"=SUM(F{s_start}:F{s_end})", "", f"=SUM(H{s_start}:H{s_end})", f"=SUM(I{s_start}:I{s_end})"], bold_row=True)
-        ws.cell(rt, 6).number_format = "0.00%"
+        rtot = append_row([
+            "", "TOTAL (Check = 100%)", "", "", "",
+            f"=SUM(F{s_start}:F{s_end})",
+            "",
+            f"=SUM(H{s_start}:H{s_end})",
+            "",
+            f"=SUM(J{s_start}:J{s_end})",
+        ], bold_row=True)
+        ws.cell(rtot, 6).number_format = "0.00%"
     else:
-        append_row(["1", client_name, domain_str, "[ ]", "[ ]", "[ ]", "[ ]", "[ ]", "[ ]"])
+        append_row(["1", client_name, domain_str, "[ ]", "[ ]", "[ ]", "[ ]", "[ ]", "[ ]", "[ ]"])
+    append_row([""])
+
+    # SECTION 7 — DATA SOURCES & MISSING ITEMS
+    append_row(["SECTION 7 — DATA SOURCES & MISSING ITEMS"], section=True)
+    append_row(["Category", "Source File", "Status", "Notes"], bold_row=True)
+    source_map = [
+        ("Organic Traffic", "trend", f"{base_mo} to {final_mo}" if period_str != "[ ]" else "SEMrush Overview Trend"),
+        ("Keyword Rankings", "pos", f"{kf} organic rows" if kf is not None else "US Organic Positions"),
+        ("Backlinks & Ref Domains", "bl", f"{bl.get('ref_domains', 'N/A')} domains / {bl.get('backlinks', 'N/A')} backlinks"),
+        ("Google Search Console", "gsc", gsc.get("note", "Search Performance XLSX")),
+        ("Technical Crawl", "sf", f"{sf.get('indexable_html', 'N/A')} indexable HTML / {sf.get('total_urls', 'N/A')} URLs"),
+        ("Site Audit PDF", "audit", f"Health {audit.get('site_health_pct', 'N/A')}% / {audit.get('broken', 'N/A')} broken"),
+        ("Domain Overview PDF", "ai_pdf", f"AS {ai.get('authority_score', 'N/A')} ({ai.get('authority_label', 'N/A')})"),
+        ("Visibility Suite (.mhtml)", "vs_mhtml", f"{vs.get('date_range', '')} · {len(comps)} comps" if vs_ok else "Save Visibility Suite page as .mhtml"),
+    ]
+    for cat, slot, note in source_map:
+        d = ext.get(slot) or {}
+        has_data = bool(d)
+        append_row([
+            cat,
+            d.get("source") if has_data else "[ ]",
+            "VERIFIED" if has_data else "MISSING",
+            note if has_data else f"Upload {cat} export",
+        ])
+    for cat, note in [
+        ("Organic Revenue", "Request GA4 / brand revenue report"),
+        ("Mobile-Only Trend", "Upload US Mobile Overview Trend XLSX"),
+        ("Position Tracking (Q1–Q3)", "Upload multi-period Position Tracking export"),
+        ("Work Completed Log", "Upload ClickUp / quarterly task log"),
+    ]:
+        append_row([cat, "[ ]", "MISSING", note])
 
     # Column widths & freeze top row
-    for col_idx, width in enumerate([34, 34, 18, 14, 15, 28, 22, 12, 12, 14], start=1):
+    for col_idx, width in enumerate([34, 34, 18, 14, 15, 28, 12, 12, 14, 22], start=1):
         ws.column_dimensions[get_column_letter(col_idx)].width = width
     ws.freeze_panes = "A2"
 
