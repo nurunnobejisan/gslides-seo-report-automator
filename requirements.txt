@@ -1,6 +1,7 @@
-# Core binary parsing (CSV/JSON/TXT/SQLite use Python stdlib)
+# Core binary parsing & direct .pptx export (CSV/JSON/TXT/SQLite use Python stdlib)
 openpyxl>=3.1.0
 PyMuPDF>=1.23.0
+python-pptx>=0.6.23
 # Optional: needed only for live team-wide Google Slides API generation via GOOGLE_SERVICE_ACCOUNT_JSON
 google-api-python-client>=2.100.0
 google-auth>=2.23.0

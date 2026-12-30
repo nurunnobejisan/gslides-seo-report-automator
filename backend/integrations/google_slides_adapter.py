@@ -44,6 +44,71 @@ def is_configured() -> bool:
     return bool(os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip())
 
 
+def get_oauth_client_id() -> str:
+    return os.getenv("GOOGLE_OAUTH_CLIENT_ID", "").strip()
+
+
+def apply_replacements_with_oauth_token(
+    target_url: str,
+    replacements: Dict[str, str],
+    access_token: str,
+    *,
+    delete_ob_rules: bool = True,
+) -> Dict[str, Any]:
+    """Apply replacements via Google Slides REST API v1 using a user OAuth Bearer token."""
+    import urllib.error
+    import urllib.request
+
+    token = (access_token or "").strip()
+    if not token:
+        raise ValueError("Missing Google OAuth access token.")
+
+    presentation_id = extract_presentation_id(target_url)
+    if not presentation_id:
+        raise ValueError("Invalid target_url: missing Google Slides presentation ID.")
+
+    endpoint = f"https://slides.googleapis.com/v1/presentations/{presentation_id}:batchUpdate"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+    }
+
+    def _post(reqs: List[Dict[str, Any]]) -> None:
+        data = json.dumps({"requests": reqs}).encode("utf-8")
+        req = urllib.request.Request(endpoint, data=data, headers=headers, method="POST")
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            resp.read()
+
+    if delete_ob_rules:
+        try:
+            _post([{"deleteObject": {"objectId": "ob_rules"}}])
+        except urllib.error.HTTPError as exc:
+            if exc.code == 401:
+                raise PermissionError("Google OAuth token expired or invalid. Please sign in again.") from exc
+        except Exception:
+            pass
+
+    text_reqs = build_batch_update_requests(replacements, delete_ob_rules=False)
+    if text_reqs:
+        try:
+            _post(text_reqs)
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="ignore")[:300]
+            if exc.code == 401:
+                raise PermissionError("Google OAuth token expired or invalid. Please sign in again.") from exc
+            if exc.code == 403:
+                raise PermissionError(f"Permission denied on this Google Slides deck: {detail}") from exc
+            raise RuntimeError(f"Google Slides API HTTP {exc.code}: {detail}") from exc
+
+    return {
+        "ok": True,
+        "auth_mode": "oauth",
+        "presentation_id": presentation_id,
+        "url": f"https://docs.google.com/presentation/d/{presentation_id}/edit",
+        "requests_applied": len(text_reqs),
+    }
+
+
 def apply_replacements_live(
     target_url: str,
     replacements: Dict[str, str],

@@ -386,8 +386,8 @@
         <button class="nav-btn" data-view="validation">Validation Center</button>
         <button class="nav-btn" data-view="history">Report History</button>
         <div class="sidebar-foot">
-          <div>Release <strong>v5.2.0</strong></div>
-          <div style="margin-top:4px;">56 automated tests passing</div>
+          <div>Release <strong>v5.3.0</strong></div>
+          <div style="margin-top:4px;">58 automated tests passing</div>
         </div>
       </aside>
 
@@ -568,6 +568,8 @@
 }</textarea>
             <div class="actions" style="margin-top:16px;">
               <button class="btn btn-primary" id="generateSlidesBtn" type="button">Generate Slides</button>
+              <button class="btn btn-secondary" id="downloadPptxBtn" type="button">Download .pptx</button>
+              <button class="btn btn-secondary" id="googleSignInBtn" type="button">Sign in with Google</button>
               <button class="btn btn-secondary" id="validateBtn">Validate &amp; Build Command</button>
               <button class="btn btn-secondary" id="downloadBtn">Download my_client.json</button>
               <button class="btn btn-secondary" id="openTargetBtn" type="button">Open Target Slides</button>
@@ -766,6 +768,41 @@
         });
       }
 
+      let googleAccessToken = "";
+      let googleOAuthClientId = "";
+      let gsiScriptPromise = null;
+
+      function loadGsiScript() {
+        if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+          return Promise.resolve();
+        }
+        if (gsiScriptPromise) return gsiScriptPromise;
+        gsiScriptPromise = new Promise((resolve, reject) => {
+          const s = document.createElement("script");
+          s.src = "https://accounts.google.com/gsi/client";
+          s.async = true;
+          s.defer = true;
+          s.onload = () => resolve();
+          s.onerror = () => reject(new Error("Could not load Google Identity Services script."));
+          document.head.appendChild(s);
+        });
+        return gsiScriptPromise;
+      }
+
+      function updateGoogleSignInUi() {
+        const btn = document.getElementById("googleSignInBtn");
+        if (!btn) return;
+        if (googleAccessToken) {
+          btn.textContent = "Google Connected ✓";
+          btn.style.borderColor = "var(--success)";
+          btn.style.color = "var(--success)";
+        } else {
+          btn.textContent = "Sign in with Google";
+          btn.style.borderColor = "";
+          btn.style.color = "";
+        }
+      }
+
       const apiBaseInput = document.getElementById("apiBaseUrl");
       function resolveApiBase() {
         const custom = ((apiBaseInput && apiBaseInput.value) || window.API_BASE_URL || localStorage.getItem("api_base_url") || "").trim().replace(/\/+$/, "");
@@ -785,13 +822,19 @@
           const resp = await fetch(`${base}/api/health`);
           if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
           const data = await resp.json();
-          if (data.gslides_configured) {
+          if (data.google_oauth_client_id) {
+            googleOAuthClientId = String(data.google_oauth_client_id).trim();
+          }
+          if (data.gslides_configured || googleAccessToken) {
             badge.className = "pill ok";
             badge.innerHTML = '<span class="live-dot"></span> API &amp; Slides Ready';
+          } else if (data.oauth_configured) {
+            badge.className = "pill ok";
+            badge.innerHTML = '<span class="live-dot"></span> API Ready · OAuth / PPTX';
           } else {
             badge.className = "pill";
             badge.style.color = "#B47412";
-            badge.innerHTML = '<span class="live-dot" style="background:#E9A23B"></span> API Ready · Add Slides Key';
+            badge.innerHTML = '<span class="live-dot" style="background:#E9A23B"></span> API Ready · PPTX Ready';
           }
         } catch (_err) {
           badge.className = "pill";
@@ -809,6 +852,137 @@
         apiBaseInput.addEventListener("change", refreshBackendStatus);
       }
       refreshBackendStatus();
+
+      function isSupportedExport(name) {
+        const l = (name || "").toLowerCase();
+        return (
+          (l.includes("overview-trend") && l.endsWith(".xlsx")) ||
+          (l.includes("organic.positions") && l.endsWith(".xlsx")) ||
+          (l.includes("backlinks_refdomains") && l.endsWith(".xlsx")) ||
+          (l.includes("performance-on-search") && l.endsWith(".xlsx")) ||
+          l === "internal_all.csv" ||
+          (l.includes("domain overview") && l.endsWith(".pdf")) ||
+          (l.includes("site audit") && l.endsWith(".pdf"))
+        );
+      }
+
+      async function extractSupportedFiles(apiBase, statusEl) {
+        const extractQueue = uploadedFiles.filter(f => isSupportedExport(f.name));
+        const extracted = {};
+        const skipped = [];
+        const MAX_SINGLE_BYTES = 3.2 * 1024 * 1024;
+        for (let i = 0; i < extractQueue.length; i++) {
+          const f = extractQueue[i];
+          if (f.size > MAX_SINGLE_BYTES) {
+            skipped.push(`${f.name} (${(f.size / 1024 / 1024).toFixed(1)} MB)`);
+            continue;
+          }
+          statusEl.textContent = `Extracting ${i + 1}/${extractQueue.length}: ${f.name}…`;
+          const exResp = await fetch(`${apiBase}/api/extract-file`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: f.name, content_b64: await fileToBase64(f) })
+          });
+          if (exResp.status === 413) {
+            skipped.push(`${f.name} (over 4.5 MB limit)`);
+            continue;
+          }
+          const exData = await exResp.json();
+          if (!exResp.ok) {
+            throw new Error(exData.error || `Failed to extract ${f.name}`);
+          }
+          if (exData.slot && exData.data) {
+            extracted[exData.slot] = exData.data;
+          }
+        }
+        return { extracted, skipped };
+      }
+
+      document.getElementById("googleSignInBtn").addEventListener("click", async () => {
+        const statusEl = document.getElementById("formStatus");
+        if (!googleOAuthClientId) {
+          statusEl.textContent = "Google OAuth is not configured yet. Add GOOGLE_OAUTH_CLIENT_ID in Vercel Environment Variables (with authorized origin https://gslides-seo-report-automator.vercel.app), redeploy, or click 'Download .pptx' right now with zero setup.";
+          statusEl.style.color = "#B47412";
+          showToast("GOOGLE_OAUTH_CLIENT_ID not set yet", "err");
+          return;
+        }
+        try {
+          await loadGsiScript();
+          const tokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: googleOAuthClientId,
+            scope: "https://www.googleapis.com/auth/presentations",
+            callback: (resp) => {
+              if (resp && resp.access_token) {
+                googleAccessToken = resp.access_token;
+                updateGoogleSignInUi();
+                refreshBackendStatus();
+                statusEl.textContent = "Google account connected (session only). Click 'Generate Slides' to update your copied deck.";
+                statusEl.style.color = "var(--success)";
+                showToast("Signed in with Google", "ok");
+              } else {
+                statusEl.textContent = "Google sign-in did not return an access token.";
+                statusEl.style.color = "var(--danger)";
+              }
+            }
+          });
+          tokenClient.requestAccessToken({ prompt: "" });
+        } catch (err) {
+          statusEl.textContent = "Google sign-in failed: " + err.message;
+          statusEl.style.color = "var(--danger)";
+          showToast("Google sign-in failed", "err");
+        }
+      });
+
+      document.getElementById("downloadPptxBtn").addEventListener("click", async () => {
+        const statusEl = document.getElementById("formStatus");
+        const apiBase = resolveApiBase();
+        const client = (document.getElementById("hotelName").value || "").trim();
+        const domain = (document.getElementById("clientDomain").value || "").trim();
+        if (!apiBase) {
+          statusEl.textContent = "Open this app on Vercel or set Backend API URL to build a .pptx deck.";
+          statusEl.style.color = "#B47412";
+          showToast("API URL required", "err");
+          return;
+        }
+        const btn = document.getElementById("downloadPptxBtn");
+        btn.disabled = true;
+        btn.textContent = "Building .pptx…";
+        statusEl.textContent = "Preparing exports for .pptx…";
+        statusEl.style.color = "var(--text-secondary)";
+        try {
+          const { extracted, skipped } = await extractSupportedFiles(apiBase, statusEl);
+          statusEl.textContent = "Generating PowerPoint (.pptx)…";
+          const resp = await fetch(`${apiBase}/api/export-pptx`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ client: client || domain || "Client Hotel", domain, extracted })
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.content_b64) {
+            throw new Error(data.error || `HTTP ${resp.status}`);
+          }
+          const bin = atob(data.content_b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const blob = new Blob([bytes], { type: data.content_type || "application/vnd.openxmlformats-officedocument.presentationml.presentation" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = data.filename || "seo_report.pptx";
+          a.click();
+          URL.revokeObjectURL(a.href);
+          const skipNote = skipped.length ? ` (Skipped oversized: ${skipped.join(", ")})` : "";
+          statusEl.textContent = `Downloaded ${data.filename} (${data.slides_count} slides)${skipNote}. Upload to Google Slides via File → Open → Upload.`;
+          statusEl.style.color = "var(--success)";
+          showToast("PPTX downloaded!", "ok");
+        } catch (err) {
+          statusEl.textContent = "PPTX export failed: " + err.message;
+          statusEl.style.color = "var(--danger)";
+          showToast("PPTX export failed", "err");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Download .pptx";
+        }
+      });
 
       document.getElementById("generateSlidesBtn").addEventListener("click", async () => {
         const statusEl = document.getElementById("formStatus");
@@ -835,56 +1009,19 @@
         statusEl.textContent = "Preparing exports…";
         statusEl.style.color = "var(--text-secondary)";
         try {
-          const isSupportedExport = name => {
-            const l = (name || "").toLowerCase();
-            return (
-              (l.includes("overview-trend") && l.endsWith(".xlsx")) ||
-              (l.includes("organic.positions") && l.endsWith(".xlsx")) ||
-              (l.includes("backlinks_refdomains") && l.endsWith(".xlsx")) ||
-              (l.includes("performance-on-search") && l.endsWith(".xlsx")) ||
-              l === "internal_all.csv" ||
-              (l.includes("domain overview") && l.endsWith(".pdf")) ||
-              (l.includes("site audit") && l.endsWith(".pdf"))
-            );
-          };
-          const extractQueue = uploadedFiles.filter(f => isSupportedExport(f.name));
-          const extracted = {};
-          const skipped = [];
-          const MAX_SINGLE_BYTES = 3.2 * 1024 * 1024;
-          for (let i = 0; i < extractQueue.length; i++) {
-            const f = extractQueue[i];
-            if (f.size > MAX_SINGLE_BYTES) {
-              skipped.push(`${f.name} (${(f.size / 1024 / 1024).toFixed(1)} MB)`);
-              continue;
-            }
-            statusEl.textContent = `Extracting ${i + 1}/${extractQueue.length}: ${f.name}…`;
-            const exResp = await fetch(`${apiBase}/api/extract-file`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ name: f.name, content_b64: await fileToBase64(f) })
-            });
-            if (exResp.status === 413) {
-              skipped.push(`${f.name} (over 4.5 MB limit)`);
-              continue;
-            }
-            const exData = await exResp.json();
-            if (!exResp.ok) {
-              throw new Error(exData.error || `Failed to extract ${f.name}`);
-            }
-            if (exData.slot && exData.data) {
-              extracted[exData.slot] = exData.data;
-            }
-          }
+          const { extracted, skipped } = await extractSupportedFiles(apiBase, statusEl);
           statusEl.textContent = "Updating Google Slides…";
+          const payload = {
+            client: client || domain || "Client Hotel",
+            domain,
+            target_url: targetUrl,
+            extracted
+          };
+          if (googleAccessToken) payload.google_access_token = googleAccessToken;
           const resp = await fetch(`${apiBase}/api/generate-slides`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              client: client || domain || "Client Hotel",
-              domain,
-              target_url: targetUrl,
-              extracted
-            })
+            body: JSON.stringify(payload)
           });
           if (resp.status === 413) {
             throw new Error("Request exceeded Vercel's 4.5 MB limit.");

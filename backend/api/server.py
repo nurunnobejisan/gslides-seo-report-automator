@@ -17,7 +17,9 @@ from backend.core.config import AppConfig
 from backend.ingestion.file_requirements import export_requirements
 from backend.integrations.google_slides_adapter import (
     apply_replacements_live,
+    apply_replacements_with_oauth_token,
     build_batch_update_requests,
+    get_oauth_client_id,
     is_configured as gslides_is_configured,
 )
 from backend.metrics.metric_dictionary import export_dictionary
@@ -78,11 +80,40 @@ def handle_api_request(
 ) -> Tuple[int, Dict[str, Any]]:
     """Pure request router (easy to unit test without opening a socket)."""
     if method == "GET" and path == "/api/health":
+        oauth_client_id = get_oauth_client_id()
         return 200, {
             "status": "ok",
-            "version": "5.2.0",
+            "version": "5.3.0",
             "env": CONFIG.env,
             "gslides_configured": gslides_is_configured(),
+            "oauth_configured": bool(oauth_client_id),
+            "google_oauth_client_id": oauth_client_id,
+        }
+
+    if method == "POST" and path == "/api/export-pptx":
+        import base64
+        from backend.reporting.pptx_exporter import build_pptx_bytes
+
+        payload = body if isinstance(body, dict) else {}
+        client = str(payload.get("client") or "Client Hotel").strip()
+        domain = str(payload.get("domain") or "").strip()
+        brand = str(payload.get("brand") or "").strip()
+        extracted = payload.get("extracted") if isinstance(payload.get("extracted"), dict) else {}
+        try:
+            raw_pptx, slides_count, filename = build_pptx_bytes(
+                client=client,
+                domain=domain,
+                brand=brand,
+                extracted=extracted,
+            )
+        except Exception as exc:
+            return 500, {"error": f"Failed to build PPTX: {exc}"}
+        return 200, {
+            "ok": True,
+            "filename": filename,
+            "slides_count": slides_count,
+            "content_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            "content_b64": base64.b64encode(raw_pptx).decode("ascii"),
         }
 
     if method == "POST" and path == "/api/extract-file":
@@ -158,17 +189,36 @@ def handle_api_request(
             ai_pdf=slots["ai_pdf"],
         )
 
-        if payload.get("dry_run") or not gslides_is_configured():
-            return (
-                200 if payload.get("dry_run") else 503,
-                {
-                    "ok": bool(payload.get("dry_run")),
-                    "gslides_configured": gslides_is_configured(),
-                    "error": None if payload.get("dry_run") else "GOOGLE_SERVICE_ACCOUNT_JSON is not configured on this server.",
-                    "requests_prepared": len(build_batch_update_requests(replacements, delete_ob_rules=False)),
-                    "replacements": replacements,
-                },
-            )
+        oauth_token = str(payload.get("google_access_token") or "").strip()
+
+        if payload.get("dry_run"):
+            return 200, {
+                "ok": True,
+                "gslides_configured": gslides_is_configured(),
+                "oauth_configured": bool(get_oauth_client_id()),
+                "error": None,
+                "requests_prepared": len(build_batch_update_requests(replacements, delete_ob_rules=False)),
+                "replacements": replacements,
+            }
+
+        if oauth_token:
+            try:
+                res = apply_replacements_with_oauth_token(target_url, replacements, oauth_token)
+                return 200, res
+            except PermissionError as exc:
+                return 401, {"error": str(exc)}
+            except Exception as exc:
+                return 500, {"error": str(exc)}
+
+        if not gslides_is_configured():
+            return 503, {
+                "ok": False,
+                "gslides_configured": False,
+                "oauth_configured": bool(get_oauth_client_id()),
+                "error": "Connect via 'Sign in with Google' (OAuth), configure GOOGLE_SERVICE_ACCOUNT_JSON, or click 'Download .pptx' for instant offline export.",
+                "requests_prepared": len(build_batch_update_requests(replacements, delete_ob_rules=False)),
+                "replacements": replacements,
+            }
 
         try:
             res = apply_replacements_live(target_url, replacements)
