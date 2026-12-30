@@ -933,11 +933,32 @@
         }
       });
 
+      function inferClientMeta() {
+        let client = (document.getElementById("hotelName").value || "").trim();
+        let domain = (document.getElementById("clientDomain").value || "").trim();
+        try {
+          const parsed = JSON.parse(document.getElementById("jsonData").value || "{}");
+          const m = parsed.meta || {};
+          if (!client && m.hotel_name) client = String(m.hotel_name).trim();
+          if (!client && m.hotel_short) client = String(m.hotel_short).trim();
+          if (!domain && m.domain_line) domain = String(m.domain_line).split(/[·\s]/)[0].trim();
+        } catch (_err) {}
+        if (!domain) {
+          for (const f of uploadedFiles) {
+            const match = (f.name || "").match(/([a-z0-9-]+\.(?:com|net|org|co|io|hotel))/i);
+            if (match) {
+              domain = match[1].toLowerCase();
+              break;
+            }
+          }
+        }
+        return { client: client || domain || "Client Hotel", domain };
+      }
+
       document.getElementById("downloadPptxBtn").addEventListener("click", async () => {
         const statusEl = document.getElementById("formStatus");
         const apiBase = resolveApiBase();
-        const client = (document.getElementById("hotelName").value || "").trim();
-        const domain = (document.getElementById("clientDomain").value || "").trim();
+        const { client, domain } = inferClientMeta();
         if (!apiBase) {
           statusEl.textContent = "Open this app on Vercel or set Backend API URL to build a .pptx deck.";
           statusEl.style.color = "#B47412";
@@ -988,8 +1009,7 @@
         const statusEl = document.getElementById("formStatus");
         const apiBase = resolveApiBase();
         const targetUrl = (document.getElementById("targetUrl").value || "").trim();
-        const client = (document.getElementById("hotelName").value || "").trim();
-        const domain = (document.getElementById("clientDomain").value || "").trim();
+        const { client, domain } = inferClientMeta();
         if (!/^https:\/\/docs\.google\.com\/presentation\//.test(targetUrl)) {
           statusEl.textContent = "Paste your copied Google Slides URL in 'Target Slides Copy URL' first.";
           statusEl.style.color = "var(--danger)";

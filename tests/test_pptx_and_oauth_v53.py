@@ -20,6 +20,14 @@ def test_api_export_pptx_valid_deck_without_credentials():
                 "traffic_baseline": 7806,
                 "traffic_final": 4299,
             },
+            "pos": {
+                "source": "organic.Positions-us.xlsx",
+                "final_buckets": {"1_3": 89, "4_10": 184, "11_20": 225, "21_100": 851},
+                "prev_buckets": {"1_3": 87, "4_10": 182, "11_20": 220, "21_100": 827},
+                "top_10_keywords": [
+                    {"keyword": "hotel la jolla shores", "volume": 14800, "prev": 4, "final": 3}
+                ],
+            },
             "sf": {
                 "source": "internal_all.csv",
                 "total_urls": 123,
@@ -39,10 +47,15 @@ def test_api_export_pptx_valid_deck_without_credentials():
     prs = Presentation(io.BytesIO(raw))
     assert len(prs.slides) == 6
     all_text = "\n".join(
-        shape.text for slide in prs.slides for shape in slide.shapes if shape.has_text_frame
+        [shape.text for slide in prs.slides for shape in slide.shapes if shape.has_text_frame]
+        + [cell.text for slide in prs.slides for shape in slide.shapes if shape.has_table for row in shape.table.rows for cell in row.cells]
     )
     assert "Hotel Test PPTX" in all_text
     assert "4,299" in all_text
+    assert "89" in all_text
+    assert "851" in all_text
+    assert "#3" in all_text
+    assert "Pos #?" not in all_text
     assert "NOT AVAILABLE" in all_text
 
 

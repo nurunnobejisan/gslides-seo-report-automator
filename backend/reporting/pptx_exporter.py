@@ -72,6 +72,16 @@ def _add_rect(slide: Any, x: float, y: float, w: float, h: float, fill: RGBColor
         shape.adjustments[0] = 0.04
     except Exception:
         pass
+    try:
+        shape.shadow.inherit = False
+        spPr = shape._element.spPr
+        for child in list(spPr):
+            if child.tag.endswith("effectLst"):
+                spPr.remove(child)
+        from lxml import etree
+        etree.SubElement(spPr, "{http://schemas.openxmlformats.org/drawingml/2006/main}effectLst")
+    except Exception:
+        pass
     return shape
 
 
@@ -126,8 +136,10 @@ def _add_kpi_card(
 ) -> None:
     _add_rect(slide, x, y, w, h, WHITE, BORDER)
     _add_text(slide, x + 0.22, y + 0.18, w - 0.44, 0.28, label.upper(), size=9, bold=True, color=MUTED)
-    _add_text(slide, x + 0.22, y + 0.5, w - 0.44, 0.55, value, size=24, bold=True, color=DARK if value != NA else MUTED)
-    _add_text(slide, x + 0.22, y + h - 0.42, w - 0.44, 0.3, sub, size=10, bold=True, color=sub_color)
+    is_na = value == NA
+    val_size = 15 if (is_na and w < 3.5) else (20 if is_na else 24)
+    _add_text(slide, x + 0.22, y + 0.52, w - 0.44, 0.5, value, size=val_size, bold=True, color=MUTED if is_na else DARK)
+    _add_text(slide, x + 0.22, y + h - 0.42, w - 0.44, 0.3, sub, size=9 if w < 3.5 else 10, bold=True, color=sub_color)
 
 
 def _slugify(name: str) -> str:
@@ -221,28 +233,64 @@ def build_pptx_bytes(
     fb = pos.get("final_buckets") or {}
     pb = pos.get("prev_buckets") or {}
     bucket_defs = [
-        ("#1–3", "top3"),
-        ("#4–10", "top4_10"),
-        ("#11–20", "top11_20"),
-        ("#21–100", "top21_100"),
+        ("#1–3", ("1_3", "top3")),
+        ("#4–10", ("4_10", "top4_10")),
+        ("#11–20", ("11_20", "top11_20")),
+        ("#21–100", ("21_100", "top21_100")),
     ]
-    for i, (lbl, key) in enumerate(bucket_defs):
-        bval = fb.get(key)
-        pval = pb.get(key)
+    for i, (lbl, keys) in enumerate(bucket_defs):
+        bval = next((fb.get(k) for k in keys if fb.get(k) is not None), None)
+        pval = next((pb.get(k) for k in keys if pb.get(k) is not None), None)
         d_txt, d_col = _fmt_delta(pval, bval)
         _add_kpi_card(s4, 0.7 + i * 3.03, 1.65, 2.8, 1.65, f"Position {lbl}", _fmt_num(bval), f"Prev: {_fmt_num(pval)} · {d_txt}", d_col)
 
     top_kws: List[Any] = pos.get("top_10_keywords") or []
-    _add_rect(s4, 0.7, 3.6, 11.9, 3.1, WHITE, BORDER)
-    _add_text(s4, 0.95, 3.78, 11.4, 0.35, "Top Ranking Keywords (US Organic Export)", size=12, bold=True, color=DARK)
+    _add_rect(s4, 0.7, 3.55, 11.9, 3.2, WHITE, BORDER)
+    _add_text(s4, 0.95, 3.7, 11.4, 0.32, "Top Ranking Keywords (US Organic Export)", size=12, bold=True, color=DARK)
     if top_kws:
-        lines = []
-        for kw in top_kws[:10]:
+        rows_count = min(len(top_kws), 10) + 1
+        tbl_shape = s4.shapes.add_table(rows_count, 4, Inches(0.95), Inches(4.08), Inches(11.4), Inches(2.5))
+        tbl = tbl_shape.table
+        tbl.columns[0].width = Inches(6.2)
+        tbl.columns[1].width = Inches(2.0)
+        tbl.columns[2].width = Inches(1.6)
+        tbl.columns[3].width = Inches(1.6)
+        headers = ["Keyword", "Search Volume", "Prev Pos", "Final Pos"]
+        for c_idx, h_text in enumerate(headers):
+            cell = tbl.cell(0, c_idx)
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = PURPLE
+            p = cell.text_frame.paragraphs[0]
+            p.alignment = PP_ALIGN.LEFT if c_idx == 0 else PP_ALIGN.RIGHT
+            r = p.add_run()
+            r.text = h_text
+            r.font.size = Pt(9)
+            r.font.bold = True
+            r.font.color.rgb = WHITE
+            r.font.name = "Calibri"
+        for r_idx, kw in enumerate(top_kws[:10], start=1):
+            bg_c = WHITE if r_idx % 2 == 1 else BG
             if isinstance(kw, dict):
-                lines.append(f"• {kw.get('keyword', '')}  —  Pos #{kw.get('position', '?')}  (Vol: {_fmt_num(kw.get('volume'))})")
+                vals = [
+                    str(kw.get("keyword") or ""),
+                    _fmt_num(kw.get("volume")),
+                    f"#{kw['prev']}" if kw.get("prev") is not None else "—",
+                    f"#{kw['final']}" if kw.get("final") is not None else (f"#{kw['position']}" if kw.get("position") is not None else "—"),
+                ]
             else:
-                lines.append(f"• {kw}")
-        _add_text(s4, 0.95, 4.2, 11.4, 2.35, "\n".join(lines), size=11, color=DARK)
+                vals = [str(kw), "—", "—", "—"]
+            for c_idx, v_text in enumerate(vals):
+                cell = tbl.cell(r_idx, c_idx)
+                cell.fill.solid()
+                cell.fill.fore_color.rgb = bg_c
+                p = cell.text_frame.paragraphs[0]
+                p.alignment = PP_ALIGN.LEFT if c_idx == 0 else PP_ALIGN.RIGHT
+                r = p.add_run()
+                r.text = v_text
+                r.font.size = Pt(9)
+                r.font.bold = c_idx == 3
+                r.font.color.rgb = DARK
+                r.font.name = "Calibri"
     else:
         _add_text(s4, 0.95, 4.4, 11.4, 0.8, f"{NA} — upload organic.Positions-us.xlsx to populate keyword rankings.", size=12, color=MUTED)
 
