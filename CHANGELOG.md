@@ -1,5 +1,13 @@
 # Changelog
 
+## v5.5.0 — Reference Deck Training (8/10 Accessible), Dynamic Slide Resolver & Calculation Auditor
+- Audited 10 provided reference presentations read-only (8 accessible, 2 permission denied: `1GRhQsBhZtxj44f3gWLqxK_RifYIeSnmVSYq_T42w8WA` and `1-ZDFy5ZiKSMRgLe1_zbsjbmC3WFqgy9orKuKo7VmIbM`); updated `REFERENCE_ANALYSIS.md` with exact slide-ID styles and every real calculation defect observed.
+- Upgraded `backend/reporting/template_intelligence.py` with `standard_17_split_keywords`, `detect_slide_role(...)`, `resolve_slide_roles_from_texts(...)`, `extract_slide_texts_from_presentation_json(...)`, and `remap_scoped_ops_to_deck(...)` so scoped `Generate Slides` updates work on **both** `p1..p16` decks and custom random `h...` template IDs.
+- Wired dynamic slide-ID remapping into `backend/integrations/google_slides_adapter.py` (for both OAuth 2.0 and Service Account paths).
+- Added `backend/analytics/report_calculator.py` enforcing sign/direction lock, `±5%` / `±2 pts` neutral thresholds, keyword bucket reconciliation, work-completed triple matching, and `audit_deck_calculations(...)` catching every real defect found across the 8 decks.
+- Added `POST /api/audit-calculations` in `backend/api/server.py` (bumped `/api/health` to `5.5.0`).
+- Added `tests/test_reference_training_v55.py` (65 total tests passing).
+
 ## v5.4.0 — Collision-Free Slide-Scoped Engine, PDF AI/Authority Extraction & Complete Docs
 - Added `build_scoped_replacements(...)` in `auto_build_report.py` emitting slide-scoped Google Slides API `pageObjectIds` ops so short numbers (e.g. `96`, `71`, `64`) never corrupt unrelated values such as `2,696` or Sentiment scores.
 - Extended `extract_domain_overview_pdf(...)` to extract `authority_score`, `authority_label`, and per-platform AI mentions/cited pages (`ChatGPT`, `AI Overview`, `AI Mode`, `Gemini`) strictly from the SEMrush PDF.

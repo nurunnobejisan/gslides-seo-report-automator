@@ -68,6 +68,21 @@ def get_oauth_client_id() -> str:
     return os.getenv("GOOGLE_OAUTH_CLIENT_ID", "").strip()
 
 
+def _remap_ops_if_possible(
+    scoped_ops: List[Dict[str, Any]] | None,
+    pres_json: Dict[str, Any] | None,
+) -> List[Dict[str, Any]] | None:
+    if not scoped_ops or not pres_json:
+        return scoped_ops
+    from backend.reporting.template_intelligence import (
+        extract_slide_texts_from_presentation_json,
+        remap_scoped_ops_to_deck,
+    )
+
+    slide_texts = extract_slide_texts_from_presentation_json(pres_json)
+    return remap_scoped_ops_to_deck(scoped_ops, slide_texts) if slide_texts else scoped_ops
+
+
 def apply_replacements_with_oauth_token(
     target_url: str,
     replacements: Dict[str, str],
@@ -88,11 +103,31 @@ def apply_replacements_with_oauth_token(
     if not presentation_id:
         raise ValueError("Invalid target_url: missing Google Slides presentation ID.")
 
-    endpoint = f"https://slides.googleapis.com/v1/presentations/{presentation_id}:batchUpdate"
+    base_url = f"https://slides.googleapis.com/v1/presentations/{presentation_id}"
+    endpoint = f"{base_url}:batchUpdate"
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
     }
+
+    # Resolve real slide IDs dynamically (works on both p1..p16 and custom h... templates)
+    pres_json: Dict[str, Any] | None = None
+    if scoped_ops:
+        try:
+            fields = "slides(objectId,pageElements(shape(text(textElements(textRun(content)))),table(tableRows(tableCells(text(textElements(textRun(content))))))))"
+            get_req = urllib.request.Request(f"{base_url}?fields={fields}", headers={"Authorization": f"Bearer {token}"})
+            with urllib.request.urlopen(get_req, timeout=20) as resp:
+                pres_json = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            if exc.code == 401:
+                raise PermissionError("Google OAuth token expired or invalid. Please sign in again.") from exc
+            if exc.code == 403:
+                detail = exc.read().decode("utf-8", errors="ignore")[:300]
+                raise PermissionError(f"Permission denied on this Google Slides deck: {detail}") from exc
+        except Exception:
+            pres_json = None
+
+    effective_ops = _remap_ops_if_possible(scoped_ops, pres_json)
 
     def _post(reqs: List[Dict[str, Any]]) -> None:
         data = json.dumps({"requests": reqs}).encode("utf-8")
@@ -109,7 +144,7 @@ def apply_replacements_with_oauth_token(
         except Exception:
             pass
 
-    text_reqs = build_batch_update_requests(replacements, delete_ob_rules=False, scoped_ops=scoped_ops)
+    text_reqs = build_batch_update_requests(replacements, delete_ob_rules=False, scoped_ops=effective_ops)
     if text_reqs:
         try:
             _post(text_reqs)
@@ -158,6 +193,18 @@ def apply_replacements_live(
     )
     service = build("slides", "v1", credentials=creds, cache_discovery=False)
 
+    # Resolve real slide IDs dynamically (works on both p1..p16 and custom h... templates)
+    pres_json: Dict[str, Any] | None = None
+    if scoped_ops:
+        try:
+            pres_json = service.presentations().get(
+                presentationId=presentation_id,
+                fields="slides(objectId,pageElements(shape(text(textElements(textRun(content)))),table(tableRows(tableCells(text(textElements(textRun(content))))))))",
+            ).execute()
+        except Exception:
+            pres_json = None
+    effective_ops = _remap_ops_if_possible(scoped_ops, pres_json)
+
     # Optionally delete ob_rules first (ignore if already removed)
     if delete_ob_rules:
         try:
@@ -168,7 +215,7 @@ def apply_replacements_live(
         except Exception:
             pass
 
-    text_reqs = build_batch_update_requests(replacements, delete_ob_rules=False, scoped_ops=scoped_ops)
+    text_reqs = build_batch_update_requests(replacements, delete_ob_rules=False, scoped_ops=effective_ops)
     if text_reqs:
         service.presentations().batchUpdate(
             presentationId=presentation_id,

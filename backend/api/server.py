@@ -83,7 +83,7 @@ def handle_api_request(
         oauth_client_id = get_oauth_client_id()
         return 200, {
             "status": "ok",
-            "version": "5.4.0",
+            "version": "5.5.0",
             "env": CONFIG.env,
             "gslides_configured": gslides_is_configured(),
             "oauth_configured": bool(oauth_client_id),
@@ -115,6 +115,15 @@ def handle_api_request(
             "content_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
             "content_b64": base64.b64encode(raw_pptx).decode("ascii"),
         }
+
+    if method == "POST" and path == "/api/audit-calculations":
+        from backend.analytics.report_calculator import audit_deck_calculations
+
+        payload = body if isinstance(body, dict) else {}
+        deck_text = str(payload.get("deck_text") or "")
+        if not deck_text.strip():
+            return 400, {"error": "Missing required field: deck_text"}
+        return 200, audit_deck_calculations(deck_text)
 
     if method == "POST" and path == "/api/extract-file":
         import base64, tempfile

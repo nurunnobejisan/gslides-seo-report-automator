@@ -3,7 +3,7 @@ from backend.reporting.template_intelligence import get_template, list_templates
 
 def test_template_profiles_available():
     templates = list_templates()
-    assert len(templates) == 2
+    assert len(templates) == 3
     std = get_template("standard_16_final")
     assert std is not None and std["slide_count"] == 16
     cmp = get_template("compact_10_11")
