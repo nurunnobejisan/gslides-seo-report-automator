@@ -668,7 +668,11 @@
         const t = document.getElementById("reportTitle").value.trim();
         const h = document.getElementById("hotelName").value.trim();
         if (t) p.report_title = t;
-        if (h) { p.meta = p.meta || {}; p.meta.hotel_name = h; }
+        if (h) {
+          p.meta = p.meta || {};
+          p.meta.hotel_name = h;
+          p.meta.hotel_short = h;
+        }
         return p;
       }
 

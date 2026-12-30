@@ -162,6 +162,26 @@ def build_replacements(data: dict) -> List[Tuple[str, str]]:
             f"({format_signed_pct(rev_change.pct_change, decimals=0)})"
         )
 
+    traffic_change = compute_change(
+        kpi.get("organic_traffic_baseline"),
+        kpi.get("organic_traffic_final"),
+    )
+    if traffic_change.status == "OK":
+        tf_str = f"{traffic_change.final / 1000:.1f}K" if abs(traffic_change.final) >= 1000 else f"{int(traffic_change.final):,}"
+        tb_str = f"{traffic_change.baseline / 1000:.1f}K" if abs(traffic_change.baseline) >= 1000 else f"{int(traffic_change.baseline):,}"
+        sign = "+" if (traffic_change.diff or 0) >= 0 else "−"
+        pairs["4.1K"] = tf_str
+        pairs["Baseline 3.4K"] = f"Baseline {tb_str}"
+        pairs["3.4K"] = tb_str
+        pairs["▲ +700 (+21%)"] = (
+            f"{traffic_change.symbol} {sign}{int(round(abs(traffic_change.diff or 0))):,} "
+            f"({format_signed_pct(traffic_change.pct_change, decimals=0)})"
+        )
+        pairs["up 21%"] = (
+            f"{'up' if (traffic_change.pct_change or 0) >= 0 else 'down'} "
+            f"{abs(round(traffic_change.pct_change or 0))}%"
+        )
+
     # 8. Custom exact overrides supplied by user
     for find_text, replace_text in data.get("exact_replacements", {}).items():
         pairs[str(find_text)] = str(replace_text)
