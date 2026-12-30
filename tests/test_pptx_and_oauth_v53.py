@@ -68,7 +68,7 @@ def test_api_health_oauth_and_generate_with_oauth_token(monkeypatch):
 
     captured = {}
 
-    def fake_oauth_apply(target_url, replacements, access_token):
+    def fake_oauth_apply(target_url, replacements, access_token, **kwargs):
         captured["target_url"] = target_url
         captured["token"] = access_token
         captured["count"] = len(replacements)

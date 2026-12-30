@@ -225,17 +225,40 @@ def extract_domain_overview_pdf(pdf_path: Path) -> Dict[str, Any]:
     finally:
         doc.close()
 
-    # Best-effort extraction of Site/AI labels without guessing absent values
     out: Dict[str, Any] = {"source": pdf_path.name}
-    nums = [line.strip() for line in text.splitlines() if line.strip()]
-    for i, line in enumerate(nums):
-        if line == "US" and i + 2 < len(nums):
-            pass
-    m_ai = re.search(r"AI Search\s+AI Visibility\s+Mentions\s+Cited Pages.*?\n(\d+)\n(\d+)\n(\d+)", text, re.S)
+    m_ai = re.search(
+        r"Dec\s+\d{1,2},\s+\d{4}\s*\n(\d+)\n(\d+)\n(\d+)\n"
+        r"(\d+)\n(\d+)\n(\d+)\n(\d+)\n(\d+)\n(\d+)\n(\d+)\n(\d+)\n"
+        r"(\d+)\n([A-Za-z ]+)\n([\d.]+K?)\n(\d+)\n([\d.]+K?)\n(\d+%)\n([\d.]+K?)\n(\d+)\n([\d.]+K?)",
+        text,
+    )
     if m_ai:
         out["ai_visibility"] = int(m_ai.group(1))
         out["ai_mentions"] = int(m_ai.group(2))
         out["ai_cited_pages"] = int(m_ai.group(3))
+        out["ai_platforms"] = {
+            "ChatGPT": {"mentions": int(m_ai.group(4)), "cited": int(m_ai.group(5))},
+            "AI Overview": {"mentions": int(m_ai.group(6)), "cited": int(m_ai.group(7))},
+            "AI Mode": {"mentions": int(m_ai.group(8)), "cited": int(m_ai.group(9))},
+            "Gemini": {"mentions": int(m_ai.group(10)), "cited": int(m_ai.group(11))},
+        }
+        out["authority_score"] = int(m_ai.group(12))
+        out["authority_label"] = m_ai.group(13).strip()
+    else:
+        m_simple = re.search(
+            r"AI Search\s+AI Visibility\s+Mentions\s+Cited Pages.*?\n(\d+)\n(\d+)\n(\d+)",
+            text,
+            re.S,
+        )
+        if m_simple:
+            out["ai_visibility"] = int(m_simple.group(1))
+            out["ai_mentions"] = int(m_simple.group(2))
+            out["ai_cited_pages"] = int(m_simple.group(3))
+
+    if "authority_score" not in out:
+        m_as = re.search(r"\n(\d{1,3})\n(?:Good|Fair|Poor|Very Good|Excellent|Strong)\b", text)
+        if m_as:
+            out["authority_score"] = int(m_as.group(1))
     return out
 
 
@@ -256,6 +279,263 @@ def extract_site_audit_pdf(pdf_path: Path) -> Dict[str, Any]:
     if m_broken:
         out["broken"] = int(m_broken.group(1))
     return out
+
+
+def build_scoped_replacements(
+    *,
+    client: str,
+    domain: str,
+    brand: str,
+    trend: Dict[str, Any],
+    pos: Dict[str, Any],
+    bl: Dict[str, Any],
+    gsc: Dict[str, Any],
+    sf: Dict[str, Any],
+    audit: Dict[str, Any],
+    ai_pdf: Dict[str, Any],
+) -> List[Dict[str, Any]]:
+    """Build collision-free, slide-scoped Google Slides replaceAllText ops (v5.4.0).
+
+    Every short numeric replacement is strictly scoped via ``pages`` (mapped to
+    Google Slides API ``pageObjectIds``) so numbers like ``96`` or ``71`` never
+    corrupt unrelated values such as ``2,696`` or ``Above Average · 71``.
+    """
+    ops: List[Dict[str, Any]] = []
+
+    def add(find: str, replace: str, pages: List[str] | None = None) -> None:
+        if find and find != replace:
+            entry: Dict[str, Any] = {"find": str(find), "replace": str(replace)}
+            if pages:
+                entry["pages"] = list(pages)
+            ops.append(entry)
+
+    # Global brand / template label cleanup (long unambiguous strings only)
+    add("EXAMPLE · DUMMY DATA · OLD BASELINE", "FINAL REPORT")
+    add("EXAMPLE · DUMMY DATA", "FINAL REPORT")
+    add(" · DUMMY DATA", "")
+    add("BRAND.COM · SHERATON (MARRIOTT)", f"VANITY.COM · {brand}")
+    add("SHERATON FORT WORTH DOWNTOWN HOTEL", client)
+    add("Sheraton Fort Worth Downtown", client)
+    add("marriott.com · Sheraton Fort Worth Downtown Hotel pages", f"{domain} · Vanity Domain")
+    add("marriott.com hotel pages · Brand.com", f"{domain} · Vanity Domain")
+    add("Google site: search of the marriott.com folder · no GA4", f"SEMrush Site Audit & Screaming Frog ({domain})")
+    add("Marriott brand reporting", "Not provided (GSC/SEMrush only)")
+    add("Omni Fort Worth Hotel", "Comp set N/A (not exported)")
+    add("Worthington Renaissance", "Comp set N/A (not exported)")
+    add("Hilton Fort Worth", "Comp set N/A (not exported)")
+    add("Omni Fort Worth", "Comp set N/A")
+    add("Omni, Worthington, Hilton", "Comp set not provided")
+    add("Comp set est. organic traffic: −4% over the same period (slide 3).", "Comp set organic trend: NOT AVAILABLE (no competitor exports provided).")
+    add("over the same period: −4%.", "over the same period: NOT AVAILABLE.")
+    add("The largest change was in Mar 2026, when the updated meetings & events page went live.", "Monthly spike commentary requires channel/GA4 notes before final delivery.")
+    add("[insert of VERY short analysis of what the gains (or losses) means to the hotel for visibility and what needs to be done to keep them.]", f"Summary derived strictly from verified {domain} exports. Add channel commentary before final delivery.")
+    add("Brand.com vs vanity site (A3) is left out: this hotel has only a brand.com site.", f"Measured directly on {domain}; missing sources are labeled NOT AVAILABLE.")
+
+    # Slide 1–2 periods / organic revenue (never fabricated)
+    base_lbl = trend.get("baseline_month") or "Baseline"
+    final_lbl = trend.get("final_month") or "Final"
+    if trend.get("baseline_month") and trend.get("final_month"):
+        add("October 15, 2025 – October 15, 2026", f"{base_lbl} – {final_lbl}")
+        add("Oct 15, 2025 – Oct 15, 2026", f"{base_lbl} – {final_lbl}")
+        add("Data as of Oct 15, 2026", f"Data period: {base_lbl} – {final_lbl}")
+        add("October 15, 2025", base_lbl, ["p16"])
+        add("October 15, 2026", final_lbl, ["p16"])
+        add("Oct 15, 2025", base_lbl, ["p16"])
+        add("Oct 15, 2026", final_lbl, ["p16"])
+
+    add("$39.6K", "N/A", ["p2"])
+    add("Baseline $38.1K", "Not provided", ["p2"])
+    add("● +$1.5K (+4%)", "● NOT AVAILABLE", ["p2"])
+    add("1st of 4", "N/A", ["p2", "p9", "p12"])
+    add("Baseline 3rd of 4", "No comp set exported", ["p2"])
+    add("▲ +2 places", "● NOT AVAILABLE", ["p2"])
+    add("6 of 10", "N/A", ["p2"])
+    add("Baseline 3 of 10", "No Position Tracking export", ["p2"])
+    add("▲ +3", "● N/A", ["p2"])
+
+    # Traffic (p2, p3, p4)
+    if trend.get("traffic_baseline") is not None and trend.get("traffic_final") is not None:
+        tc = compute_change(trend["traffic_baseline"], trend["traffic_final"])
+        tb_k = f"{tc.baseline / 1000:.1f}K"
+        tf_k = f"{tc.final / 1000:.1f}K"
+        sign = "+" if (tc.diff or 0) >= 0 else "−"
+        direction = "up" if (tc.pct_change or 0) >= 0 else "down"
+        delta_txt = f"{tc.symbol} {sign}{int(round(abs(tc.diff or 0))):,} ({format_signed_pct(tc.pct_change, 1)})"
+        add("4.1K", tf_k, ["p2", "p3", "p4"])
+        add("Baseline 3.4K", f"Baseline {tb_k}", ["p2"])
+        add("3.4K", tb_k, ["p3", "p4"])
+        add("▲ +700 (+21%)", delta_txt, ["p2", "p3", "p4"])
+        add("up 21%", f"{direction} {abs(tc.pct_change or 0):.1f}%", ["p2", "p3"])
+        add("Sep 2025", base_lbl, ["p3", "p4"])
+        add("Sep 2026", final_lbl, ["p3", "p4"])
+    add("Mobile estimated organic traffic is up 13% since project start", "Mobile-only trend: NOT AVAILABLE (uploaded export is worldwide/desktop overview)", ["p4"])
+    add("and AI visibility up 16 pts since project start", f"and AI visibility {ai_pdf['ai_visibility']}% (snapshot)" if ai_pdf.get("ai_visibility") is not None else "and AI visibility N/A (not exported)", ["p2"])
+
+    # Keywords & buckets (p2, p5 — strictly scoped to prevent "96" hitting "2,696"!)
+    if pos:
+        fb, pb = pos["final_buckets"], pos["prev_buckets"]
+        kc = compute_change(pos["organic_total_prev"], pos["organic_total_final"])
+        t10c = compute_change(pos["top10_prev"], pos["top10_final"])
+        kw_sign = "+" if (kc.diff or 0) >= 0 else ""
+        t10_sign = "+" if (t10c.diff or 0) >= 0 else ""
+        add("1,436", f"{pos['organic_total_final']:,}", ["p2", "p5"])
+        add("1,184", f"{pos['organic_total_prev']:,}", ["p2", "p5"])
+        add("+252", f"{kw_sign}{int(kc.diff)}", ["p2", "p5"])
+        add("▲ +252 (+21%)", f"{kc.symbol} {kw_sign}{int(kc.diff)} ({format_signed_pct(kc.pct_change, 1)})", ["p2"])
+        add("▲ +21%", f"{kc.symbol} {format_signed_pct(kc.pct_change, 1)}", ["p5"])
+        add("299", f"{pos['top10_final']:,}", ["p2"])
+        add("238", f"{pos['top10_prev']:,}", ["p2"])
+        add("▲ +61 (+26%)", f"{t10c.symbol} {t10_sign}{int(t10c.diff)} ({format_signed_pct(t10c.pct_change, 1)})", ["p2"])
+        add("118 + 181 + 196 + 941 = 1,436", f"{fb['1_3']} + {fb['4_10']} + {fb['11_20']} + {fb['21_100']} = {pos['organic_total_final']:,}", ["p5"])
+
+        # Real bucket deltas on p5 (never leave +23% / +27% / +4% / +24%!)
+        for old_badge, key in [
+            ("▲ +23%", "1_3"),
+            ("▲ +27%", "4_10"),
+            ("● +4%", "11_20"),
+            ("▲ +24%", "21_100"),
+        ]:
+            bc = compute_change(pb[key], fb[key])
+            add(old_badge, f"{bc.symbol} {format_signed_pct(bc.pct_change, 1)}", ["p5"])
+
+        # Scoped bucket counts ONLY on p5
+        add("118", str(fb["1_3"]), ["p5"])
+        add("Baseline 96", f"Baseline {pb['1_3']}", ["p5"])
+        add("181", str(fb["4_10"]), ["p5"])
+        add("Baseline 142", f"Baseline {pb['4_10']}", ["p5"])
+        add("196", str(fb["11_20"]), ["p5"])
+        add("Baseline 188", f"Baseline {pb['11_20']}", ["p5"])
+        add("941", str(fb["21_100"]), ["p5"])
+        add("Baseline 758", f"Baseline {pb['21_100']}", ["p5"])
+
+        # Slide 6 tracked keywords header & dummy rows
+        add("6 of our 10 selected keywords now rank in Google’s top 10.", f"Top 10 US organic keywords by volume (single SEMrush export: {pos['organic_total_final']:,} keywords).", ["p6"])
+        add("4 of them didn’t rank at all when we started.", "Historical Q1–Q3 columns are marked – (not in single export).", ["p6"])
+        dummy_p6 = [
+            "fort worth hotels",
+            "hotels in downtown fort worth",
+            "hotels near convention center",
+            "downtown fort worth hotels",
+            "fort worth hotels with pool",
+            "hotels near dickies arena",
+            "fort worth event venues",
+            "sundance square hotels",
+            "hotels near will rogers center",
+            "fort worth wedding venues",
+        ]
+        for old_kw, item in zip(dummy_p6, pos.get("top_10_keywords", [])):
+            add(old_kw, item["keyword"], ["p6"])
+
+    # Slide 7 related Fort Worth keywords — never leak Fort Worth into another client!
+    add("We also helped " + client + " rank for 18 related high-intent keywords.  7 of them on page 1.", "Additional tracked keyword expansion: NOT AVAILABLE (requires Position Tracking export).", ["p7"])
+    add("We also helped Sheraton Fort Worth Downtown rank for 18 related high-intent keywords.  7 of them on page 1.", "Additional tracked keyword expansion: NOT AVAILABLE (requires Position Tracking export).", ["p7"])
+    add("The biggest gains were in meetings & events searches, e.g. “fort worth meeting space” from 52 to 9.", "Upload a multi-period Position Tracking export to populate additional related keywords.", ["p7"])
+    for old_p7 in [
+        "fort worth stockyards hotels",
+        "hotels near tcu",
+        "hotels near will rogers memorial center",
+        "hotels near bass performance hall",
+        "hotels near fort worth water gardens",
+        "fort worth meeting space",
+        "fort worth event space",
+        "fort worth business hotel",
+        "conference hotel fort worth",
+        "fort worth hotel ballroom",
+    ]:
+        add(old_p7, "— (not provided)", ["p7"])
+
+    # Slide 8 Backlinks & Link Authority (strictly scoped)
+    if bl:
+        add("241", f"{bl['ref_domains']:,}", ["p2", "p8"])
+        add("Baseline 186", "Snapshot export", ["p2"])
+        add("Start of Project: 186 (spam excluded)", f"Export: {bl['ref_domains']:,} domains", ["p8"])
+        add("SEMrush, 1Y view · Baseline (Oct 2025): 186", f"SEMrush Backlinks export · {bl['ref_domains']:,} referring domains", ["p8"])
+        add("▲ +55 (+30%)", "● Snapshot", ["p2", "p8"])
+        add("+55 since project start", "Snapshot export (no baseline provided)", ["p8"])
+        add("4.4K", f"{bl['backlinks'] / 1000:.1f}K", ["p2", "p8", "p9"])
+        add("Backlinks 4.4K · ▼ −8%", f"Backlinks {bl['backlinks'] / 1000:.1f}K · Snapshot", ["p2"])
+        add("Backlinks 4.8K → 4.4K (−8%)", "See organic trend slide", ["p2"])
+        add("▼ −400 (−8%)", "● Snapshot", ["p8"])
+        add("Start of Project:  4.8K · text 4.0K · image 410", f"Total backlinks: {bl['backlinks']:,} (snapshot)", ["p8"])
+    if ai_pdf.get("authority_score") is not None:
+        add("92 / 100", f"{ai_pdf['authority_score']} / 100", ["p8"])
+        add("Start of Project:  92 · benchmark 80+ (above)", f"SEMrush rating: {ai_pdf.get('authority_label', 'Snapshot')}", ["p8"])
+    else:
+        add("92 / 100", "N/A", ["p8"])
+        add("Start of Project:  92 · benchmark 80+ (above)", "Not provided in exports", ["p8"])
+    add("● 0 pts", "● Snapshot", ["p8"])
+    add("Relevant share: 49%. Not measured at baseline.", "Link quality breakdown: NOT AVAILABLE (not exported).", ["p8"])
+    add("49%", "–", ["p8"])
+    add("43%", "–", ["p8"])
+    add("8%", "–", ["p8"])
+    add("38 of 58", "–", ["p8"])
+    add("15 of 58", "–", ["p8"])
+    add("5 of 58", "–", ["p8"])
+    add("0 of 58", "–", ["p8"])
+    add("58", "N/A", ["p8"])
+    add("Disavowed 9 spam domains.", "Outreach log: NOT AVAILABLE (add ClickUp/outreach export).", ["p8"])
+
+    # Scoped p10 AI Visibility (use multi-char phrases to avoid touching dates/years)
+    ai_vis = ai_pdf.get("ai_visibility")
+    if ai_vis is not None:
+        add("34%", f"{ai_vis}%", ["p2", "p9", "p10", "p11"])
+        add("Baseline 18%", f"{ai_pdf.get('ai_mentions', 'N/A')} mentions · {ai_pdf.get('ai_cited_pages', 'N/A')} cited", ["p2", "p10"])
+        add("▲ +16 pts", "● Snapshot", ["p2", "p10"])
+        add("+16 pts since project start.", f"Snapshot: {ai_pdf.get('ai_mentions', 'N/A')} mentions · {ai_pdf.get('ai_cited_pages', 'N/A')} cited pages.", ["p10"])
+        add("Meets 30% visibility target", f"{'Meets' if ai_vis >= 30 else 'Below'} 30% visibility target", ["p10"])
+        add("Gemini visibility 29% vs 30% target", f"AI visibility {ai_vis}% vs 30% target", ["p2"])
+    add("Above Average · 71", "Not available (no Sentiment export)", ["p10"])
+    add("Baseline Average ·  50", "Snapshot only", ["p10"])
+    if ai_pdf.get("ai_mentions") is not None:
+        add("Project Start  41", "Snapshot total mentions", ["p10"])
+        add("▲ +36", "● Snapshot", ["p10"])
+    if ai_pdf.get("ai_cited_pages") is not None:
+        add("Project Start 0", "Snapshot cited pages", ["p10"])
+        add("▲ +3", "● Snapshot", ["p10"])
+    add("41%", "–", ["p10"])
+    add("22%", "–", ["p10"])
+    add("+19 pts", "–", ["p10"])
+    add("15%", "–", ["p10"])
+    add("29%", "–", ["p10"])
+    add("+14 pts", "–", ["p10"])
+    add("19%", "–", ["p10"])
+    add("36%", "–", ["p10"])
+    add("+17 pts", "–", ["p10"])
+    add("16%", "–", ["p10"])
+    add("30%", "–", ["p10"])
+
+    # Scoped p9 comp set & p12 SoV (never leave dummy 31.4% / 22.8% / 8.9K!)
+    add("Highest in the comp set on: AI visibility (34%), AI share of voice (31.4%) and brand mentions (77).", "Comp set AI benchmark: NOT AVAILABLE (no competitor Visibility Suite export provided).", ["p9"])
+    add("Below the leader on: total backlinks (4.4K vs Worthington Renaissance 9K).", "Upload competitor exports to populate comp set backlink ranking.", ["p9"])
+    add("has 31.4% of AI share of voice, 1st of 4.  +8.6 pts since project start.", "AI share of voice: NOT AVAILABLE (no competitor Visibility Suite export provided).", ["p12"])
+    for old_val in ["31.4%", "22.8%", "+8.6 pts", "33.1%", "29.7%", "−3.4 pts", "25.4%", "21.6%", "−3.8 pts", "18.7%", "17.3%", "−1.4 pts"]:
+        add(old_val, "–", ["p9", "p12"])
+    for old_val in ["31%", "24%", "19%", "8.9K", "304", "4.8K", "−8%"]:
+        add(old_val, "–", ["p9"])
+    add("Baseline rank: 3rd of 4.", "No comp set export provided.", ["p12"])
+
+    # Scoped p11 AI Topics (not in Domain Overview PDF)
+    add("is strongest in Meetings & events (46%) and weakest in Deals (13%)", "AI visibility by topic: NOT AVAILABLE (upload Visibility Suite prompt sheet).", ["p11"])
+    for old_pct in ["43%", "31%", "25%", "46%", "28%", "17%", "13%", "41%", "38%", "40%"]:
+        add(old_pct, "–", ["p11"])
+
+    # Scoped p13 Work Completed (safe multi-char phrases only; single digits handled by exact cell reset)
+    add("199 optimizations delivered over 12 months", "Work completed log: NOT AVAILABLE (add ClickUp/quarterly report export)", ["p13"])
+    add("199", "N/A", ["p13"])
+
+    # Scoped p16 Appendix A2 indexed pages & site health
+    if sf:
+        add("64", f"{sf['indexable_html']} (indexable HTML)", ["p16"])
+    else:
+        add("64", "N/A (no crawl CSV)", ["p16"])
+    if audit.get("site_health_pct") is not None:
+        add("71", f"{audit['site_health_pct']}% site health", ["p16"])
+    else:
+        add("71", "N/A", ["p16"])
+
+    # Ensure longest strings run first within the same scope
+    ops.sort(key=lambda item: (len(item.get("pages") or []) > 0, -len(item["find"])))
+    return ops
 
 
 def build_exact_replacements(
@@ -393,7 +673,7 @@ def main() -> int:
     pos_file = _find_latest(folder, [f"*{slug}*organic.Positions*.xlsx", "*organic.Positions*.xlsx"])
     bl_file = _find_latest(folder, [f"*{slug}*backlinks_refdomains*.xlsx", "*backlinks_refdomains*.xlsx"])
     gsc_file = _find_latest(folder, [f"*{slug}*Performance-on-Search*.xlsx", "*Performance-on-Search*.xlsx"])
-    sf_file = _find_latest(folder, ["internal_all.csv"])
+    sf_file = _find_latest(folder, ["internal_all*.csv", "intsernal_all*.csv"])
     ai_file = _find_latest(folder, [f"*{slug}*Domain Overview*.pdf", "*Domain Overview*.pdf"])
     audit_file = _find_latest(folder, [f"*{slug}*Site Audit*.pdf", "*Site Audit*.pdf"])
 

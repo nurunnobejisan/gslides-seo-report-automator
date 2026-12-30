@@ -64,7 +64,7 @@ def _extract_single_file(safe_name: str, fp: Any, abr: Any) -> Tuple[str | None,
         return "bl", abr.extract_backlinks(fp)
     if "performance-on-search" in lower and lower.endswith(".xlsx"):
         return "gsc", abr.extract_gsc_clicks(fp)
-    if lower == "internal_all.csv":
+    if lower.endswith(".csv") and ("internal_all" in lower or "intsernal_all" in lower):
         return "sf", abr.extract_screaming_frog(fp)
     if "domain overview" in lower and lower.endswith(".pdf"):
         return "ai_pdf", abr.extract_domain_overview_pdf(fp)
@@ -83,7 +83,7 @@ def handle_api_request(
         oauth_client_id = get_oauth_client_id()
         return 200, {
             "status": "ok",
-            "version": "5.3.0",
+            "version": "5.4.0",
             "env": CONFIG.env,
             "gslides_configured": gslides_is_configured(),
             "oauth_configured": bool(oauth_client_id),
@@ -191,19 +191,33 @@ def handle_api_request(
 
         oauth_token = str(payload.get("google_access_token") or "").strip()
 
+        scoped_ops = abr.build_scoped_replacements(
+            client=client,
+            domain=domain,
+            brand=brand,
+            trend=slots["trend"],
+            pos=slots["pos"],
+            bl=slots["bl"],
+            gsc=slots["gsc"],
+            sf=slots["sf"],
+            audit=slots["audit"],
+            ai_pdf=slots["ai_pdf"],
+        )
+
         if payload.get("dry_run"):
             return 200, {
                 "ok": True,
                 "gslides_configured": gslides_is_configured(),
                 "oauth_configured": bool(get_oauth_client_id()),
                 "error": None,
-                "requests_prepared": len(build_batch_update_requests(replacements, delete_ob_rules=False)),
+                "requests_prepared": len(build_batch_update_requests(replacements, delete_ob_rules=False, scoped_ops=scoped_ops)),
                 "replacements": replacements,
+                "scoped_ops_count": len(scoped_ops),
             }
 
         if oauth_token:
             try:
-                res = apply_replacements_with_oauth_token(target_url, replacements, oauth_token)
+                res = apply_replacements_with_oauth_token(target_url, replacements, oauth_token, scoped_ops=scoped_ops)
                 return 200, res
             except PermissionError as exc:
                 return 401, {"error": str(exc)}
@@ -216,12 +230,12 @@ def handle_api_request(
                 "gslides_configured": False,
                 "oauth_configured": bool(get_oauth_client_id()),
                 "error": "Connect via 'Sign in with Google' (OAuth), configure GOOGLE_SERVICE_ACCOUNT_JSON, or click 'Download .pptx' for instant offline export.",
-                "requests_prepared": len(build_batch_update_requests(replacements, delete_ob_rules=False)),
+                "requests_prepared": len(build_batch_update_requests(replacements, delete_ob_rules=False, scoped_ops=scoped_ops)),
                 "replacements": replacements,
             }
 
         try:
-            res = apply_replacements_live(target_url, replacements)
+            res = apply_replacements_live(target_url, replacements, scoped_ops=scoped_ops)
             return 200, res
         except Exception as exc:
             return 500, {"error": str(exc)}

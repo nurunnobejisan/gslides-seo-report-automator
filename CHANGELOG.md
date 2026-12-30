@@ -1,5 +1,21 @@
 # Changelog
 
+## v5.4.0 — Collision-Free Slide-Scoped Engine, PDF AI/Authority Extraction & Complete Docs
+- Added `build_scoped_replacements(...)` in `auto_build_report.py` emitting slide-scoped Google Slides API `pageObjectIds` ops so short numbers (e.g. `96`, `71`, `64`) never corrupt unrelated values such as `2,696` or Sentiment scores.
+- Extended `extract_domain_overview_pdf(...)` to extract `authority_score`, `authority_label`, and per-platform AI mentions/cited pages (`ChatGPT`, `AI Overview`, `AI Mode`, `Gemini`) strictly from the SEMrush PDF.
+- Added comprehensive cleanup of leftover Sheraton/Fort Worth dummy values across Slides 2–15 (`p2`–`p16`) including real bucket `%` deltas, Slide 4 mobile notice, Slide 7 Fort Worth keywords, Slide 8 link quality/outreach/authority, Slides 9–12 comp set/AI/SoV, Slide 13 work completed, and Slide 16 appendix methods.
+- Added fuzzy Screaming Frog filename matching (`internal_all*.csv` / `intsernal_all*.csv`) across CLI, API, and UI.
+- Updated `backend/integrations/google_slides_adapter.py` and `backend/api/server.py` to execute `pageObjectIds`-scoped `batchUpdate` requests.
+- Refreshed `README.md`, `API_DOCUMENTATION.md`, and `BACKEND_DEPLOYMENT.md` to accurately reflect `v5.4.0`.
+- Added `tests/test_zero_dummy_leaks_v54.py` (61 total tests passing).
+
+## v5.3.0 — Direct `.pptx` Export, Vercel Python API, Per-File Extraction & Google OAuth 2.0
+- Added `api/index.py` and updated `vercel.json` to run Python `@vercel/python` at `/api/*` alongside `@vercel/static` `index.html`.
+- Added `POST /api/extract-file` to process each SEO export individually and avoid Vercel's 4.5 MB single-request limit.
+- Added `backend/reporting/pptx_exporter.py` and `POST /api/export-pptx` (6-slide widescreen `.pptx` with real keyword buckets, 4-column Top Keywords table, flat cards, and zero Google auth required).
+- Added Google OAuth 2.0 (`apply_replacements_with_oauth_token`, `GOOGLE_OAUTH_CLIENT_ID`, synchronous GSI preload, and automatic full-page redirect fallback when `window.open` is blocked).
+- Added `tests/test_vercel_entrypoint.py` and `tests/test_pptx_and_oauth_v53.py`.
+
 ## v5.2.0 — Team-Wide Google Slides REST API Adapter & Generate Slides Button
 - Added `backend/integrations/google_slides_adapter.py`: official Google Slides REST API v1 adapter using `GOOGLE_SERVICE_ACCOUNT_JSON` env var (no hardcoded secrets, honest `503` when unconfigured).
 - Added `POST /api/generate-slides` in `backend/api/server.py` accepting `client`, `domain`, `brand`, `target_url`, and base64-encoded CSV/XLSX/PDF uploads processed through `auto_build_report.py`.

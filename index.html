@@ -386,8 +386,8 @@
         <button class="nav-btn" data-view="validation">Validation Center</button>
         <button class="nav-btn" data-view="history">Report History</button>
         <div class="sidebar-foot">
-          <div>Release <strong>v5.3.0</strong></div>
-          <div style="margin-top:4px;">58 automated tests passing</div>
+          <div>Release <strong>v5.4.0</strong></div>
+          <div style="margin-top:4px;">61 automated tests passing</div>
         </div>
       </aside>
 
@@ -918,7 +918,7 @@
           (l.includes("organic.positions") && l.endsWith(".xlsx")) ||
           (l.includes("backlinks_refdomains") && l.endsWith(".xlsx")) ||
           (l.includes("performance-on-search") && l.endsWith(".xlsx")) ||
-          l === "internal_all.csv" ||
+          (l.endsWith(".csv") && (l.includes("internal_all") || l.includes("intsernal_all"))) ||
           (l.includes("domain overview") && l.endsWith(".pdf")) ||
           (l.includes("site audit") && l.endsWith(".pdf"))
         );

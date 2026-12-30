@@ -21,11 +21,31 @@ def build_batch_update_requests(
     replacements: Dict[str, str],
     *,
     delete_ob_rules: bool = True,
+    scoped_ops: List[Dict[str, Any]] | None = None,
 ) -> List[Dict[str, Any]]:
-    """Build official Google Slides presentations.batchUpdate request bodies."""
+    """Build official Google Slides presentations.batchUpdate request bodies.
+
+    When ``scoped_ops`` is provided, each entry emits a collision-free
+    ``replaceAllText`` scoped to ``pageObjectIds`` when ``pages`` is present.
+    """
     reqs: List[Dict[str, Any]] = []
     if delete_ob_rules:
         reqs.append({"deleteObject": {"objectId": "ob_rules"}})
+
+    if scoped_ops:
+        for item in scoped_ops:
+            find_text = str(item.get("find") or "")
+            replace_text = str(item.get("replace") or "")
+            if find_text and find_text != replace_text:
+                body: Dict[str, Any] = {
+                    "containsText": {"text": find_text, "matchCase": True},
+                    "replaceText": replace_text,
+                }
+                pages = item.get("pages")
+                if isinstance(pages, list) and pages:
+                    body["pageObjectIds"] = [str(p) for p in pages]
+                reqs.append({"replaceAllText": body})
+        return reqs
 
     for find_text, replace_text in sorted(replacements.items(), key=lambda kv: len(kv[0]), reverse=True):
         if find_text and find_text != replace_text:
@@ -54,6 +74,7 @@ def apply_replacements_with_oauth_token(
     access_token: str,
     *,
     delete_ob_rules: bool = True,
+    scoped_ops: List[Dict[str, Any]] | None = None,
 ) -> Dict[str, Any]:
     """Apply replacements via Google Slides REST API v1 using a user OAuth Bearer token."""
     import urllib.error
@@ -88,7 +109,7 @@ def apply_replacements_with_oauth_token(
         except Exception:
             pass
 
-    text_reqs = build_batch_update_requests(replacements, delete_ob_rules=False)
+    text_reqs = build_batch_update_requests(replacements, delete_ob_rules=False, scoped_ops=scoped_ops)
     if text_reqs:
         try:
             _post(text_reqs)
@@ -114,6 +135,7 @@ def apply_replacements_live(
     replacements: Dict[str, str],
     *,
     delete_ob_rules: bool = True,
+    scoped_ops: List[Dict[str, Any]] | None = None,
 ) -> Dict[str, Any]:
     """Apply replacements to a copied Google Slides deck via Service Account."""
     raw_creds = os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
@@ -146,7 +168,7 @@ def apply_replacements_live(
         except Exception:
             pass
 
-    text_reqs = build_batch_update_requests(replacements, delete_ob_rules=False)
+    text_reqs = build_batch_update_requests(replacements, delete_ob_rules=False, scoped_ops=scoped_ops)
     if text_reqs:
         service.presentations().batchUpdate(
             presentationId=presentation_id,
