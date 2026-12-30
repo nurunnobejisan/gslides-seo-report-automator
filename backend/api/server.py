@@ -52,6 +52,25 @@ def get_allowed_origins() -> List[str]:
     return [o.strip() for o in raw.split(",") if o.strip()]
 
 
+def _extract_single_file(safe_name: str, fp: Any, abr: Any) -> Tuple[str | None, Dict[str, Any]]:
+    lower = safe_name.lower()
+    if "overview-trend" in lower and lower.endswith(".xlsx"):
+        return "trend", abr.extract_overview_trend(fp)
+    if "organic.positions" in lower and lower.endswith(".xlsx"):
+        return "pos", abr.extract_organic_positions(fp)
+    if "backlinks_refdomains" in lower and lower.endswith(".xlsx"):
+        return "bl", abr.extract_backlinks(fp)
+    if "performance-on-search" in lower and lower.endswith(".xlsx"):
+        return "gsc", abr.extract_gsc_clicks(fp)
+    if lower == "internal_all.csv":
+        return "sf", abr.extract_screaming_frog(fp)
+    if "domain overview" in lower and lower.endswith(".pdf"):
+        return "ai_pdf", abr.extract_domain_overview_pdf(fp)
+    if "site audit" in lower and lower.endswith(".pdf"):
+        return "audit", abr.extract_site_audit_pdf(fp)
+    return None, {}
+
+
 def handle_api_request(
     method: str,
     path: str,
@@ -66,59 +85,77 @@ def handle_api_request(
             "gslides_configured": gslides_is_configured(),
         }
 
+    if method == "POST" and path == "/api/extract-file":
+        import base64, tempfile
+        from pathlib import Path as _Path
+        import auto_build_report as abr
+
+        payload = body if isinstance(body, dict) else {}
+        name = str(payload.get("name") or "").strip()
+        content_b64 = str(payload.get("content_b64") or "").strip()
+        if not name or not content_b64:
+            return 400, {"error": "Missing required fields: name, content_b64"}
+        safe_name = _Path(name).name
+        try:
+            raw = base64.b64decode(content_b64)
+        except Exception:
+            return 400, {"error": f"Invalid base64 payload for {safe_name}"}
+        with tempfile.TemporaryDirectory() as td:
+            fp = _Path(td) / safe_name
+            fp.write_bytes(raw)
+            try:
+                slot, data = _extract_single_file(safe_name, fp, abr)
+            except Exception as exc:
+                return 422, {"error": f"Failed to parse {safe_name}: {exc}"}
+        return 200, {"ok": True, "name": safe_name, "slot": slot, "data": data}
+
     if method == "POST" and path == "/api/generate-slides":
         payload = body if isinstance(body, dict) else {}
         target_url = str(payload.get("target_url") or "").strip()
         if not target_url:
             return 400, {"error": "Missing required field: target_url"}
 
-        # Extract any base64-encoded uploaded files sent by the browser
+        # Accept pre-extracted metrics (keeps payload tiny) and/or base64 files
         import base64, tempfile
         from pathlib import Path as _Path
         import auto_build_report as abr
+
+        extracted_in = payload.get("extracted") if isinstance(payload.get("extracted"), dict) else {}
+        slots: Dict[str, Dict[str, Any]] = {
+            k: (dict(extracted_in[k]) if isinstance(extracted_in.get(k), dict) else {})
+            for k in ("trend", "pos", "bl", "gsc", "sf", "ai_pdf", "audit")
+        }
 
         files_in = payload.get("files") if isinstance(payload.get("files"), list) else []
         client = str(payload.get("client") or "Client Hotel").strip()
         domain = str(payload.get("domain") or "").strip()
         brand = str(payload.get("brand") or "INDEPENDENT").strip()
 
-        trend = pos = bl = gsc = sf = ai_pdf = audit = {}
-        with tempfile.TemporaryDirectory() as td:
-            td_path = _Path(td)
-            for item in files_in:
-                if not isinstance(item, dict) or not item.get("name") or not item.get("content_b64"):
-                    continue
-                safe_name = _Path(str(item["name"])).name
-                raw = base64.b64decode(item["content_b64"])
-                fp = td_path / safe_name
-                fp.write_bytes(raw)
-                lower = safe_name.lower()
-                if "overview-trend" in lower and lower.endswith(".xlsx"):
-                    trend = abr.extract_overview_trend(fp)
-                elif "organic.positions" in lower and lower.endswith(".xlsx"):
-                    pos = abr.extract_organic_positions(fp)
-                elif "backlinks_refdomains" in lower and lower.endswith(".xlsx"):
-                    bl = abr.extract_backlinks(fp)
-                elif "performance-on-search" in lower and lower.endswith(".xlsx"):
-                    gsc = abr.extract_gsc_clicks(fp)
-                elif lower == "internal_all.csv":
-                    sf = abr.extract_screaming_frog(fp)
-                elif "domain overview" in lower and lower.endswith(".pdf"):
-                    ai_pdf = abr.extract_domain_overview_pdf(fp)
-                elif "site audit" in lower and lower.endswith(".pdf"):
-                    audit = abr.extract_site_audit_pdf(fp)
+        if files_in:
+            with tempfile.TemporaryDirectory() as td:
+                td_path = _Path(td)
+                for item in files_in:
+                    if not isinstance(item, dict) or not item.get("name") or not item.get("content_b64"):
+                        continue
+                    safe_name = _Path(str(item["name"])).name
+                    raw = base64.b64decode(item["content_b64"])
+                    fp = td_path / safe_name
+                    fp.write_bytes(raw)
+                    slot, data = _extract_single_file(safe_name, fp, abr)
+                    if slot and data:
+                        slots[slot] = data
 
         replacements = abr.build_exact_replacements(
             client=client,
             domain=domain,
             brand=brand,
-            trend=trend,
-            pos=pos,
-            bl=bl,
-            gsc=gsc,
-            sf=sf,
-            audit=audit,
-            ai_pdf=ai_pdf,
+            trend=slots["trend"],
+            pos=slots["pos"],
+            bl=slots["bl"],
+            gsc=slots["gsc"],
+            sf=slots["sf"],
+            audit=slots["audit"],
+            ai_pdf=slots["ai_pdf"],
         )
 
         if payload.get("dry_run") or not gslides_is_configured():

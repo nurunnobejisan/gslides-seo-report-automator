@@ -387,7 +387,7 @@
         <button class="nav-btn" data-view="history">Report History</button>
         <div class="sidebar-foot">
           <div>Release <strong>v5.2.0</strong></div>
-          <div style="margin-top:4px;">55 automated tests passing</div>
+          <div style="margin-top:4px;">56 automated tests passing</div>
         </div>
       </aside>
 
@@ -832,25 +832,69 @@
         const btn = document.getElementById("generateSlidesBtn");
         btn.disabled = true;
         btn.textContent = "Generating…";
-        statusEl.textContent = "Uploading files and updating Google Slides…";
+        statusEl.textContent = "Preparing exports…";
         statusEl.style.color = "var(--text-secondary)";
         try {
-          const filesPayload = await Promise.all(
-            uploadedFiles.map(async f => ({ name: f.name, content_b64: await fileToBase64(f) }))
-          );
+          const isSupportedExport = name => {
+            const l = (name || "").toLowerCase();
+            return (
+              (l.includes("overview-trend") && l.endsWith(".xlsx")) ||
+              (l.includes("organic.positions") && l.endsWith(".xlsx")) ||
+              (l.includes("backlinks_refdomains") && l.endsWith(".xlsx")) ||
+              (l.includes("performance-on-search") && l.endsWith(".xlsx")) ||
+              l === "internal_all.csv" ||
+              (l.includes("domain overview") && l.endsWith(".pdf")) ||
+              (l.includes("site audit") && l.endsWith(".pdf"))
+            );
+          };
+          const extractQueue = uploadedFiles.filter(f => isSupportedExport(f.name));
+          const extracted = {};
+          const skipped = [];
+          const MAX_SINGLE_BYTES = 3.2 * 1024 * 1024;
+          for (let i = 0; i < extractQueue.length; i++) {
+            const f = extractQueue[i];
+            if (f.size > MAX_SINGLE_BYTES) {
+              skipped.push(`${f.name} (${(f.size / 1024 / 1024).toFixed(1)} MB)`);
+              continue;
+            }
+            statusEl.textContent = `Extracting ${i + 1}/${extractQueue.length}: ${f.name}…`;
+            const exResp = await fetch(`${apiBase}/api/extract-file`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name: f.name, content_b64: await fileToBase64(f) })
+            });
+            if (exResp.status === 413) {
+              skipped.push(`${f.name} (over 4.5 MB limit)`);
+              continue;
+            }
+            const exData = await exResp.json();
+            if (!exResp.ok) {
+              throw new Error(exData.error || `Failed to extract ${f.name}`);
+            }
+            if (exData.slot && exData.data) {
+              extracted[exData.slot] = exData.data;
+            }
+          }
+          statusEl.textContent = "Updating Google Slides…";
           const resp = await fetch(`${apiBase}/api/generate-slides`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ client: client || domain || "Client Hotel", domain, target_url: targetUrl, files: filesPayload })
+            body: JSON.stringify({
+              client: client || domain || "Client Hotel",
+              domain,
+              target_url: targetUrl,
+              extracted
+            })
           });
           if (resp.status === 413) {
-            throw new Error("Uploaded files exceed Vercel's 4.5 MB request limit. Remove large PDFs or run auto_build_report.py locally.");
+            throw new Error("Request exceeded Vercel's 4.5 MB limit.");
           }
           const data = await resp.json();
           if (!resp.ok || !data.url) {
             throw new Error(data.error || `HTTP ${resp.status}`);
           }
-          statusEl.innerHTML = `Generated! <a href="${escapeHtml(data.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:600;">Open Updated Google Slides →</a>`;
+          const skipNote = skipped.length ? ` (Skipped oversized: ${escapeHtml(skipped.join(", "))})` : "";
+          statusEl.innerHTML = `Generated! <a href="${escapeHtml(data.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:600;">Open Updated Google Slides →</a>${skipNote}`;
           statusEl.style.color = "var(--success)";
           showToast("Slides updated successfully", "ok");
         } catch (err) {
