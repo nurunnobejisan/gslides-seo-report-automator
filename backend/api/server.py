@@ -70,6 +70,8 @@ def _extract_single_file(safe_name: str, fp: Any, abr: Any) -> Tuple[str | None,
         return "ai_pdf", abr.extract_domain_overview_pdf(fp)
     if "site audit" in lower and lower.endswith(".pdf"):
         return "audit", abr.extract_site_audit_pdf(fp)
+    if lower.endswith((".mhtml", ".mht", ".html")):
+        return "vs_mhtml", abr.extract_visibility_suite_mhtml(fp)
     return None, {}
 
 
@@ -83,7 +85,7 @@ def handle_api_request(
         oauth_client_id = get_oauth_client_id()
         return 200, {
             "status": "ok",
-            "version": "5.6.0",
+            "version": "5.7.0",
             "env": CONFIG.env,
             "gslides_configured": gslides_is_configured(),
             "oauth_configured": bool(oauth_client_id),
@@ -163,7 +165,7 @@ def handle_api_request(
         extracted_in = payload.get("extracted") if isinstance(payload.get("extracted"), dict) else {}
         slots: Dict[str, Dict[str, Any]] = {
             k: (dict(extracted_in[k]) if isinstance(extracted_in.get(k), dict) else {})
-            for k in ("trend", "pos", "bl", "gsc", "sf", "ai_pdf", "audit")
+            for k in ("trend", "pos", "bl", "gsc", "sf", "ai_pdf", "audit", "vs_mhtml")
         }
 
         files_in = payload.get("files") if isinstance(payload.get("files"), list) else []
@@ -211,6 +213,7 @@ def handle_api_request(
             sf=slots["sf"],
             audit=slots["audit"],
             ai_pdf=slots["ai_pdf"],
+            vs_mhtml=slots["vs_mhtml"],
         )
 
         if payload.get("dry_run"):

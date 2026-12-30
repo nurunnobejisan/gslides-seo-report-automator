@@ -1,5 +1,12 @@
 # Changelog
 
+## v5.7.0 — Visibility Suite `.mhtml` Extraction, Full Multi-Source Dedup & Real Competitor SoV
+- Added `extract_visibility_suite_html(...)` and `extract_visibility_suite_mhtml(...)` in `auto_build_report.py` parsing real **Visibility Suite** `.mhtml` single-file exports (AI Visibility `%`, Δ pts, rank, Share of Voice `%`, citation share, mentions, Prompt Wins, Reputation/Sentiment by platform You vs Comp, and full Competitor SoV table summing to 100%).
+- Honestly flags empty React SPA `.html` shells (`empty_spa_shell: true`) and oversized image-only PDFs (e.g. 27 MB `visibility-overview-...pdf`) with actionable `.mhtml` guidance.
+- Wired `vs_mhtml` slot through `/api/extract-file`, `/api/generate-slides`, `auto_build_report.py` `build_scoped_replacements(...)`, and `backend/reporting/pptx_exporter.py` (Slides 2, 9, 10, 12 with native Competitor SoV column chart, and Slide 15 A2).
+- Updated `index.html` to accept `.mhtml`/`.mht`/`.html`, auto-deduplicate uploads (`name + size`), and fix `guessCategory()` for Search Performance, Technical Site Audit, Screaming Frog, and Visibility Suite exports.
+- Added `tests/test_v57_visibility_mhtml.py` (68 total tests passing).
+
 ## v5.6.0 — Full 15-Slide Cogwheel-Parity `.pptx` Export with Native Editable Charts
 - Upgraded `backend/reporting/pptx_exporter.py` from 6 slides to the **full 15-slide Cogwheel Final SEO & AI Visibility Analysis structure** matching all 8 trained reference decks (Cover, Final at a Glance with 8 KPI tiles + Biggest Gains / Below Target, Desktop Trend with native editable column chart, Mobile notice, Keyword Portfolio with bucket reconciliation + native column chart, Top 10 Keywords 10-column table, Secondary Keywords notice, Link Authority + Authority Score + Quality/Outreach tables, Comp Set Benchmark, AI Visibility with 4-platform Mentions/Cited Pages table, AI by Topic, AI Share of Voice, Work Completed timeline + table, Appendix A1 definitions, Appendix A2 data provenance).
 - Reuses `report_calculator.py` (`format_delta_badge`, `reconcile_keyword_buckets`) enforcing strict `±5%` / `±2 pts` neutral badges, sign/direction lock, flat border styling (zero default drop shadows), and zero fabricated data.

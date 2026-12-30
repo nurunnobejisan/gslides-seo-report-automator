@@ -281,6 +281,156 @@ def extract_site_audit_pdf(pdf_path: Path) -> Dict[str, Any]:
     return out
 
 
+def extract_visibility_suite_html(html_text: str, source_name: str) -> Dict[str, Any]:
+    """Extract real AI visibility, Sentiment, Prompt Wins & Competitor SoV from Visibility Suite HTML/MHTML."""
+    clean = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", html_text or "", flags=re.S | re.I)
+    clean = re.sub(r"<[^>]+>", "\n", clean)
+    clean = clean.replace("&amp;", "&").replace("&nbsp;", " ")
+    lines = [re.sub(r"\s+", " ", ln).strip() for ln in clean.splitlines()]
+    lines = [ln for ln in lines if ln]
+
+    if len(lines) < 15 or ("Visibility" not in lines and "Share of Voice" not in lines):
+        return {
+            "source": source_name,
+            "empty_spa_shell": True,
+            "warning": "HTML file has no rendered metrics (empty SPA shell). Save page as Webpage, Single File (.mhtml).",
+        }
+
+    out: Dict[str, Any] = {"source": source_name}
+    joined = "\n".join(lines)
+
+    # Property & date range right after "Cogwheel Marketing" or before "Competitors"
+    for i, ln in enumerate(lines):
+        if re.match(r"^[A-Z][a-z]{2}\s+\d{1,2}\s*[–-]\s*\d{1,2},\s*\d{4}$", ln):
+            out.setdefault("date_range", ln)
+            if i > 0 and "property_name" not in out and lines[i - 1] not in ("Competitors", "Overview"):
+                out["property_name"] = lines[i - 1]
+
+    m_vis = re.search(r"Visibility\n([\d.]+)%\n(?:#(\d+)\s+of\s+(\d+)\n)?([+\-−]?[\d.]+)\s*pt", joined)
+    if m_vis:
+        out["visibility_pct"] = float(m_vis.group(1))
+        if m_vis.group(2) and m_vis.group(3):
+            out["visibility_rank"] = int(m_vis.group(2))
+            out["comp_count"] = int(m_vis.group(3))
+        out["visibility_delta_pts"] = float(m_vis.group(4).replace("−", "-"))
+        out["visibility_baseline_pct"] = round(out["visibility_pct"] - out["visibility_delta_pts"], 2)
+
+    m_sov = re.search(r"Share of Voice\n(?:i\n)?([\d.]+)%\n([+\-−]?[\d.]+)\s*pt\n([\d.]+)%\s*citation share\s*·\s*([\d,]+)\s*mentions", joined)
+    if m_sov:
+        out["sov_pct"] = float(m_sov.group(1))
+        out["sov_delta_pts"] = float(m_sov.group(2).replace("−", "-"))
+        out["sov_baseline_pct"] = round(out["sov_pct"] - out["sov_delta_pts"], 2)
+        out["citation_share_pct"] = float(m_sov.group(3))
+        out["mentions"] = int(m_sov.group(4).replace(",", ""))
+
+    m_wins = re.search(r"Prompt Wins\n([\d.]+)%\n(\d+)\s*Wins\s*·\s*(\d+)\s*Ties\s*·\s*(\d+)\s*Losses", joined)
+    if m_wins:
+        out["prompt_wins_pct"] = float(m_wins.group(1))
+        out["prompt_wins"] = int(m_wins.group(2))
+        out["prompt_ties"] = int(m_wins.group(3))
+        out["prompt_losses"] = int(m_wins.group(4))
+
+    m_rep = re.search(r"Reputation & Recs\n([\d.]+)\n([+\-−]?[\d.]+)\s*vs comp\n([\d.]+)%\s*rec", joined)
+    if m_rep:
+        out["reputation_score"] = float(m_rep.group(1))
+        out["reputation_vs_comp"] = float(m_rep.group(2).replace("−", "-"))
+        out["rec_pct"] = float(m_rep.group(3))
+
+    m_prompts = re.search(r"\nPrompts\n(\d+)\n", joined)
+    if m_prompts:
+        out["prompts_count"] = int(m_prompts.group(1))
+
+    # Sentiment by Platform (You / Comp)
+    sent_platforms: Dict[str, Dict[str, float]] = {}
+    if "Sentiment by Platform" in lines:
+        si = lines.index("Sentiment by Platform")
+        window = lines[si : si + 30]
+        for j, wln in enumerate(window):
+            if wln in ("AI Mode", "AI Overview", "ChatGPT", "Gemini") and j + 3 < len(window) and window[j + 2] == "/":
+                try:
+                    sent_platforms[wln] = {"you": float(window[j + 1]), "comp": float(window[j + 3])}
+                except ValueError:
+                    pass
+    if sent_platforms:
+        out["sentiment_by_platform"] = sent_platforms
+
+    # Competitor table rows starting after "Citations" header
+    competitors: List[Dict[str, Any]] = []
+    if "Citations" in lines:
+        start = len(lines) - 1 - lines[::-1].index("Citations") + 1
+        i = start
+        while i < len(lines):
+            if not re.match(r"^\d+$", lines[i]):
+                i += 1
+                continue
+            rank = int(lines[i])
+            i += 1
+            if i >= len(lines):
+                break
+            brand_name = lines[i]
+            i += 1
+            is_you = False
+            if i < len(lines) and lines[i] == "You":
+                is_you = True
+                i += 1
+            domain_val = lines[i] if i < len(lines) and "." in lines[i] else ""
+            if domain_val:
+                i += 1
+            # Consume up to 12 metric fields (vis, vis_d, sov, sov_d, mentions, answer%, avg_pos, rec%, 3 sentiment counts, citations)
+            vals: List[str] = []
+            while i < len(lines) and len(vals) < 12:
+                if len(vals) >= 8 and re.match(r"^\d+$", lines[i]) and i + 1 < len(lines) and re.search(r"[A-Za-z]{3,}", lines[i + 1]) and not lines[i + 1].endswith("answers"):
+                    break
+                vals.append(lines[i])
+                i += 1
+            if len(vals) >= 5:
+                def _pf(s: str) -> Optional[float]:
+                    m = re.search(r"([+\-−]?\d+(?:\.\d+)?)", (s or "").replace(",", ""))
+                    return float(m.group(1).replace("−", "-")) if m else None
+                competitors.append({
+                    "rank": rank,
+                    "brand": brand_name,
+                    "is_you": is_you,
+                    "domain": domain_val,
+                    "visibility_pct": _pf(vals[0]),
+                    "visibility_delta_pts": _pf(vals[1]),
+                    "sov_pct": _pf(vals[2]),
+                    "sov_delta_pts": _pf(vals[3]),
+                    "mentions": int(_pf(vals[4])) if _pf(vals[4]) is not None else None,
+                    "answer_share": vals[5] if len(vals) > 5 else "",
+                    "avg_pos": _pf(vals[6]) if len(vals) > 6 else None,
+                    "rec_pct": _pf(vals[7]) if len(vals) > 7 else None,
+                    "citations": int(_pf(vals[-1])) if _pf(vals[-1]) is not None else None,
+                })
+    if competitors:
+        out["competitors"] = competitors
+        you_row = next((c for c in competitors if c.get("is_you")), None)
+        if you_row and "sov_rank" not in out:
+            out["sov_rank"] = you_row["rank"]
+            out["comp_count"] = len(competitors)
+
+    return out
+
+
+def extract_visibility_suite_mhtml(file_path: Path) -> Dict[str, Any]:
+    """Read a Chrome 'Webpage, Single File (.mhtml)' or rendered .html Visibility Suite export."""
+    import email
+
+    raw = file_path.read_bytes()
+    lower = file_path.name.lower()
+    if lower.endswith(".mhtml") or lower.endswith(".mht"):
+        msg = email.message_from_bytes(raw)
+        html_parts = [
+            (part.get_payload(decode=True) or b"").decode("utf-8", errors="replace")
+            for part in msg.walk()
+            if part.get_content_type() == "text/html"
+        ]
+        html_text = html_parts[0] if html_parts else ""
+    else:
+        html_text = raw.decode("utf-8", errors="replace")
+    return extract_visibility_suite_html(html_text, file_path.name)
+
+
 def build_scoped_replacements(
     *,
     client: str,
@@ -293,6 +443,7 @@ def build_scoped_replacements(
     sf: Dict[str, Any],
     audit: Dict[str, Any],
     ai_pdf: Dict[str, Any],
+    vs_mhtml: Dict[str, Any] | None = None,
 ) -> List[Dict[str, Any]]:
     """Build collision-free, slide-scoped Google Slides replaceAllText ops (v5.4.0).
 
@@ -320,11 +471,19 @@ def build_scoped_replacements(
     add("marriott.com hotel pages · Brand.com", f"{domain} · Vanity Domain")
     add("Google site: search of the marriott.com folder · no GA4", f"SEMrush Site Audit & Screaming Frog ({domain})")
     add("Marriott brand reporting", "Not provided (GSC/SEMrush only)")
-    add("Omni Fort Worth Hotel", "Comp set N/A (not exported)")
-    add("Worthington Renaissance", "Comp set N/A (not exported)")
-    add("Hilton Fort Worth", "Comp set N/A (not exported)")
-    add("Omni Fort Worth", "Comp set N/A")
-    add("Omni, Worthington, Hilton", "Comp set not provided")
+    vs = vs_mhtml if isinstance(vs_mhtml, dict) and vs_mhtml.get("visibility_pct") is not None else {}
+    vs_others = [c for c in (vs.get("competitors") or []) if not c.get("is_you")] if vs else []
+    if vs_others:
+        for old_c, real_c in zip(["Omni Fort Worth Hotel", "Worthington Renaissance", "Hilton Fort Worth"], vs_others):
+            add(old_c, real_c["brand"])
+        add("Omni Fort Worth", vs_others[0]["brand"])
+        add("Omni, Worthington, Hilton", ", ".join(c["brand"] for c in vs_others))
+    else:
+        add("Omni Fort Worth Hotel", "Comp set N/A (not exported)")
+        add("Worthington Renaissance", "Comp set N/A (not exported)")
+        add("Hilton Fort Worth", "Comp set N/A (not exported)")
+        add("Omni Fort Worth", "Comp set N/A")
+        add("Omni, Worthington, Hilton", "Comp set not provided")
     add("Comp set est. organic traffic: −4% over the same period (slide 3).", "Comp set organic trend: NOT AVAILABLE (no competitor exports provided).")
     add("over the same period: −4%.", "over the same period: NOT AVAILABLE.")
     add("The largest change was in Mar 2026, when the updated meetings & events page went live.", "Monthly spike commentary requires channel/GA4 notes before final delivery.")
@@ -475,23 +634,52 @@ def build_scoped_replacements(
     add("58", "N/A", ["p8"])
     add("Disavowed 9 spam domains.", "Outreach log: NOT AVAILABLE (add ClickUp/outreach export).", ["p8"])
 
-    # Scoped p10 AI Visibility (use multi-char phrases to avoid touching dates/years)
-    ai_vis = ai_pdf.get("ai_visibility")
-    if ai_vis is not None:
+    # Scoped p10 AI Visibility (prefer real Visibility Suite .mhtml when provided!)
+    ai_vis = vs.get("visibility_pct") if vs else ai_pdf.get("ai_visibility")
+    if vs:
+        v_pct = f"{vs['visibility_pct']:.1f}%"
+        v_base = f"{vs['visibility_baseline_pct']:.1f}%" if vs.get("visibility_baseline_pct") is not None else "N/A"
+        v_delta = f"{'▲' if vs['visibility_delta_pts'] > 2 else ('▼' if vs['visibility_delta_pts'] < -2 else '●')} {vs['visibility_delta_pts']:+.2f} pts"
+        add("34%", v_pct, ["p2", "p9", "p10", "p11"])
+        add("Baseline 18%", f"Baseline {v_base}", ["p2", "p10"])
+        add("▲ +16 pts", v_delta, ["p2", "p10"])
+        add("+16 pts since project start.", f"{vs['visibility_delta_pts']:+.2f} pts ({vs.get('date_range', 'Visibility Suite')}).", ["p10"])
+        add("and AI visibility up 16 pts since project start", f"and AI visibility {vs['visibility_delta_pts']:+.2f} pts to {v_pct}", ["p2"])
+        add("Meets 30% visibility target", f"{'Meets' if vs['visibility_pct'] >= 30 else 'Below'} 30% visibility target", ["p10"])
+        add("Gemini visibility 29% vs 30% target", f"AI visibility {v_pct} (#{vs.get('visibility_rank', 1)} of {vs.get('comp_count', 4)})", ["p2"])
+        if vs.get("sov_rank"):
+            add("1st of 4", f"#{vs['sov_rank']} of {vs.get('comp_count', 4)}", ["p2", "p9", "p12"])
+            add("Baseline 3rd of 4", f"SOV {vs.get('sov_pct', 0):.2f}% ({vs.get('sov_delta_pts', 0):+.2f} pts)", ["p2"])
+            add("▲ +2 places", f"● {vs.get('sov_delta_pts', 0):+.2f} pts", ["p2"])
+        if vs.get("reputation_score") is not None:
+            add("Above Average · 71", f"Reputation {vs['reputation_score']:.2f} ({vs.get('reputation_vs_comp', 0):+.2f} vs comp)", ["p10"])
+            add("Baseline Average ·  50", f"Rec rate: {vs.get('rec_pct', 0):.2f}%", ["p10"])
+        if vs.get("mentions") is not None:
+            add("77", str(vs["mentions"]), ["p10"])
+            add("Project Start  41", f"Citation share {vs.get('citation_share_pct', 0):.2f}%", ["p10"])
+        comps = vs.get("competitors") or []
+        if comps:
+            other_comps = [c for c in comps if not c.get("is_you")]
+            for old_c, real_c in zip(["Omni Fort Worth Hotel", "Worthington Renaissance", "Hilton Fort Worth"], other_comps):
+                add(old_c, real_c["brand"], ["p9", "p12"])
+            add("has 31.4% of AI share of voice, 1st of 4.  +8.6 pts since project start.", f"has {vs.get('sov_pct', 0):.2f}% of AI share of voice (#{vs.get('sov_rank', 1)} of {len(comps)}), {vs.get('sov_delta_pts', 0):+.2f} pts.", ["p12"])
+            add("Baseline rank: 3rd of 4.", f"Date range: {vs.get('date_range', '')} · {vs.get('prompts_count', 50)} prompts.", ["p12"])
+    elif ai_vis is not None:
         add("34%", f"{ai_vis}%", ["p2", "p9", "p10", "p11"])
         add("Baseline 18%", f"{ai_pdf.get('ai_mentions', 'N/A')} mentions · {ai_pdf.get('ai_cited_pages', 'N/A')} cited", ["p2", "p10"])
         add("▲ +16 pts", "● Snapshot", ["p2", "p10"])
         add("+16 pts since project start.", f"Snapshot: {ai_pdf.get('ai_mentions', 'N/A')} mentions · {ai_pdf.get('ai_cited_pages', 'N/A')} cited pages.", ["p10"])
         add("Meets 30% visibility target", f"{'Meets' if ai_vis >= 30 else 'Below'} 30% visibility target", ["p10"])
         add("Gemini visibility 29% vs 30% target", f"AI visibility {ai_vis}% vs 30% target", ["p2"])
-    add("Above Average · 71", "Not available (no Sentiment export)", ["p10"])
-    add("Baseline Average ·  50", "Snapshot only", ["p10"])
-    if ai_pdf.get("ai_mentions") is not None:
-        add("Project Start  41", "Snapshot total mentions", ["p10"])
-        add("▲ +36", "● Snapshot", ["p10"])
-    if ai_pdf.get("ai_cited_pages") is not None:
-        add("Project Start 0", "Snapshot cited pages", ["p10"])
-        add("▲ +3", "● Snapshot", ["p10"])
+    if not vs:
+        add("Above Average · 71", "Not available (no Sentiment export)", ["p10"])
+        add("Baseline Average ·  50", "Snapshot only", ["p10"])
+        if ai_pdf.get("ai_mentions") is not None:
+            add("Project Start  41", "Snapshot total mentions", ["p10"])
+            add("▲ +36", "● Snapshot", ["p10"])
+        if ai_pdf.get("ai_cited_pages") is not None:
+            add("Project Start 0", "Snapshot cited pages", ["p10"])
+            add("▲ +3", "● Snapshot", ["p10"])
     add("41%", "–", ["p10"])
     add("22%", "–", ["p10"])
     add("+19 pts", "–", ["p10"])
@@ -505,14 +693,15 @@ def build_scoped_replacements(
     add("30%", "–", ["p10"])
 
     # Scoped p9 comp set & p12 SoV (never leave dummy 31.4% / 22.8% / 8.9K!)
-    add("Highest in the comp set on: AI visibility (34%), AI share of voice (31.4%) and brand mentions (77).", "Comp set AI benchmark: NOT AVAILABLE (no competitor Visibility Suite export provided).", ["p9"])
-    add("Below the leader on: total backlinks (4.4K vs Worthington Renaissance 9K).", "Upload competitor exports to populate comp set backlink ranking.", ["p9"])
-    add("has 31.4% of AI share of voice, 1st of 4.  +8.6 pts since project start.", "AI share of voice: NOT AVAILABLE (no competitor Visibility Suite export provided).", ["p12"])
-    for old_val in ["31.4%", "22.8%", "+8.6 pts", "33.1%", "29.7%", "−3.4 pts", "25.4%", "21.6%", "−3.8 pts", "18.7%", "17.3%", "−1.4 pts"]:
-        add(old_val, "–", ["p9", "p12"])
-    for old_val in ["31%", "24%", "19%", "8.9K", "304", "4.8K", "−8%"]:
-        add(old_val, "–", ["p9"])
-    add("Baseline rank: 3rd of 4.", "No comp set export provided.", ["p12"])
+    if not (vs and vs.get("competitors")):
+        add("Highest in the comp set on: AI visibility (34%), AI share of voice (31.4%) and brand mentions (77).", "Comp set AI benchmark: NOT AVAILABLE (no competitor Visibility Suite export provided).", ["p9"])
+        add("Below the leader on: total backlinks (4.4K vs Worthington Renaissance 9K).", "Upload competitor exports to populate comp set backlink ranking.", ["p9"])
+        add("has 31.4% of AI share of voice, 1st of 4.  +8.6 pts since project start.", "AI share of voice: NOT AVAILABLE (no competitor Visibility Suite export provided).", ["p12"])
+        for old_val in ["31.4%", "22.8%", "+8.6 pts", "33.1%", "29.7%", "−3.4 pts", "25.4%", "21.6%", "−3.8 pts", "18.7%", "17.3%", "−1.4 pts"]:
+            add(old_val, "–", ["p9", "p12"])
+        for old_val in ["31%", "24%", "19%", "8.9K", "304", "4.8K", "−8%"]:
+            add(old_val, "–", ["p9"])
+        add("Baseline rank: 3rd of 4.", "No comp set export provided.", ["p12"])
 
     # Scoped p11 AI Topics (not in Domain Overview PDF)
     add("is strongest in Meetings & events (46%) and weakest in Deals (13%)", "AI visibility by topic: NOT AVAILABLE (upload Visibility Suite prompt sheet).", ["p11"])
@@ -676,6 +865,7 @@ def main() -> int:
     sf_file = _find_latest(folder, ["internal_all*.csv", "intsernal_all*.csv"])
     ai_file = _find_latest(folder, [f"*{slug}*Domain Overview*.pdf", "*Domain Overview*.pdf"])
     audit_file = _find_latest(folder, [f"*{slug}*Site Audit*.pdf", "*Site Audit*.pdf"])
+    vs_file = _find_latest(folder, ["*visibilitysuite*.mhtml", "*visibility*.mhtml"])
 
     trend = extract_overview_trend(trend_file) if trend_file else {}
     pos = extract_organic_positions(pos_file) if pos_file else {}
@@ -684,6 +874,7 @@ def main() -> int:
     sf = extract_screaming_frog(sf_file) if sf_file else {}
     ai_pdf = extract_domain_overview_pdf(ai_file) if ai_file else {}
     audit = extract_site_audit_pdf(audit_file) if audit_file else {}
+    vs_mhtml = extract_visibility_suite_mhtml(vs_file) if vs_file else {}
 
     summary = {
         "client": args.client,
@@ -696,6 +887,7 @@ def main() -> int:
             "screaming_frog": sf,
             "ai_overview_pdf": ai_pdf,
             "site_audit_pdf": audit,
+            "visibility_suite": vs_mhtml,
         },
     }
     if args.save_json:

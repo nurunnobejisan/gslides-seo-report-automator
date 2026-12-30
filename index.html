@@ -386,8 +386,8 @@
         <button class="nav-btn" data-view="validation">Validation Center</button>
         <button class="nav-btn" data-view="history">Report History</button>
         <div class="sidebar-foot">
-          <div>Release <strong>v5.6.0</strong></div>
-          <div style="margin-top:4px;">65 automated tests passing</div>
+          <div>Release <strong>v5.7.0</strong></div>
+          <div style="margin-top:4px;">68 automated tests passing</div>
         </div>
       </aside>
 
@@ -521,9 +521,9 @@
             <label for="apiBaseUrl">Backend API URL <span style="font-weight:400;color:var(--text-secondary);">(optional — leave blank to use built-in Vercel API)</span></label>
             <input id="apiBaseUrl" type="text" placeholder="Leave blank (uses this site's /api automatically)" />
             <div id="dropZone" style="margin-top:14px;border:1.5px dashed rgba(121,101,255,0.48);border-radius:12px;padding:18px;text-align:center;background:rgba(121,101,255,0.05);cursor:pointer;">
-              <input id="fileInput" type="file" multiple accept=".csv,.xlsx,.xls,.pdf,.json,.txt" style="display:none;" />
-              <div style="font-weight:600;font-size:0.9rem;">Drop CSV, XLSX, XLS, PDF, JSON, or TXT files here</div>
-              <div style="color:var(--text-secondary);font-size:0.78rem;margin-top:4px;">or click to browse multiple files at once</div>
+              <input id="fileInput" type="file" multiple accept=".csv,.xlsx,.xls,.pdf,.json,.txt,.mhtml,.mht,.html" style="display:none;" />
+              <div style="font-weight:600;font-size:0.9rem;">Drop CSV, XLSX, PDF, MHTML, HTML, JSON, or TXT files here</div>
+              <div style="color:var(--text-secondary);font-size:0.78rem;margin-top:4px;">or click to browse multiple files at once (save Visibility Suite as .mhtml for full AI/SOV extraction)</div>
             </div>
             <div id="fileList" style="margin-top:10px;"></div>
 
@@ -920,7 +920,10 @@
           (l.includes("performance-on-search") && l.endsWith(".xlsx")) ||
           (l.endsWith(".csv") && (l.includes("internal_all") || l.includes("intsernal_all"))) ||
           (l.includes("domain overview") && l.endsWith(".pdf")) ||
-          (l.includes("site audit") && l.endsWith(".pdf"))
+          (l.includes("site audit") && l.endsWith(".pdf")) ||
+          l.endsWith(".mhtml") ||
+          l.endsWith(".mht") ||
+          l.endsWith(".html")
         );
       }
 
@@ -929,6 +932,11 @@
         const extracted = {};
         const skipped = [];
         const MAX_SINGLE_BYTES = 3.2 * 1024 * 1024;
+        for (const f of uploadedFiles) {
+          if (f.size > MAX_SINGLE_BYTES && f.name.toLowerCase().endsWith(".pdf") && !isSupportedExport(f.name)) {
+            skipped.push(`${f.name} (${(f.size / 1024 / 1024).toFixed(1)} MB — save as .mhtml for Visibility Suite)`);
+          }
+        }
         for (let i = 0; i < extractQueue.length; i++) {
           const f = extractQueue[i];
           if (f.size > MAX_SINGLE_BYTES) {
@@ -950,7 +958,11 @@
             throw new Error(exData.error || `Failed to extract ${f.name}`);
           }
           if (exData.slot && exData.data) {
-            extracted[exData.slot] = exData.data;
+            if (exData.data.empty_spa_shell) {
+              skipped.push(`${f.name} (empty HTML shell — use .mhtml)`);
+            } else {
+              extracted[exData.slot] = exData.data;
+            }
           }
         }
         return { extracted, skipped };
@@ -1154,12 +1166,13 @@
 
       function guessCategory(name) {
         const n = (name || "").toLowerCase();
-        if (/(traffic|session|organic)/.test(n)) return "Organic Traffic";
+        if (/(visibility|visibilitysuite|chatgpt|gemini|sov|share.?of.?voice)/.test(n)) return "AI Visibility";
+        if (/(search.?performance|performance-on-search|gsc|search_console|clicks|impressions)/.test(n)) return "Google Search Console";
+        if (/(site.?audit|internal_all|intsernal_all|screaming|technical|crawl)/.test(n)) return "Technical SEO";
+        if (/(backlink|referring|refdomains|domain overview)/.test(n)) return "Backlink Analysis";
         if (/(revenue|booking|sales)/.test(n)) return "Organic Revenue";
-        if (/(gsc|search_console|clicks|impressions)/.test(n)) return "Google Search Console";
-        if (/(keyword|ranking|position)/.test(n)) return "Keyword Rankings";
-        if (/(backlink|referring|domain|link)/.test(n)) return "Backlink Analysis";
-        if (/(ai|visibility|chatgpt|gemini|sov)/.test(n)) return "AI Visibility";
+        if (/(keyword|ranking|positions)/.test(n)) return "Keyword Rankings";
+        if (/(traffic|session|overview-trend|organic)/.test(n)) return "Organic Traffic";
         if (/(competitor|comp_set)/.test(n)) return "Competitor Analysis";
         return "Other";
       }
@@ -1274,7 +1287,12 @@
       });
 
       function handleFiles(fileList) {
+        let dupes = 0;
         Array.from(fileList).forEach(file => {
+          if (uploadedFiles.some(existing => existing.name === file.name && existing.size === file.size)) {
+            dupes++;
+            return;
+          }
           uploadedFiles.push(file);
           const lower = file.name.toLowerCase();
           if (lower.endsWith(".json")) {
@@ -1303,6 +1321,7 @@
             reader.readAsText(file);
           }
         });
+        if (dupes > 0) showToast(`Skipped ${dupes} duplicate file(s)`, "ok");
         renderFiles();
         syncJsonFromForm();
       }

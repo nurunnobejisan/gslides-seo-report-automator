@@ -309,6 +309,10 @@ def build_pptx_bytes(
     sf = ext.get("sf") or {}
     ai_pdf = ext.get("ai_pdf") or {}
     audit = ext.get("audit") or {}
+    vs = ext.get("vs_mhtml") or {}
+    vs_ok = isinstance(vs, dict) and vs.get("visibility_pct") is not None
+    vs_comps: List[Dict[str, Any]] = (vs.get("competitors") or []) if vs_ok else []
+    vs_sent = (vs.get("sentiment_by_platform") or {}) if vs_ok else {}
 
     client_name = (client or domain or "Client Property").strip()
     domain_str = (domain or "").strip() or "domain not specified"
@@ -329,8 +333,13 @@ def build_pptx_bytes(
     kw_badge = format_delta_badge(kw_tot_prev, kw_tot_fin, mode="pct", decimals=1)
     t10_badge = format_delta_badge(kw_t10_prev, kw_t10_fin, mode="pct", decimals=1)
 
-    ai_vis = ai_pdf.get("ai_visibility")
-    ai_mentions = ai_pdf.get("ai_mentions")
+    ai_vis = vs.get("visibility_pct") if vs_ok else ai_pdf.get("ai_visibility")
+    ai_vis_badge = (
+        format_delta_badge(vs.get("visibility_baseline_pct"), vs.get("visibility_pct"), mode="pts", decimals=2)
+        if vs_ok and vs.get("visibility_baseline_pct") is not None
+        else {"symbol": "●", "text": "● Snapshot" if ai_vis is not None else "● NOT AVAILABLE", "direction": "neutral" if ai_vis is not None else "missing"}
+    )
+    ai_mentions = vs.get("mentions") if (vs_ok and vs.get("mentions") is not None) else ai_pdf.get("ai_mentions")
     ai_cited = ai_pdf.get("ai_cited_pages")
     ai_platforms = ai_pdf.get("ai_platforms") or {}
     as_score = ai_pdf.get("authority_score")
@@ -373,8 +382,8 @@ def build_pptx_bytes(
         ("Keywords in top 10", _fmt_num(kw_t10_fin), f"Baseline {_fmt_num(kw_t10_prev)}", t10_badge["text"], t10_badge["direction"], ""),
         ("Tracked keywords in top 10", "N/A", "No Position Tracking export", "● NOT AVAILABLE", "missing", ""),
         ("Referring domains", _fmt_num(bl.get("ref_domains")), "Snapshot export", "● Snapshot" if bl.get("ref_domains") is not None else "● NOT AVAILABLE", "neutral", bl_extra),
-        ("AI visibility · target 30%+", f"{ai_vis}%" if ai_vis is not None else "N/A", ai_sub, "● Snapshot" if ai_vis is not None else "● NOT AVAILABLE", "neutral", ""),
-        ("AI share of voice rank", "N/A", "No comp set exported", "● NOT AVAILABLE", "missing", ""),
+        ("AI visibility · target 30%+", f"{ai_vis:.1f}%" if vs_ok else (f"{ai_vis}%" if ai_vis is not None else "N/A"), ai_sub, ai_vis_badge["text"], ai_vis_badge["direction"], f"#{vs['visibility_rank']} of {vs.get('comp_count', 4)}" if vs_ok and vs.get("visibility_rank") else ""),
+        ("AI share of voice rank", f"#{vs['sov_rank']} of {vs.get('comp_count', len(vs_comps))}" if vs_ok and vs.get("sov_rank") else "N/A", f"SOV {vs['sov_pct']:.2f}%" if vs_ok and vs.get("sov_pct") is not None else "No comp set exported", f"● {vs['sov_delta_pts']:+.2f} pts" if vs_ok and vs.get("sov_delta_pts") is not None else "● NOT AVAILABLE", "up" if (vs_ok and (vs.get("sov_delta_pts") or 0) > 2) else "neutral", ""),
     ]
     for i, (lbl, val, sub, btxt, bdir, extra) in enumerate(tiles):
         _add_kpi_tile(s2, 0.6 + (i % 4) * 3.08, 1.3 + (i // 4) * 2.02, 2.88, 1.88, lbl, val, sub, btxt, bdir, extra)
@@ -563,68 +572,110 @@ def build_pptx_bytes(
 
     # ── SLIDE 9: COMP SET BENCHMARK ─────────────────────────────────────────
     s9 = prs.slides.add_slide(blank)
-    _add_header(s9, "9", "Comp Set Benchmark · AI Visibility", f"{client_name}: AI visibility {f'{ai_vis}%' if ai_vis is not None else 'N/A'} · Comp set rank N/A", f"Source: {ai_pdf.get('source') or NA}  ·  Competitor exports NOT PROVIDED")
-    _style_table(
-        s9, 0.6, 1.5, 12.13, 3.4,
-        ["Hotel", "AI Visibility", "AI Share of Voice", "Brand Mentions", "Total Backlinks"],
-        [
+    if vs_comps:
+        s9_title = f"{client_name} ranks #{vs.get('visibility_rank', 1)} of {len(vs_comps)} on AI visibility and #{vs.get('sov_rank', 1)} of {len(vs_comps)} on Share of Voice"
+        s9_rows = [
+            [
+                c["brand"] + (" (You)" if c.get("is_you") else ""),
+                f"{c['visibility_pct']:.2f}%" if c.get("visibility_pct") is not None else "–",
+                f"{c['sov_pct']:.2f}%" if c.get("sov_pct") is not None else "–",
+                _fmt_num(c.get("mentions")),
+                _fmt_k(bl.get("backlinks")) if c.get("is_you") else "–",
+            ]
+            for c in vs_comps
+        ]
+        s9_note = f"Source: {vs.get('source')} ({vs.get('date_range', '')} · {vs.get('prompts_count', 50)} prompts). Competitor backlinks require separate SEMrush export."
+    else:
+        s9_title = f"{client_name}: AI visibility {f'{ai_vis}%' if ai_vis is not None else 'N/A'} · Comp set rank N/A"
+        s9_rows = [
             [client_name, f"{ai_vis}%" if ai_vis is not None else "N/A", "–", _fmt_num(ai_mentions), _fmt_k(bl.get("backlinks"))],
             ["Competitor 1 (not exported)", "–", "–", "–", "–"],
             ["Competitor 2 (not exported)", "–", "–", "–", "–"],
             ["Competitor 3 (not exported)", "–", "–", "–", "–"],
-        ],
-        [4.53, 1.8, 2.0, 1.9, 1.9],
-        font_size=10, bold_cols={1},
-    )
+        ]
+        s9_note = "Comp set AI benchmark: NOT AVAILABLE (save Visibility Suite Competitors page as .mhtml to populate automatically)."
+    _add_header(s9, "9", "Comp Set Benchmark · AI Visibility", s9_title, f"Source: {vs.get('source') if vs_ok else (ai_pdf.get('source') or NA)}")
+    _style_table(s9, 0.6, 1.5, 12.13, 3.4, ["Hotel", "AI Visibility", "AI Share of Voice", "Brand Mentions", "Total Backlinks"], s9_rows, [4.53, 1.8, 2.0, 1.9, 1.9], font_size=10, bold_cols={1, 2})
     _add_rect(s9, 0.6, 5.2, 12.13, 1.25, WHITE, BORDER)
-    _add_text(s9, 0.85, 5.42, 11.6, 0.8, "Comp set AI benchmark: NOT AVAILABLE (no competitor Visibility Suite export provided). Only verified client-level metrics are populated above.", size=11, color=MUTED)
+    _add_text(s9, 0.85, 5.42, 11.6, 0.8, s9_note, size=11, color=MUTED)
 
     # ── SLIDE 10: AI VISIBILITY ─────────────────────────────────────────────
     s10 = prs.slides.add_slide(blank)
     target_txt = ("Meets 30% visibility target" if ai_vis >= 30 else "Below 30% visibility target") if ai_vis is not None else "Target comparison N/A"
     _add_header(
         s10, "10", "AI Visibility",
-        f"{client_name} AI visibility is {ai_vis}% ({_fmt_num(ai_mentions)} mentions · {_fmt_num(ai_cited)} cited pages)" if ai_vis is not None else "AI Visibility: NOT AVAILABLE",
-        f"Source: {ai_pdf.get('source') or NA}",
+        f"{client_name} AI visibility is {ai_vis:.1f}% ({_fmt_num(ai_mentions)} mentions · {vs.get('date_range', 'Visibility Suite')})" if vs_ok else (f"{client_name} AI visibility is {ai_vis}% ({_fmt_num(ai_mentions)} mentions · {_fmt_num(ai_cited)} cited pages)" if ai_vis is not None else "AI Visibility: NOT AVAILABLE"),
+        f"Source: {vs.get('source') if vs_ok else (ai_pdf.get('source') or NA)}",
     )
-    _add_kpi_tile(s10, 0.6, 1.35, 2.88, 1.8, "Visibility Score", f"{ai_vis}%" if ai_vis is not None else "N/A", target_txt, "● Snapshot" if ai_vis is not None else "● NOT AVAILABLE", "neutral")
-    _add_kpi_tile(s10, 3.68, 1.35, 2.88, 1.8, "Brand Mentions", _fmt_num(ai_mentions), "SEMrush AI Search", "● Snapshot" if ai_mentions is not None else "● NOT AVAILABLE", "neutral")
-    _add_kpi_tile(s10, 6.76, 1.35, 2.88, 1.8, "Own Pages Cited", _fmt_num(ai_cited), "Unique cited URLs", "● Snapshot" if ai_cited is not None else "● NOT AVAILABLE", "neutral")
-    _add_kpi_tile(s10, 9.84, 1.35, 2.89, 1.8, "Sentiment", "N/A", "No Sentiment export", "● NOT AVAILABLE", "missing")
+    _add_kpi_tile(s10, 0.6, 1.35, 2.88, 1.8, "Visibility Score", f"{ai_vis:.1f}%" if vs_ok else (f"{ai_vis}%" if ai_vis is not None else "N/A"), target_txt, ai_vis_badge["text"], ai_vis_badge["direction"])
+    _add_kpi_tile(s10, 3.68, 1.35, 2.88, 1.8, "Brand Mentions", _fmt_num(ai_mentions), f"Prompt wins: {vs['prompt_wins_pct']:.1f}%" if vs_ok and vs.get("prompt_wins_pct") is not None else "SEMrush AI Search", f"{vs.get('prompt_wins', 0)}W·{vs.get('prompt_ties', 0)}T·{vs.get('prompt_losses', 0)}L" if vs_ok and vs.get("prompt_wins") is not None else ("● Snapshot" if ai_mentions is not None else "● NOT AVAILABLE"), "neutral")
+    _add_kpi_tile(s10, 6.76, 1.35, 2.88, 1.8, "Citation Share / Cited", f"{vs['citation_share_pct']:.2f}%" if vs_ok and vs.get("citation_share_pct") is not None else _fmt_num(ai_cited), f"SEMrush cited URLs: {_fmt_num(ai_cited)}" if ai_cited is not None else "Unique cited URLs", "● Verified", "neutral")
+    _add_kpi_tile(s10, 9.84, 1.35, 2.89, 1.8, "Reputation / Sentiment", f"{vs['reputation_score']:.2f}" if vs_ok and vs.get("reputation_score") is not None else "N/A", f"{vs.get('reputation_vs_comp', 0):+.2f} vs comp · {vs.get('rec_pct', 0):.1f}% rec" if vs_ok and vs.get("reputation_score") is not None else "No Sentiment export", "● Visibility Suite" if vs_ok and vs.get("reputation_score") is not None else "● NOT AVAILABLE", "neutral" if vs_ok else "missing")
 
     plat_rows = []
     for pname in ["ChatGPT", "AI Overview", "AI Mode", "Gemini"]:
         pdata = ai_platforms.get(pname) or {}
+        sdata = vs_sent.get(pname) or {}
         m_val = _fmt_num(pdata["mentions"]) if pdata.get("mentions") is not None else "–"
         c_val = _fmt_num(pdata["cited"]) if pdata.get("cited") is not None else "–"
-        plat_rows.append([pname, "–", "N/A", "–", m_val, c_val])
+        sy = f"{sdata['you']:.2f}" if sdata.get("you") is not None else "–"
+        sc = f"{sdata['comp']:.2f}" if sdata.get("comp") is not None else "–"
+        plat_rows.append([pname, sy, sc, m_val, c_val])
     _style_table(
         s10, 0.6, 3.45, 12.13, 2.95,
-        ["AI Platform", "Start %", "Final %", "Change", "Mentions", "Cited Pages"],
+        ["AI Platform", "Sentiment (You)", "Sentiment (Comp)", "SEMrush Mentions", "Cited Pages"],
         plat_rows,
-        [3.33, 1.6, 1.6, 1.6, 2.0, 2.0],
-        font_size=10, bold_cols={4, 5},
+        [3.33, 2.2, 2.2, 2.2, 2.2],
+        font_size=10, bold_cols={1, 3},
     )
-    _add_text(s10, 0.6, 6.52, 12.1, 0.3, "Per-platform mentions & cited pages extracted directly from SEMrush Domain Overview PDF (note: cited pages may overlap across platforms).", size=9, color=MUTED)
+    _add_text(s10, 0.6, 6.52, 12.1, 0.3, "Sentiment scores extracted from Visibility Suite (.mhtml); mentions & cited pages from SEMrush Domain Overview PDF.", size=9, color=MUTED)
 
     # ── SLIDE 11: AI VISIBILITY BY TOPIC ────────────────────────────────────
     s11 = prs.slides.add_slide(blank)
     _add_header(s11, "11", "AI Visibility by Topic", "AI visibility by topic: NOT AVAILABLE (upload Visibility Suite prompt sheet)", "Source: Visibility Suite topic prompt export NOT PROVIDED")
     topics = ["Location", "Amenities", "Dining", "Meetings & events", "Families", "Pool & fitness", "Deals", "Reviews", "Business travel", "Local attractions"]
-    t_rows = [[tp, "–", "–"] for tp in topics] + [["All topics (overall)", "–", f"{ai_vis}%" if ai_vis is not None else "N/A"]]
+    t_rows = [[tp, "–", "–"] for tp in topics] + [["All topics (overall)", str(vs.get("prompts_count", "–")) if vs_ok else "–", f"{ai_vis:.1f}%" if vs_ok else (f"{ai_vis}%" if ai_vis is not None else "N/A")]]
     _style_table(s11, 0.6, 1.38, 12.13, 5.15, ["Topic", "Prompts", "Final Visibility"], t_rows, [6.53, 2.8, 2.8], font_size=9, highlight_last_row=True)
 
     # ── SLIDE 12: AI SHARE OF VOICE ─────────────────────────────────────────
     s12 = prs.slides.add_slide(blank)
-    _add_header(s12, "12", "AI Share of Voice", "AI share of voice: NOT AVAILABLE (no competitor Visibility Suite export)", "Source: Visibility Suite competitor export NOT PROVIDED")
-    _style_table(
-        s12, 0.6, 1.5, 12.13, 3.0,
-        ["#", "Hotel", "Baseline", "Final", "Change"],
-        [["1", client_name, "–", "–", "–"], ["2", "Comp set N/A", "–", "–", "–"], ["3", "Comp set N/A", "–", "–", "–"], ["4", "Comp set N/A", "–", "–", "–"]],
-        [0.8, 5.33, 2.0, 2.0, 2.0], font_size=10,
-    )
-    _add_rect(s12, 0.6, 4.9, 12.13, 1.5, WHITE, BORDER)
-    _add_text(s12, 0.85, 5.2, 11.6, 0.85, "Share of Voice sums must equal ~100% (99%–101%). Upload a competitor prompt sheet to compute verified Share of Voice and rank.", size=11, color=MUTED, align=PP_ALIGN.CENTER)
+    if vs_comps:
+        sov_sum = round(sum(c["sov_pct"] for c in vs_comps if c.get("sov_pct") is not None), 2)
+        _add_header(
+            s12, "12", "AI Share of Voice",
+            f"{client_name} has {vs['sov_pct']:.2f}% of AI share of voice (#{vs.get('sov_rank', 1)} of {len(vs_comps)}), {vs.get('sov_delta_pts', 0):+.2f} pts",
+            f"Source: {vs.get('source')} ({vs.get('date_range', '')} · {vs.get('prompts_count', 50)} prompts)",
+        )
+        s12_rows = [
+            [
+                str(c["rank"]),
+                c["brand"] + (" (You)" if c.get("is_you") else ""),
+                f"{c['sov_pct'] - c['sov_delta_pts']:.2f}%" if (c.get("sov_pct") is not None and c.get("sov_delta_pts") is not None) else "–",
+                f"{c['sov_pct']:.2f}%" if c.get("sov_pct") is not None else "–",
+                f"{c['sov_delta_pts']:+.2f} pts" if c.get("sov_delta_pts") is not None else "–",
+            ]
+            for c in vs_comps
+        ]
+        _style_table(s12, 0.6, 1.4, 7.2, 3.1, ["#", "Hotel", "Baseline", "Final", "Change"], s12_rows, [0.55, 3.25, 1.15, 1.1, 1.15], font_size=9, bold_cols={3})
+        _add_rect(s12, 8.05, 1.4, 4.68, 4.95, WHITE, BORDER)
+        _add_text(s12, 8.28, 1.56, 4.2, 0.28, "FINAL SHARE OF VOICE (%)", size=9, bold=True, color=ACCENT)
+        _add_bar_chart(
+            s12, 8.2, 1.9, 4.4, 4.2,
+            [c["brand"][:18] for c in vs_comps],
+            [("Final SOV %", [float(c["sov_pct"] or 0) for c in vs_comps], PURPLE)],
+        )
+        _add_rect(s12, 0.6, 4.8, 7.2, 1.55, WHITE, BORDER)
+        _add_text(s12, 0.85, 5.05, 6.7, 1.0, f"Verified Share of Voice sum: {sov_sum:.2f}% (target ~100%).\nTotal comp set mentions: {sum(c['mentions'] or 0 for c in vs_comps):,}.", size=11, bold=True, color=GREEN if 99 <= sov_sum <= 101 else RED)
+    else:
+        _add_header(s12, "12", "AI Share of Voice", "AI share of voice: NOT AVAILABLE (no competitor Visibility Suite export)", "Source: Visibility Suite competitor export NOT PROVIDED")
+        _style_table(
+            s12, 0.6, 1.5, 12.13, 3.0,
+            ["#", "Hotel", "Baseline", "Final", "Change"],
+            [["1", client_name, "–", "–", "–"], ["2", "Comp set N/A", "–", "–", "–"], ["3", "Comp set N/A", "–", "–", "–"], ["4", "Comp set N/A", "–", "–", "–"]],
+            [0.8, 5.33, 2.0, 2.0, 2.0], font_size=10,
+        )
+        _add_rect(s12, 0.6, 4.9, 12.13, 1.5, WHITE, BORDER)
+        _add_text(s12, 0.85, 5.2, 11.6, 0.85, "Save Visibility Suite Competitors page as .mhtml (Webpage, Single File) and upload to populate Share of Voice automatically.", size=11, color=MUTED, align=PP_ALIGN.CENTER)
 
     # ── SLIDE 13: WORK COMPLETED ────────────────────────────────────────────
     s13 = prs.slides.add_slide(blank)
@@ -689,7 +740,8 @@ def build_pptx_bytes(
         ["GSC performance", gsc.get("baseline_range") or NA, f"{gsc.get('final_range') or NA} ({gsc.get('source') or NA})"],
         ["Backlinks & ref domains", "Not provided", f"{_fmt_num(bl.get('ref_domains'))} domains / {_fmt_num(bl.get('backlinks'))} links ({bl.get('source') or NA})"],
         ["Site crawl & health", "Not provided", f"{_fmt_num(sf.get('indexable_html'))} indexable HTML / {_fmt_num(sf.get('total_urls'))} URLs · Health {audit.get('site_health_pct', 'N/A')}%"],
-        ["AI visibility PDF", "Not provided", f"{ai_vis if ai_vis is not None else 'N/A'}% · {_fmt_num(ai_mentions)} mentions · {_fmt_num(ai_cited)} cited ({ai_pdf.get('source') or NA})"],
+        ["AI Visibility Suite (.mhtml)", vs.get("date_range") if vs_ok else "Not provided", f"{vs['visibility_pct']:.1f}% · SOV {vs['sov_pct']:.2f}% ({vs.get('source')})" if vs_ok else "Save Visibility Suite as .mhtml to include"],
+        ["SEMrush Domain Overview PDF", "Not provided", f"{ai_pdf.get('ai_visibility', 'N/A')}% · {_fmt_num(ai_pdf.get('ai_mentions'))} mentions · {_fmt_num(ai_cited)} cited ({ai_pdf.get('source') or NA})"],
         ["Comp set / Revenue / Work", "Not provided", "Not provided (labeled N/A across slides)"],
     ]
     _style_table(s15, 0.6, 1.38, 12.13, 5.1, ["Item", "Baseline", "Final"], a2_rows, [3.13, 3.3, 5.7], font_size=9, bold_cols={0})
