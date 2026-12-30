@@ -1,4 +1,4 @@
-# GSlides SEO Report Automator (`v5.13.0`)
+# GSlides SEO Report Automator (`v5.14.0`)
 
 [![ci](https://github.com/nurunnobejisan/gslides-seo-report-automator/actions/workflows/ci.yml/badge.svg)](https://github.com/nurunnobejisan/gslides-seo-report-automator/actions/workflows/ci.yml)
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## v5.14.0 — Permanent Visual QA Standards & Automatic Slide Auto-Fit Engine
+- Published `SLIDE_LAYOUT_RULES.md` documenting all Cogwheel visual, palette, wrapping, Slide 3/6/8/10 layout, footer date hygiene, and Vanity terminology standards for every future client project.
+- Added `build_layout_autofit_requests()` in `backend/integrations/google_slides_adapter.py` and wired it into `apply_replacements_with_oauth_token()` so every future `Generate Slides` run automatically shortens `● NOT AVAILABLE` in narrow pills to `● N/A` and scales down overflowing single-line textboxes/numbers.
+- Added `tests/test_v514_autofit.py` (82 total tests passing) and bumped `/api/health` to `5.14.0`.
+
 ## v5.13.0 — Automatic Semantic Badge Recoloring (`▲` / `▼` / `●`)
 - Added `BADGE_PALETTE` and `build_badge_color_requests()` in `backend/integrations/google_slides_adapter.py` using the exact Cogwheel semantic pill palette (`▲ better`: `#E6F0DC` / `#2E6100`, `▼ worse`: `#F9E3D8` / `#A63A00`, `● within ±5%` / `Snapshot`: `#ECEBF2` / `#4A4656`).
 - Wired automatic post-update badge recoloring into `apply_replacements_with_oauth_token()` so every future `Generate Slides` run automatically updates pill colors to match the real data direction.

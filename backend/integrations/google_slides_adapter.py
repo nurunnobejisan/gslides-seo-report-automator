@@ -146,6 +146,70 @@ def build_badge_color_requests(pres_json: Dict[str, Any] | None) -> List[Dict[st
     return reqs
 
 
+def build_layout_autofit_requests(pres_json: Dict[str, Any] | None) -> List[Dict[str, Any]]:
+    """Auto-fit narrow single-line textboxes and long pill labels to stop wrapping."""
+    if not isinstance(pres_json, dict):
+        return []
+    reqs: List[Dict[str, Any]] = []
+    for slide in pres_json.get("slides") or []:
+        for el in slide.get("pageElements") or []:
+            sh = el.get("shape")
+            if not isinstance(sh, dict) or "text" not in sh:
+                continue
+            oid = el.get("objectId")
+            if not oid:
+                continue
+            raw = "".join(
+                (r.get("textRun") or {}).get("content", "")
+                for r in (sh["text"].get("textElements") or [])
+            )
+            lines = [ln.strip() for ln in raw.replace("\x0b", "\n").splitlines() if ln.strip()]
+            if len(lines) != 1:
+                continue
+            txt = lines[0]
+            sz = el.get("size") or {}
+            tr = el.get("transform") or {}
+            w = (sz.get("width", {}).get("magnitude", 0) * tr.get("scaleX", 1)) / 12700.0
+            h = (sz.get("height", {}).get("magnitude", 0) * tr.get("scaleY", 1)) / 12700.0
+            fs = next(
+                (
+                    (r.get("textRun") or {}).get("style", {}).get("fontSize", {}).get("magnitude")
+                    for r in (sh["text"].get("textElements") or [])
+                    if (r.get("textRun") or {}).get("content", "").strip()
+                ),
+                None,
+            )
+            if not fs or w <= 0:
+                continue
+            # Shorten long NOT AVAILABLE inside narrow pills
+            if "● NOT AVAILABLE" in txt and w < 125:
+                reqs.append({"deleteText": {"objectId": oid, "textRange": {"type": "ALL"}}})
+                reqs.append({"insertText": {"objectId": oid, "insertionIndex": 0, "text": "● N/A"}})
+                reqs.append({
+                    "updateTextStyle": {
+                        "objectId": oid,
+                        "textRange": {"type": "ALL"},
+                        "style": {"fontSize": {"magnitude": 11, "unit": "PT"}},
+                        "fields": "fontSize",
+                    }
+                })
+                continue
+            # Step down font size proportionally if single-line text overflows box width
+            est_w = len(txt) * float(fs) * 0.56
+            if est_w > w * 1.12 and h < float(fs) * 2.1:
+                scaled_pt = max(9.5, round(float(fs) * (w / est_w) * 0.98, 1))
+                if scaled_pt < float(fs) - 0.4:
+                    reqs.append({
+                        "updateTextStyle": {
+                            "objectId": oid,
+                            "textRange": {"type": "ALL"},
+                            "style": {"fontSize": {"magnitude": scaled_pt, "unit": "PT"}},
+                            "fields": "fontSize",
+                        }
+                    })
+    return reqs
+
+
 def _remap_ops_if_possible(
     scoped_ops: List[Dict[str, Any]] | None,
     pres_json: Dict[str, Any] | None,
@@ -235,14 +299,18 @@ def apply_replacements_with_oauth_token(
             raise RuntimeError(f"Google Slides API HTTP {exc.code}: {detail}") from exc
 
     badge_reqs_applied = 0
+    autofit_reqs_applied = 0
     try:
         get_req = urllib.request.Request(base_url, headers=headers, method="GET")
         with urllib.request.urlopen(get_req, timeout=20) as resp:
             updated_pres = json.loads(resp.read().decode("utf-8"))
         badge_reqs = build_badge_color_requests(updated_pres)
-        if badge_reqs:
-            _post(badge_reqs)
+        autofit_reqs = build_layout_autofit_requests(updated_pres)
+        post_reqs = badge_reqs + autofit_reqs
+        if post_reqs:
+            _post(post_reqs)
             badge_reqs_applied = len(badge_reqs)
+            autofit_reqs_applied = len(autofit_reqs)
     except Exception:
         pass
 
@@ -251,8 +319,9 @@ def apply_replacements_with_oauth_token(
         "auth_mode": "oauth",
         "presentation_id": presentation_id,
         "url": f"https://docs.google.com/presentation/d/{presentation_id}/edit",
-        "requests_applied": len(text_reqs) + badge_reqs_applied,
+        "requests_applied": len(text_reqs) + badge_reqs_applied + autofit_reqs_applied,
         "badges_recolored": badge_reqs_applied // 2,
+        "autofit_adjustments": autofit_reqs_applied,
     }
 
 
