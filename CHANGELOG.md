@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.2.0 — Reporting Intelligence & Narrative Engine
+- Added `backend/intelligence/narrative_engine.py` and `backend/intelligence/executive_summary.py`.
+- Added `tests/test_narrative_v42.py` (49 total tests passing).
+
 ## v4.1.0 — Advanced SEO & AI Visibility Calculation Engine
 - Added `backend/analytics/ai_visibility.py`: prompt-weighted AI visibility & percentage-point change (`final_pct - baseline_pct`).
 - Added `backend/analytics/link_authority.py`: net domain growth & link authority summary reusing `metrics.compute_change`.
