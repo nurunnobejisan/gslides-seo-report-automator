@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.1.0 — Reusable One-Command Multi-File Auto Builder
+- Added `auto_build_report.py`: automatically scans any client folder (`~/Downloads` or `--data-dir`) for SEMrush `overview-trend`, `organic.Positions`, `backlinks_refdomains`, GSC `Performance-on-Search`, Screaming Frog `internal_all.csv`, `Domain Overview.pdf`, and `Site Audit.pdf`, computes verified metrics (never fabricating missing revenue/comp set), populates any copied 15-slide Cogwheel deck via `--target-url`, and verifies with `verify_deck.py`.
+- Added `tests/test_auto_build_v51.py` (52 total tests passing).
+
 ## v5.0.0 — Production-Ready End-to-End SEO Reporting Platform
 - Finalized `v5.0.0` release across ingestion, analytics, intelligence, narrative, template profiles, SQLite persistence, PostgreSQL DDL, migration exporter, export service, HTTP API, and animated white SaaS UI.
 - Bumped `/api/health` to `5.0.0` and sidebar release badge to `v5.0.0 / 51 automated tests passing`.

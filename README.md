@@ -14,6 +14,16 @@ Enterprise-grade **SEO Intelligence & Report Automation Platform** with a white/
 - **HTTP API (`backend/api/server.py`):** `/api/health`, `/api/requirements`, `/api/metrics/dictionary`, `/api/blueprint`, `/api/history`, `/api/validate`, `/api/report`, `/api/report/{id}`, `/api/jobs/{id}` with explicit `ALLOWED_ORIGINS` CORS.
 - **White Enterprise SaaS UI (`index.html`):** Light theme (`#FFFFFF` / `#F7F8FC`), motion tokens, `prefers-reduced-motion`, XSS escaping, multi-file drag-and-drop uploader, and auto-updating SEO Data Checklist directly below the uploader.
 
+## One-Command Client Report Builder (`v5.1.0`)
+```bash
+python3 auto_build_report.py \
+  --client "Hotel La Jolla" \
+  --domain "hotellajolla.com" \
+  --brand "CURIO COLLECTION BY HILTON" \
+  --data-dir ~/Downloads \
+  --target-url "https://docs.google.com/presentation/d/<COPY_ID>/edit"
+```
+
 ## Local Development & Tests
 ```bash
 pip install -r requirements.txt
