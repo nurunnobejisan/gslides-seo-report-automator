@@ -1,5 +1,10 @@
 # Changelog
 
+## v5.15.0 — Canonical Google Slides Deck Naming Standard
+- Added `format_deck_title(property_name)` in `backend/analytics/reporting_rules.py` enforcing **`Final SEO & AI Visibility Analysis - <Property Name>`** for every deck.
+- Wired best-effort Drive title renaming (`PATCH /drive/v3/files/{id}`) and `suggested_deck_title` into `backend/integrations/google_slides_adapter.py` and `backend/api/server.py`.
+- Documented the naming rule in `SLIDE_LAYOUT_RULES.md`, added `tests/test_v515_deck_title.py` (83 total tests passing), and bumped `/api/health` to `5.15.0`.
+
 ## v5.14.0 — Permanent Visual QA Standards & Automatic Slide Auto-Fit Engine
 - Published `SLIDE_LAYOUT_RULES.md` documenting all Cogwheel visual, palette, wrapping, Slide 3/6/8/10 layout, footer date hygiene, and Vanity terminology standards for every future client project.
 - Added `build_layout_autofit_requests()` in `backend/integrations/google_slides_adapter.py` and wired it into `apply_replacements_with_oauth_token()` so every future `Generate Slides` run automatically shortens `● NOT AVAILABLE` in narrow pills to `● N/A` and scales down overflowing single-line textboxes/numbers.

@@ -232,6 +232,7 @@ def apply_replacements_with_oauth_token(
     *,
     delete_ob_rules: bool = True,
     scoped_ops: List[Dict[str, Any]] | None = None,
+    deck_title: str = "",
 ) -> Dict[str, Any]:
     """Apply replacements via Google Slides REST API v1 using a user OAuth Bearer token."""
     import urllib.error
@@ -314,11 +315,30 @@ def apply_replacements_with_oauth_token(
     except Exception:
         pass
 
+    renamed = False
+    clean_title = (deck_title or "").strip()
+    if clean_title:
+        try:
+            drive_url = f"https://www.googleapis.com/drive/v3/files/{presentation_id}"
+            drive_req = urllib.request.Request(
+                drive_url,
+                data=json.dumps({"name": clean_title}).encode("utf-8"),
+                headers=headers,
+                method="PATCH",
+            )
+            with urllib.request.urlopen(drive_req, timeout=15) as resp:
+                resp.read()
+            renamed = True
+        except Exception:
+            renamed = False
+
     return {
         "ok": True,
         "auth_mode": "oauth",
         "presentation_id": presentation_id,
         "url": f"https://docs.google.com/presentation/d/{presentation_id}/edit",
+        "suggested_deck_title": clean_title or None,
+        "deck_renamed": renamed,
         "requests_applied": len(text_reqs) + badge_reqs_applied + autofit_reqs_applied,
         "badges_recolored": badge_reqs_applied // 2,
         "autofit_adjustments": autofit_reqs_applied,

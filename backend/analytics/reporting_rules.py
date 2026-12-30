@@ -57,6 +57,16 @@ def sanitize_vanity_terminology(text: str) -> str:
     return _INDEPENDENT_URL_RE.sub(lambda m: f"Vanity{m.group(1)}", text)
 
 
+def format_deck_title(
+    property_name: str,
+    prefix: str = "Final SEO & AI Visibility Analysis",
+) -> str:
+    """Return canonical deck title: 'Final SEO & AI Visibility Analysis - <Property Name>'."""
+    clean = sanitize_vanity_terminology((property_name or "").strip())
+    clean = re.sub(r"\s+", " ", clean)
+    return f"{prefix} - {clean}" if clean else prefix
+
+
 def compute_delta(baseline: Optional[float], final: Optional[float]) -> Dict[str, Any]:
     """Compute exact absolute delta and percentage change without fabricating."""
     if baseline is None or final is None:

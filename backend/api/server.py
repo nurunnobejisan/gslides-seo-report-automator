@@ -85,7 +85,7 @@ def handle_api_request(
         oauth_client_id = get_oauth_client_id()
         return 200, {
             "status": "ok",
-            "version": "5.14.0",
+            "version": "5.15.0",
             "env": CONFIG.env,
             "gslides_configured": gslides_is_configured(),
             "oauth_configured": bool(oauth_client_id),
@@ -259,7 +259,15 @@ def handle_api_request(
 
         if oauth_token:
             try:
-                res = apply_replacements_with_oauth_token(target_url, replacements, oauth_token, scoped_ops=scoped_ops)
+                from backend.analytics.reporting_rules import format_deck_title
+
+                res = apply_replacements_with_oauth_token(
+                    target_url,
+                    replacements,
+                    oauth_token,
+                    scoped_ops=scoped_ops,
+                    deck_title=format_deck_title(client),
+                )
                 return 200, res
             except PermissionError as exc:
                 return 401, {"error": str(exc)}

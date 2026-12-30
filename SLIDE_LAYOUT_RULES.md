@@ -24,6 +24,11 @@ Permanent formatting and layout standards automatically enforced on **every futu
 - **Footer Date Hygiene:** Always overwrite leftover template dates (`Oct 13, 2025`, `Oct 12, 2026`, etc.) across Slides 6, 9, 10, 11, and 12 with the verified reporting window.
 
 ## 4. Reporting & Terminology Standards
+- **Canonical Google Slides File Title:** Always rename every copied deck from `"Copy of ... (dummy data) ..."` to:
+  ```text
+  Final SEO & AI Visibility Analysis - <Property Name>
+  ```
+  (e.g., `Final SEO & AI Visibility Analysis - Renaissance Birmingham Ross Bridge Golf Resort & Spa`) via `format_deck_title()`.
 - Canonical rules live in `backend/analytics/reporting_rules.py` (`GET /api/reporting-rules`).
 - Reporting cycle: **December-to-December** (or 3-month quarterly: month 1 Baseline vs. month 3 Final).
 - Prompt update reference date: **November 20**.
