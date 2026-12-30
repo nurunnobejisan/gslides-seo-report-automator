@@ -365,6 +365,8 @@
         border-radius: 10px;
         padding: 10px 14px;
         font-size: 0.84rem;
+        max-width: min(360px, calc(100vw - 32px));
+        overflow-wrap: anywhere;
         box-shadow: var(--shadow-md);
         animation: fadeIn var(--transition-normal);
       }
@@ -384,8 +386,8 @@
         <button class="nav-btn" data-view="validation">Validation Center</button>
         <button class="nav-btn" data-view="history">Report History</button>
         <div class="sidebar-foot">
-          <div>Release <strong>v5.0.0</strong></div>
-          <div style="margin-top:4px;">51 automated tests passing</div>
+          <div>Release <strong>v5.2.0</strong></div>
+          <div style="margin-top:4px;">54 automated tests passing</div>
         </div>
       </aside>
 
@@ -516,6 +518,8 @@
             </div>
             <label for="clientDomain">Client Domain <span style="font-weight:400;color:var(--text-secondary);">(used for auto_build_report.py)</span></label>
             <input id="clientDomain" type="text" placeholder="hotellajolla.com" />
+            <label for="apiBaseUrl">Backend API URL <span style="font-weight:400;color:var(--text-secondary);">(for 1-click Generate Slides — saved in this browser)</span></label>
+            <input id="apiBaseUrl" type="text" placeholder="https://your-backend.onrender.com" />
             <div id="dropZone" style="margin-top:14px;border:1.5px dashed rgba(121,101,255,0.48);border-radius:12px;padding:18px;text-align:center;background:rgba(121,101,255,0.05);cursor:pointer;">
               <input id="fileInput" type="file" multiple accept=".csv,.xlsx,.xls,.pdf,.json,.txt" style="display:none;" />
               <div style="font-weight:600;font-size:0.9rem;">Drop CSV, XLSX, XLS, PDF, JSON, or TXT files here</div>
@@ -762,9 +766,19 @@
         });
       }
 
+      const apiBaseInput = document.getElementById("apiBaseUrl");
+      if (apiBaseInput) {
+        apiBaseInput.value = localStorage.getItem("api_base_url") || window.API_BASE_URL || "";
+        apiBaseInput.addEventListener("input", () => {
+          const val = apiBaseInput.value.trim().replace(/\/+$/, "");
+          if (val) localStorage.setItem("api_base_url", val);
+          else localStorage.removeItem("api_base_url");
+        });
+      }
+
       document.getElementById("generateSlidesBtn").addEventListener("click", async () => {
         const statusEl = document.getElementById("formStatus");
-        const apiBase = (window.API_BASE_URL || localStorage.getItem("api_base_url") || "").replace(/\/+$/, "");
+        const apiBase = ((apiBaseInput && apiBaseInput.value) || window.API_BASE_URL || localStorage.getItem("api_base_url") || "").trim().replace(/\/+$/, "");
         const targetUrl = (document.getElementById("targetUrl").value || "").trim();
         const client = (document.getElementById("hotelName").value || "").trim();
         const domain = (document.getElementById("clientDomain").value || "").trim();
@@ -775,10 +789,10 @@
           return;
         }
         if (!apiBase) {
-          statusEl.textContent = "Backend URL not configured yet. Host backend/api/server.py with GOOGLE_SERVICE_ACCOUNT_JSON and set localStorage.setItem('api_base_url', 'https://your-backend') — or run the CLI command below.";
-          statusEl.style.color = "var(--warning)";
-          document.getElementById("validateBtn").click();
-          showToast("Backend API URL not configured", "err");
+          statusEl.textContent = "Enter your deployed Backend API URL above (Render / Railway / Fly.io with GOOGLE_SERVICE_ACCOUNT_JSON) to enable 1-click Generate Slides — or click 'Validate & Build Command' to run locally.";
+          statusEl.style.color = "#B47412";
+          showToast("Add Backend API URL first", "err");
+          if (apiBaseInput) apiBaseInput.focus();
           return;
         }
         const btn = document.getElementById("generateSlidesBtn");
