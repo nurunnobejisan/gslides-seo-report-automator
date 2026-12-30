@@ -387,14 +387,14 @@
         <button class="nav-btn" data-view="history">Report History</button>
         <div class="sidebar-foot">
           <div>Release <strong>v5.2.0</strong></div>
-          <div style="margin-top:4px;">54 automated tests passing</div>
+          <div style="margin-top:4px;">55 automated tests passing</div>
         </div>
       </aside>
 
       <main class="main">
         <div class="topbar">
           <div class="crumb" id="crumb">Command Center / Overview</div>
-          <span class="pill ok"><span class="live-dot"></span> Backend Ready</span>
+          <span class="pill ok" id="backendBadge"><span class="live-dot"></span> Checking API…</span>
         </div>
 
         <!-- OVERVIEW -->
@@ -518,8 +518,8 @@
             </div>
             <label for="clientDomain">Client Domain <span style="font-weight:400;color:var(--text-secondary);">(used for auto_build_report.py)</span></label>
             <input id="clientDomain" type="text" placeholder="hotellajolla.com" />
-            <label for="apiBaseUrl">Backend API URL <span style="font-weight:400;color:var(--text-secondary);">(for 1-click Generate Slides — saved in this browser)</span></label>
-            <input id="apiBaseUrl" type="text" placeholder="https://your-backend.onrender.com" />
+            <label for="apiBaseUrl">Backend API URL <span style="font-weight:400;color:var(--text-secondary);">(optional — leave blank to use built-in Vercel API)</span></label>
+            <input id="apiBaseUrl" type="text" placeholder="Leave blank (uses this site's /api automatically)" />
             <div id="dropZone" style="margin-top:14px;border:1.5px dashed rgba(121,101,255,0.48);border-radius:12px;padding:18px;text-align:center;background:rgba(121,101,255,0.05);cursor:pointer;">
               <input id="fileInput" type="file" multiple accept=".csv,.xlsx,.xls,.pdf,.json,.txt" style="display:none;" />
               <div style="font-weight:600;font-size:0.9rem;">Drop CSV, XLSX, XLS, PDF, JSON, or TXT files here</div>
@@ -767,6 +767,38 @@
       }
 
       const apiBaseInput = document.getElementById("apiBaseUrl");
+      function resolveApiBase() {
+        const custom = ((apiBaseInput && apiBaseInput.value) || window.API_BASE_URL || localStorage.getItem("api_base_url") || "").trim().replace(/\/+$/, "");
+        if (custom) return custom;
+        return window.location.protocol.startsWith("http") ? window.location.origin : "";
+      }
+      async function refreshBackendStatus() {
+        const badge = document.getElementById("backendBadge");
+        if (!badge) return;
+        const base = resolveApiBase();
+        if (!base) {
+          badge.className = "pill";
+          badge.textContent = "Local File Mode";
+          return;
+        }
+        try {
+          const resp = await fetch(`${base}/api/health`);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          if (data.gslides_configured) {
+            badge.className = "pill ok";
+            badge.innerHTML = '<span class="live-dot"></span> API &amp; Slides Ready';
+          } else {
+            badge.className = "pill";
+            badge.style.color = "#B47412";
+            badge.innerHTML = '<span class="live-dot" style="background:#E9A23B"></span> API Ready · Add Slides Key';
+          }
+        } catch (_err) {
+          badge.className = "pill";
+          badge.style.color = "var(--danger)";
+          badge.innerHTML = '<span class="live-dot" style="background:var(--danger)"></span> API Unreachable';
+        }
+      }
       if (apiBaseInput) {
         apiBaseInput.value = localStorage.getItem("api_base_url") || window.API_BASE_URL || "";
         apiBaseInput.addEventListener("input", () => {
@@ -774,11 +806,13 @@
           if (val) localStorage.setItem("api_base_url", val);
           else localStorage.removeItem("api_base_url");
         });
+        apiBaseInput.addEventListener("change", refreshBackendStatus);
       }
+      refreshBackendStatus();
 
       document.getElementById("generateSlidesBtn").addEventListener("click", async () => {
         const statusEl = document.getElementById("formStatus");
-        const apiBase = ((apiBaseInput && apiBaseInput.value) || window.API_BASE_URL || localStorage.getItem("api_base_url") || "").trim().replace(/\/+$/, "");
+        const apiBase = resolveApiBase();
         const targetUrl = (document.getElementById("targetUrl").value || "").trim();
         const client = (document.getElementById("hotelName").value || "").trim();
         const domain = (document.getElementById("clientDomain").value || "").trim();
@@ -789,9 +823,9 @@
           return;
         }
         if (!apiBase) {
-          statusEl.textContent = "Enter your deployed Backend API URL above (Render / Railway / Fly.io with GOOGLE_SERVICE_ACCOUNT_JSON) to enable 1-click Generate Slides — or click 'Validate & Build Command' to run locally.";
+          statusEl.textContent = "Open this app on Vercel or enter your Backend API URL above to enable 1-click Generate Slides — or click 'Validate & Build Command' to run locally.";
           statusEl.style.color = "#B47412";
-          showToast("Add Backend API URL first", "err");
+          showToast("Backend API URL required", "err");
           if (apiBaseInput) apiBaseInput.focus();
           return;
         }
@@ -809,6 +843,9 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ client: client || domain || "Client Hotel", domain, target_url: targetUrl, files: filesPayload })
           });
+          if (resp.status === 413) {
+            throw new Error("Uploaded files exceed Vercel's 4.5 MB request limit. Remove large PDFs or run auto_build_report.py locally.");
+          }
           const data = await resp.json();
           if (!resp.ok || !data.url) {
             throw new Error(data.error || `HTTP ${resp.status}`);
