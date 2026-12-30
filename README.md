@@ -1,5 +1,7 @@
 # GSlides SEO Report Automator (`v3.0.0`)
 
+[![ci](https://github.com/nurunnobejisan/gslides-seo-report-automator/actions/workflows/ci.yml/badge.svg)](https://github.com/nurunnobejisan/gslides-seo-report-automator/actions/workflows/ci.yml)
+
 Enterprise-grade **SEO Intelligence & Report Automation Platform** with a white/light SaaS UI deployed on Vercel and a modular, zero-credential Python backend ready for external API and Google Slides connections.
 
 - **Live Frontend:** [gslides-seo-report-automator.vercel.app](https://gslides-seo-report-automator.vercel.app/)
