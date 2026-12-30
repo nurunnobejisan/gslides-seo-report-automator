@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.3.0 — Presentation Template Intelligence
+- Added `backend/reporting/template_intelligence.py` defining `standard_16_final` and `compact_10_11` reusable deck blueprints.
+- Added `tests/test_template_intelligence_v43.py` (50 total tests passing).
+
 ## v4.2.0 — Reporting Intelligence & Narrative Engine
 - Added `backend/intelligence/narrative_engine.py` and `backend/intelligence/executive_summary.py`.
 - Added `tests/test_narrative_v42.py` (49 total tests passing).
