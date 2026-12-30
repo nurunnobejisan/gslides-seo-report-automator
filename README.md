@@ -1,4 +1,4 @@
-# GSlides SEO Report Automator (`v5.5.0`)
+# GSlides SEO Report Automator (`v5.6.0`)
 
 [![ci](https://github.com/nurunnobejisan/gslides-seo-report-automator/actions/workflows/ci.yml/badge.svg)](https://github.com/nurunnobejisan/gslides-seo-report-automator/actions/workflows/ci.yml)
 
@@ -12,7 +12,7 @@ Production **SEO & AI Visibility Reporting Automation Platform** deployed end-to
 - **Built-in Vercel Python API (`api/index.py` → `backend/api/server.py`):** Same-origin `/api/*` endpoints requiring zero separate backend hosting.
 - **Per-File Export Extraction (`POST /api/extract-file`):** Uploads and parses each supported CSV/XLSX/PDF export individually, avoiding Vercel's 4.5 MB single-request limit.
 - **Google OAuth 2.0 Sign-In (`Sign in with Google`):** Uses Google Identity Services (with automatic full-page redirect fallback when `window.open` is blocked) to edit copied Google Slides decks directly via the user's Google account — no Service Account JSON key required.
-- **Direct PowerPoint Export (`POST /api/export-pptx`):** Instant 6-slide widescreen `.pptx` download (`python-pptx`) with KPI cards, real keyword position buckets, a 4-column Top Keywords table, data provenance, and zero Google credentials required.
+- **Direct PowerPoint Export (`POST /api/export-pptx`):** Instant **15-slide Cogwheel-parity** widescreen `.pptx` download (`python-pptx`) with native editable column charts, 8 KPI tiles, bucket reconciliation, 10-column Top Keywords table, Authority Score, 4-platform AI mentions/cited pages, Appendices A1 & A2, and zero Google credentials required.
 - **Zero-Collision Slide-Scoped Engine (`auto_build_report.py` + `google_slides_adapter.py`):** Uses Google Slides API `pageObjectIds` so short numbers (e.g. `96`, `71`, `64`) never corrupt unrelated slides or values like `2,696` or Sentiment scores; extracts `Authority Score` and per-platform AI mentions/cited pages from SEMrush `Domain Overview.pdf`; accepts fuzzy Screaming Frog CSV names (`internal_all*.csv` / `intsernal_all*.csv`).
 - **Data Accuracy & Verification:** `metrics.py`, `data_provenance.py`, `data_validator.py`, `cross_slide_validator.py`, `verify_deck.py`, `source_verifier.py`, `ai_insight_validator.py`, and `historical_validator.py`.
 - **Analytics & Intelligence:** `backend/analytics/*` (`seo_analytics`, `ai_visibility`, `link_authority`, `keyword_intelligence`), `backend/intelligence/*` (`insight_engine`, `opportunity_engine`, `narrative_engine`, `executive_summary`), and `backend/reporting/*` (`report_blueprint`, `report_builder`, `template_intelligence`, `export_service`, `pptx_exporter`).

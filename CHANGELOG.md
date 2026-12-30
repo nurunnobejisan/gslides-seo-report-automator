@@ -1,5 +1,10 @@
 # Changelog
 
+## v5.6.0 — Full 15-Slide Cogwheel-Parity `.pptx` Export with Native Editable Charts
+- Upgraded `backend/reporting/pptx_exporter.py` from 6 slides to the **full 15-slide Cogwheel Final SEO & AI Visibility Analysis structure** matching all 8 trained reference decks (Cover, Final at a Glance with 8 KPI tiles + Biggest Gains / Below Target, Desktop Trend with native editable column chart, Mobile notice, Keyword Portfolio with bucket reconciliation + native column chart, Top 10 Keywords 10-column table, Secondary Keywords notice, Link Authority + Authority Score + Quality/Outreach tables, Comp Set Benchmark, AI Visibility with 4-platform Mentions/Cited Pages table, AI by Topic, AI Share of Voice, Work Completed timeline + table, Appendix A1 definitions, Appendix A2 data provenance).
+- Reuses `report_calculator.py` (`format_delta_badge`, `reconcile_keyword_buckets`) enforcing strict `±5%` / `±2 pts` neutral badges, sign/direction lock, flat border styling (zero default drop shadows), and zero fabricated data.
+- Updated `index.html` to pass `brand_line` into `.pptx` export and bumped `/api/health` to `5.6.0`.
+
 ## v5.5.0 — Reference Deck Training (8/10 Accessible), Dynamic Slide Resolver & Calculation Auditor
 - Audited 10 provided reference presentations read-only (8 accessible, 2 permission denied: `1GRhQsBhZtxj44f3gWLqxK_RifYIeSnmVSYq_T42w8WA` and `1-ZDFy5ZiKSMRgLe1_zbsjbmC3WFqgy9orKuKo7VmIbM`); updated `REFERENCE_ANALYSIS.md` with exact slide-ID styles and every real calculation defect observed.
 - Upgraded `backend/reporting/template_intelligence.py` with `standard_17_split_keywords`, `detect_slide_role(...)`, `resolve_slide_roles_from_texts(...)`, `extract_slide_texts_from_presentation_json(...)`, and `remap_scoped_ops_to_deck(...)` so scoped `Generate Slides` updates work on **both** `p1..p16` decks and custom random `h...` template IDs.

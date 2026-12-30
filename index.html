@@ -386,7 +386,7 @@
         <button class="nav-btn" data-view="validation">Validation Center</button>
         <button class="nav-btn" data-view="history">Report History</button>
         <div class="sidebar-foot">
-          <div>Release <strong>v5.5.0</strong></div>
+          <div>Release <strong>v5.6.0</strong></div>
           <div style="margin-top:4px;">65 automated tests passing</div>
         </div>
       </aside>
@@ -1013,6 +1013,8 @@
         const statusEl = document.getElementById("formStatus");
         const apiBase = resolveApiBase();
         const { client, domain } = inferClientMeta();
+        let brand = "";
+        try { brand = String((JSON.parse(document.getElementById("jsonData").value || "{}").meta || {}).brand_line || "").trim(); } catch (_err) {}
         if (!apiBase) {
           statusEl.textContent = "Open this app on Vercel or set Backend API URL to build a .pptx deck.";
           statusEl.style.color = "#B47412";
@@ -1030,7 +1032,7 @@
           const resp = await fetch(`${apiBase}/api/export-pptx`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ client: client || domain || "Client Hotel", domain, extracted })
+            body: JSON.stringify({ client: client || domain || "Client Hotel", domain, brand, extracted })
           });
           const data = await resp.json();
           if (!resp.ok || !data.content_b64) {

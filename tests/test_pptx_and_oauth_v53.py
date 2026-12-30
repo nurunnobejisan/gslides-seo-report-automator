@@ -40,12 +40,12 @@ def test_api_export_pptx_valid_deck_without_credentials():
     assert status == 200
     assert body["ok"] is True
     assert body["filename"] == "hotel_test_pptx_seo_report.pptx"
-    assert body["slides_count"] == 6
+    assert body["slides_count"] == 15
 
     raw = base64.b64decode(body["content_b64"])
     assert raw[:2] == b"PK"
     prs = Presentation(io.BytesIO(raw))
-    assert len(prs.slides) == 6
+    assert len(prs.slides) == 15
     all_text = "\n".join(
         [shape.text for slide in prs.slides for shape in slide.shapes if shape.has_text_frame]
         + [cell.text for slide in prs.slides for shape in slide.shapes if shape.has_table for row in shape.table.rows for cell in row.cells]
@@ -54,7 +54,9 @@ def test_api_export_pptx_valid_deck_without_credentials():
     assert "4,299" in all_text
     assert "89" in all_text
     assert "851" in all_text
-    assert "#3" in all_text
+    assert "89 + 184 + 225 + 851 = 1,349" in all_text
+    assert "Appendix A1" in all_text or "APPENDIX A1" in all_text
+    assert "Appendix A2" in all_text or "APPENDIX A2" in all_text
     assert "Pos #?" not in all_text
     assert "NOT AVAILABLE" in all_text
 

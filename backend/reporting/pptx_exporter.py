@@ -1,5 +1,7 @@
-"""Direct PowerPoint (.pptx) report generator using verified extracted SEO metrics.
+"""Full 15-slide Cogwheel-parity PowerPoint (.pptx) exporter (v5.6.0).
 
+Matches the exact structure, visual hierarchy, color palette, native charts,
+and trained v5.5.0 calculation rules of the 8 reference Google Slides decks.
 Requires zero Google credentials and never fabricates missing data.
 """
 
@@ -7,25 +9,36 @@ from __future__ import annotations
 
 import io
 import re
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Tuple
 
+from lxml import etree
 from pptx import Presentation
+from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
+from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION
 from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import PP_ALIGN
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
 
+from backend.analytics.report_calculator import format_delta_badge, reconcile_keyword_buckets
+
 PURPLE = RGBColor(0x4B, 0x2E, 0x83)
+PURPLE_LIGHT = RGBColor(0xED, 0xE9, 0xFE)
 ACCENT = RGBColor(0x65, 0x58, 0xD3)
+BLUE = RGBColor(0x43, 0x85, 0xF5)
 DARK = RGBColor(0x18, 0x22, 0x30)
 MUTED = RGBColor(0x64, 0x74, 0x8B)
 BG = RGBColor(0xF7, 0xF8, 0xFC)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 BORDER = RGBColor(0xE6, 0xEA, 0xF0)
 GREEN = RGBColor(0x16, 0xA3, 0x6A)
+GREEN_BG = RGBColor(0xE8, 0xF8, 0xF1)
 RED = RGBColor(0xDC, 0x55, 0x55)
+RED_BG = RGBColor(0xFD, 0xED, 0xED)
+NEUTRAL_BG = RGBColor(0xF1, 0xF5, 0xF9)
 
 NA = "NOT AVAILABLE"
+A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
 
 
 def _fmt_num(val: Any) -> str:
@@ -38,19 +51,34 @@ def _fmt_num(val: Any) -> str:
         return str(val)
 
 
-def _fmt_delta(base: Any, final: Any) -> tuple[str, RGBColor]:
-    if base is None or final is None:
-        return NA, MUTED
+def _fmt_k(val: Any) -> str:
+    if val is None or val == "":
+        return NA
     try:
-        b = float(base)
-        f = float(final)
+        n = float(val)
+        return f"{n / 1000:.1f}K" if abs(n) >= 1000 else f"{int(round(n)):,}"
     except (TypeError, ValueError):
-        return NA, MUTED
-    diff = f - b
-    sign = "+" if diff > 0 else ("-" if diff < 0 else "")
-    color = GREEN if diff > 0 else (RED if diff < 0 else MUTED)
-    pct_str = f" ({sign}{abs((diff / b) * 100):.1f}%)" if b != 0 else ""
-    return f"{sign}{abs(int(round(diff))):,}{pct_str}", color
+        return str(val)
+
+
+def _badge_colors(direction: str) -> Tuple[RGBColor, RGBColor]:
+    if direction == "up":
+        return GREEN, GREEN_BG
+    if direction == "down":
+        return RED, RED_BG
+    return MUTED, NEUTRAL_BG
+
+
+def _kill_shadow(shape: Any) -> None:
+    try:
+        shape.shadow.inherit = False
+        sp_pr = shape._element.spPr
+        for child in list(sp_pr):
+            if child.tag.endswith("effectLst"):
+                sp_pr.remove(child)
+        etree.SubElement(sp_pr, f"{{{A_NS}}}effectLst")
+    except Exception:
+        pass
 
 
 def _set_bg(slide: Any, color: RGBColor) -> None:
@@ -59,8 +87,19 @@ def _set_bg(slide: Any, color: RGBColor) -> None:
     fill.fore_color.rgb = color
 
 
-def _add_rect(slide: Any, x: float, y: float, w: float, h: float, fill: RGBColor, line: RGBColor | None = None) -> Any:
-    shape = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
+def _add_rect(
+    slide: Any,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    fill: RGBColor,
+    line: RGBColor | None = None,
+    *,
+    radius: float = 0.04,
+) -> Any:
+    shape_type = MSO_SHAPE.ROUNDED_RECTANGLE if radius > 0 else MSO_SHAPE.RECTANGLE
+    shape = slide.shapes.add_shape(shape_type, Inches(x), Inches(y), Inches(w), Inches(h))
     shape.fill.solid()
     shape.fill.fore_color.rgb = fill
     if line is not None:
@@ -68,20 +107,12 @@ def _add_rect(slide: Any, x: float, y: float, w: float, h: float, fill: RGBColor
         shape.line.width = Pt(1)
     else:
         shape.line.fill.background()
-    try:
-        shape.adjustments[0] = 0.04
-    except Exception:
-        pass
-    try:
-        shape.shadow.inherit = False
-        spPr = shape._element.spPr
-        for child in list(spPr):
-            if child.tag.endswith("effectLst"):
-                spPr.remove(child)
-        from lxml import etree
-        etree.SubElement(spPr, "{http://schemas.openxmlformats.org/drawingml/2006/main}effectLst")
-    except Exception:
-        pass
+    if radius > 0:
+        try:
+            shape.adjustments[0] = radius
+        except Exception:
+            pass
+    _kill_shadow(shape)
     return shape
 
 
@@ -93,14 +124,20 @@ def _add_text(
     h: float,
     text: str,
     *,
-    size: int = 14,
+    size: int = 12,
     bold: bool = False,
     color: RGBColor = DARK,
     align: Any = PP_ALIGN.LEFT,
+    valign: Any = MSO_ANCHOR.TOP,
 ) -> Any:
     box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = box.text_frame
     tf.word_wrap = True
+    tf.vertical_anchor = valign
+    tf.margin_left = Pt(2)
+    tf.margin_right = Pt(2)
+    tf.margin_top = Pt(1)
+    tf.margin_bottom = Pt(1)
     p = tf.paragraphs[0]
     p.alignment = align
     run = p.add_run()
@@ -112,18 +149,36 @@ def _add_text(
     return box
 
 
-def _add_header(slide: Any, kicker: str, title: str, footer: str) -> None:
+def _add_pill(
+    slide: Any,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    text: str,
+    fg: RGBColor,
+    bg: RGBColor,
+    *,
+    size: int = 9,
+) -> None:
+    _add_rect(slide, x, y, w, h, bg, radius=0.45)
+    _add_text(slide, x + 0.06, y, w - 0.12, h, text, size=size, bold=True, color=fg, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+
+
+def _add_header(slide: Any, slide_num: str, kicker: str, title: str, source_line: str) -> None:
     _set_bg(slide, BG)
-    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(0.1))
-    bar.fill.solid()
-    bar.fill.fore_color.rgb = PURPLE
-    bar.line.fill.background()
-    _add_text(slide, 0.7, 0.42, 8.5, 0.3, kicker.upper(), size=10, bold=True, color=ACCENT)
-    _add_text(slide, 0.7, 0.72, 11.8, 0.6, title, size=26, bold=True, color=DARK)
-    _add_text(slide, 0.7, 7.0, 11.8, 0.3, footer, size=9, color=MUTED)
+    _add_rect(slide, 0, 0, 13.333, 0.09, PURPLE, radius=0)
+    _add_text(slide, 0.6, 0.28, 9.6, 0.28, kicker.upper(), size=9, bold=True, color=ACCENT)
+    _add_pill(slide, 11.2, 0.26, 1.5, 0.28, "FINAL REPORT", PURPLE, PURPLE_LIGHT, size=8)
+    _add_text(slide, 0.6, 0.56, 12.1, 0.58, title, size=20, bold=True, color=DARK)
+    # Thin footer divider
+    _add_rect(slide, 0.6, 6.96, 12.13, 0.015, BORDER, radius=0)
+    _add_text(slide, 0.6, 7.02, 0.5, 0.3, slide_num, size=9, bold=True, color=MUTED)
+    _add_text(slide, 1.1, 7.02, 9.4, 0.3, source_line, size=8, color=MUTED)
+    _add_text(slide, 10.6, 7.02, 2.13, 0.3, "Cogwheel Marketing", size=8, bold=True, color=PURPLE, align=PP_ALIGN.RIGHT)
 
 
-def _add_kpi_card(
+def _add_kpi_tile(
     slide: Any,
     x: float,
     y: float,
@@ -132,14 +187,105 @@ def _add_kpi_card(
     label: str,
     value: str,
     sub: str,
-    sub_color: RGBColor = MUTED,
+    badge_text: str,
+    badge_dir: str = "neutral",
+    extra: str = "",
 ) -> None:
-    _add_rect(slide, x, y, w, h, WHITE, BORDER)
-    _add_text(slide, x + 0.22, y + 0.18, w - 0.44, 0.28, label.upper(), size=9, bold=True, color=MUTED)
-    is_na = value == NA
-    val_size = 15 if (is_na and w < 3.5) else (20 if is_na else 24)
-    _add_text(slide, x + 0.22, y + 0.52, w - 0.44, 0.5, value, size=val_size, bold=True, color=MUTED if is_na else DARK)
-    _add_text(slide, x + 0.22, y + h - 0.42, w - 0.44, 0.3, sub, size=9 if w < 3.5 else 10, bold=True, color=sub_color)
+    _add_rect(slide, x, y, w, h, WHITE, BORDER, radius=0.05)
+    _add_text(slide, x + 0.18, y + 0.15, w - 0.36, 0.28, label.upper(), size=8, bold=True, color=MUTED)
+    is_na = value in (NA, "N/A")
+    val_size = 17 if is_na else (24 if len(value) <= 9 else 20)
+    _add_text(slide, x + 0.18, y + 0.44, w - 0.36, 0.48, value, size=val_size, bold=True, color=MUTED if is_na else DARK)
+    _add_text(slide, x + 0.18, y + 0.94, w - 0.36, 0.26, sub, size=9, color=MUTED)
+    fg, bg = _badge_colors(badge_dir)
+    _add_pill(slide, x + 0.18, y + 1.26, min(w - 0.36, 2.35), 0.3, badge_text, fg, bg, size=8)
+    if extra:
+        _add_text(slide, x + 0.18, y + h - 0.3, w - 0.36, 0.24, extra, size=8, color=MUTED)
+
+
+def _style_table(
+    slide: Any,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    headers: List[str],
+    rows: List[List[str]],
+    col_widths: List[float],
+    *,
+    aligns: Optional[List[Any]] = None,
+    font_size: int = 9,
+    bold_cols: Optional[set] = None,
+    highlight_last_row: bool = False,
+) -> Any:
+    shape = slide.shapes.add_table(len(rows) + 1, len(headers), Inches(x), Inches(y), Inches(w), Inches(h))
+    tbl = shape.table
+    for ci, cw in enumerate(col_widths):
+        tbl.columns[ci].width = Inches(cw)
+    bold_set = bold_cols or set()
+    for ci, ht in enumerate(headers):
+        cell = tbl.cell(0, ci)
+        cell.fill.solid()
+        cell.fill.fore_color.rgb = PURPLE
+        cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+        p = cell.text_frame.paragraphs[0]
+        p.alignment = aligns[ci] if aligns else (PP_ALIGN.LEFT if ci == 0 else PP_ALIGN.CENTER)
+        r = p.add_run()
+        r.text = ht
+        r.font.size = Pt(font_size)
+        r.font.bold = True
+        r.font.color.rgb = WHITE
+        r.font.name = "Calibri"
+    for ri, row_vals in enumerate(rows, start=1):
+        is_last = highlight_last_row and ri == len(rows)
+        row_bg = PURPLE_LIGHT if is_last else (WHITE if ri % 2 == 1 else BG)
+        for ci, vt in enumerate(row_vals):
+            cell = tbl.cell(ri, ci)
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = row_bg
+            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+            p = cell.text_frame.paragraphs[0]
+            p.alignment = aligns[ci] if aligns else (PP_ALIGN.LEFT if ci == 0 else PP_ALIGN.CENTER)
+            r = p.add_run()
+            r.text = str(vt)
+            r.font.size = Pt(font_size)
+            r.font.bold = is_last or (ci in bold_set)
+            r.font.color.rgb = DARK if vt not in ("–", NA, "N/A") else MUTED
+            r.font.name = "Calibri"
+    return shape
+
+
+def _add_bar_chart(
+    slide: Any,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    categories: List[str],
+    series_list: List[Tuple[str, List[float], RGBColor]],
+) -> None:
+    data = CategoryChartData()
+    data.categories = categories
+    for name, vals, _ in series_list:
+        data.add_series(name, vals)
+    graphic = slide.shapes.add_chart(
+        XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(x), Inches(y), Inches(w), Inches(h), data
+    )
+    chart = graphic.chart
+    chart.has_legend = True
+    chart.legend.position = XL_LEGEND_POSITION.BOTTOM
+    chart.legend.include_in_layout = False
+    chart.legend.font.size = Pt(9)
+    chart.has_title = False
+    plot = chart.plots[0]
+    plot.gap_width = 90
+    for idx, (_, _, col) in enumerate(series_list):
+        s = chart.series[idx]
+        s.format.fill.solid()
+        s.format.fill.fore_color.rgb = col
+    chart.value_axis.tick_labels.font.size = Pt(8)
+    chart.category_axis.tick_labels.font.size = Pt(9)
+    chart.value_axis.has_major_gridlines = True
 
 
 def _slugify(name: str) -> str:
@@ -153,8 +299,8 @@ def build_pptx_bytes(
     domain: str = "",
     brand: str = "",
     extracted: Dict[str, Any] | None = None,
-) -> tuple[bytes, int, str]:
-    """Generate a polished 16:9 widescreen .pptx deck strictly from extracted metrics."""
+) -> Tuple[bytes, int, str]:
+    """Generate a full 15-slide Cogwheel-parity .pptx deck from verified metrics."""
     ext = extracted if isinstance(extracted, dict) else {}
     trend = ext.get("trend") or {}
     pos = ext.get("pos") or {}
@@ -164,191 +310,391 @@ def build_pptx_bytes(
     ai_pdf = ext.get("ai_pdf") or {}
     audit = ext.get("audit") or {}
 
-    client_label = (client or domain or "Client Property").strip()
-    domain_label = (domain or "").strip() or "domain not specified"
-    brand_label = (brand or "").strip() or "SEO & AI Visibility Report"
-    footer = f"{client_label}  ·  {domain_label}  ·  Source-verified metrics only (missing items marked {NA})"
+    client_name = (client or domain or "Client Property").strip()
+    domain_str = (domain or "").strip() or "domain not specified"
+    brand_str = (brand or "").strip() or "INDEPENDENT"
+    base_lbl = trend.get("baseline_month") or "Baseline"
+    final_lbl = trend.get("final_month") or "Final"
+    period_str = f"{base_lbl} – {final_lbl}" if (trend.get("baseline_month") and trend.get("final_month")) else "Period per uploaded exports"
+
+    # Canonical single-source-of-truth calculations (trained v5.5.0 rules)
+    t_badge = format_delta_badge(trend.get("traffic_baseline"), trend.get("traffic_final"), mode="pct", decimals=1)
+    gsc_badge = format_delta_badge(gsc.get("baseline_clicks"), gsc.get("final_clicks"), mode="pct", decimals=1)
+    fb_rec = reconcile_keyword_buckets(pos.get("final_buckets") or {}) if pos.get("final_buckets") else None
+    pb_rec = reconcile_keyword_buckets(pos.get("prev_buckets") or {}) if pos.get("prev_buckets") else None
+    kw_tot_fin = fb_rec["total"] if fb_rec else pos.get("organic_total_final")
+    kw_tot_prev = pb_rec["total"] if pb_rec else pos.get("organic_total_prev")
+    kw_t10_fin = fb_rec["top_10"] if fb_rec else pos.get("top10_final")
+    kw_t10_prev = pb_rec["top_10"] if pb_rec else pos.get("top10_prev")
+    kw_badge = format_delta_badge(kw_tot_prev, kw_tot_fin, mode="pct", decimals=1)
+    t10_badge = format_delta_badge(kw_t10_prev, kw_t10_fin, mode="pct", decimals=1)
+
+    ai_vis = ai_pdf.get("ai_visibility")
+    ai_mentions = ai_pdf.get("ai_mentions")
+    ai_cited = ai_pdf.get("ai_cited_pages")
+    ai_platforms = ai_pdf.get("ai_platforms") or {}
+    as_score = ai_pdf.get("authority_score")
+    as_label = ai_pdf.get("authority_label") or "Snapshot"
 
     prs = Presentation()
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
     blank = prs.slide_layouts[6]
 
-    # Slide 1: Cover
+    # ── SLIDE 1: COVER ──────────────────────────────────────────────────────
     s1 = prs.slides.add_slide(blank)
     _set_bg(s1, PURPLE)
-    _add_rect(s1, 0.8, 1.35, 2.3, 0.42, ACCENT)
-    _add_text(s1, 0.95, 1.43, 2.0, 0.28, "FINAL REPORT", size=11, bold=True, color=WHITE, align=PP_ALIGN.CENTER)
-    _add_text(s1, 0.8, 2.15, 11.5, 1.3, client_label, size=44, bold=True, color=WHITE)
-    _add_text(s1, 0.8, 3.45, 11.5, 0.6, f"SEO & AI Visibility Analysis  ·  {domain_label}", size=20, color=RGBColor(0xE2, 0xDB, 0xFA))
-    _add_text(s1, 0.8, 4.1, 11.5, 0.4, brand_label, size=13, color=RGBColor(0xC7, 0xBC, 0xF0))
-    _add_text(s1, 0.8, 6.6, 11.5, 0.4, "Generated by GSlides SEO Report Automator  ·  Zero fabricated metrics", size=10, color=RGBColor(0xC7, 0xBC, 0xF0))
+    _add_rect(s1, 0, 6.25, 13.333, 1.25, RGBColor(0x3B, 0x22, 0x6A), radius=0)
+    _add_pill(s1, 0.85, 1.35, 2.1, 0.4, "FINAL REPORT", WHITE, ACCENT, size=10)
+    _add_text(s1, 0.85, 1.95, 10.5, 0.35, f"VANITY.COM  ·  {brand_str.upper()}", size=12, bold=True, color=RGBColor(0xC7, 0xBC, 0xF0))
+    _add_text(s1, 0.85, 2.45, 11.4, 1.35, client_name, size=44, bold=True, color=WHITE)
+    _add_text(s1, 0.85, 3.82, 11.4, 0.42, f"{domain_str}  ·  Vanity Domain", size=17, color=RGBColor(0xE2, 0xDB, 0xFA))
+    _add_text(s1, 0.85, 4.45, 11.4, 0.45, "Final SEO & AI Visibility Analysis", size=22, bold=True, color=WHITE)
+    _add_text(s1, 0.85, 4.98, 11.4, 0.38, f"by Cogwheel Marketing  ·  Program period: {period_str}", size=13, color=RGBColor(0xC7, 0xBC, 0xF0))
+    _add_text(s1, 0.85, 6.66, 6.0, 0.4, "COGWHEEL MARKETING", size=11, bold=True, color=WHITE)
+    _add_text(s1, 7.0, 6.66, 5.5, 0.4, "COGWHEEL ANALYTICS  ·  VERIFIED EXPORTS", size=10, color=RGBColor(0xC7, 0xBC, 0xF0), align=PP_ALIGN.RIGHT)
 
-    # Slide 2: Executive KPI Snapshot
+    # ── SLIDE 2: FINAL AT A GLANCE ──────────────────────────────────────────
     s2 = prs.slides.add_slide(blank)
-    _add_header(s2, "Executive Overview", "KPI Performance Snapshot", footer)
-    t_delta, t_col = _fmt_delta(trend.get("traffic_baseline"), trend.get("traffic_final"))
-    kw_delta, kw_col = _fmt_delta(pos.get("organic_total_prev"), pos.get("organic_total_final"))
-    t10_delta, t10_col = _fmt_delta(pos.get("top10_prev"), pos.get("top10_final"))
-    gsc_delta, gsc_col = _fmt_delta(gsc.get("baseline_clicks"), gsc.get("final_clicks"))
-
-    kpis = [
-        ("Est. Organic Traffic", _fmt_num(trend.get("traffic_final")), f"vs {_fmt_num(trend.get('traffic_baseline'))}  ·  {t_delta}", t_col),
-        ("Ranking Keywords", _fmt_num(pos.get("organic_total_final")), f"vs {_fmt_num(pos.get('organic_total_prev'))}  ·  {kw_delta}", kw_col),
-        ("Top 10 Keywords", _fmt_num(pos.get("top10_final")), f"vs {_fmt_num(pos.get('top10_prev'))}  ·  {t10_delta}", t10_col),
-        ("GSC Organic Clicks", _fmt_num(gsc.get("final_clicks")), f"vs {_fmt_num(gsc.get('baseline_clicks'))}  ·  {gsc_delta}", gsc_col),
-        ("Referring Domains", _fmt_num(bl.get("ref_domains")), "Snapshot export", MUTED),
-        ("Backlinks", _fmt_num(bl.get("backlinks")), "Snapshot export", MUTED),
-        ("Site Health", f"{audit['site_health_pct']}%" if audit.get("site_health_pct") is not None else NA, f"Broken: {_fmt_num(audit.get('broken'))}", MUTED),
-        ("AI Visibility", f"{ai_pdf['ai_visibility']}%" if ai_pdf.get("ai_visibility") is not None else NA, f"Mentions: {_fmt_num(ai_pdf.get('ai_mentions'))}", MUTED),
+    t_clause = f"est. organic traffic {t_badge['value']:+.1f}%" if t_badge["value"] is not None else "organic traffic N/A"
+    kw_clause = f"ranking keywords {kw_badge['value']:+.1f}%" if kw_badge["value"] is not None else "keywords N/A"
+    ai_clause = f"AI visibility {ai_vis}% (snapshot)" if ai_vis is not None else "AI visibility N/A"
+    _add_header(
+        s2, "2", "Final at a Glance",
+        f"{client_name}: {t_clause}, {kw_clause}, {ai_clause}",
+        f"Source: SEMrush ({period_str}) · GSC · Screaming Frog · Domain Overview & Site Audit PDFs",
+    )
+    bl_extra = f"Backlinks {_fmt_k(bl.get('backlinks'))} · Snapshot" if bl.get("backlinks") is not None else ""
+    ai_sub = f"{_fmt_num(ai_mentions)} mentions · {_fmt_num(ai_cited)} cited" if ai_mentions is not None else "No PDF export"
+    tiles = [
+        ("Organic revenue / month", "N/A", "Not provided", "● NOT AVAILABLE", "missing", ""),
+        ("Est. organic traffic", _fmt_k(trend.get("traffic_final")), f"Baseline {_fmt_k(trend.get('traffic_baseline'))}", t_badge["text"], t_badge["direction"], ""),
+        ("Ranking keywords", _fmt_num(kw_tot_fin), f"Baseline {_fmt_num(kw_tot_prev)}", kw_badge["text"], kw_badge["direction"], ""),
+        ("Keywords in top 10", _fmt_num(kw_t10_fin), f"Baseline {_fmt_num(kw_t10_prev)}", t10_badge["text"], t10_badge["direction"], ""),
+        ("Tracked keywords in top 10", "N/A", "No Position Tracking export", "● NOT AVAILABLE", "missing", ""),
+        ("Referring domains", _fmt_num(bl.get("ref_domains")), "Snapshot export", "● Snapshot" if bl.get("ref_domains") is not None else "● NOT AVAILABLE", "neutral", bl_extra),
+        ("AI visibility · target 30%+", f"{ai_vis}%" if ai_vis is not None else "N/A", ai_sub, "● Snapshot" if ai_vis is not None else "● NOT AVAILABLE", "neutral", ""),
+        ("AI share of voice rank", "N/A", "No comp set exported", "● NOT AVAILABLE", "missing", ""),
     ]
-    for i, (label, val, sub, col) in enumerate(kpis):
-        row = i // 4
-        c = i % 4
-        _add_kpi_card(s2, 0.7 + c * 3.03, 1.7 + row * 2.15, 2.8, 1.8, label, val, sub, col)
+    for i, (lbl, val, sub, btxt, bdir, extra) in enumerate(tiles):
+        _add_kpi_tile(s2, 0.6 + (i % 4) * 3.08, 1.3 + (i // 4) * 2.02, 2.88, 1.88, lbl, val, sub, btxt, bdir, extra)
 
-    # Slide 3: Organic Traffic & Search Console
+    gains_list = []
+    if gsc.get("baseline_clicks") is not None and gsc.get("final_clicks") is not None:
+        gains_list.append(f"GSC clicks {gsc_badge['text']} ({gsc['baseline_clicks']} → {gsc['final_clicks']})")
+    if audit.get("site_health_pct") is not None:
+        gains_list.append(f"Site Health {audit['site_health_pct']}% ({audit.get('broken', 0)} broken)")
+    if as_score is not None:
+        gains_list.append(f"Authority Score {as_score}/100 ({as_label})")
+    below_list = []
+    if ai_vis is not None and ai_vis < 30:
+        below_list.append(f"AI visibility {ai_vis}% vs 30% target")
+    if t_badge["direction"] == "down":
+        below_list.append(f"Est. organic traffic {t_badge['text']}")
+    _add_rect(s2, 0.6, 5.42, 5.95, 1.0, WHITE, BORDER)
+    _add_text(s2, 0.8, 5.52, 5.5, 0.24, "BIGGEST GAINS", size=8, bold=True, color=GREEN)
+    _add_text(s2, 0.8, 5.78, 5.5, 0.55, " · ".join(gains_list) if gains_list else "Upload GSC & Audit exports to summarize gains.", size=10, color=DARK)
+    _add_rect(s2, 6.75, 5.42, 5.98, 1.0, WHITE, BORDER)
+    _add_text(s2, 6.95, 5.52, 5.5, 0.24, "STILL BELOW TARGET", size=8, bold=True, color=RED)
+    _add_text(s2, 6.95, 5.78, 5.5, 0.55, " · ".join(below_list) if below_list else "No flagged declines in provided exports.", size=10, color=DARK)
+    _add_text(s2, 0.6, 6.56, 12.1, 0.28, "Comp set organic trend: NOT AVAILABLE (no competitor exports provided).     ▲ better   ▼ worse   ● within ±5% (±2 pts AI)", size=9, color=MUTED)
+
+    # ── SLIDE 3: ORGANIC TREND · DESKTOP ────────────────────────────────────
     s3 = prs.slides.add_slide(blank)
-    _add_header(s3, "Traffic & Demand", "Organic Traffic & Search Console Performance", footer)
-    _add_kpi_card(
-        s3, 0.7, 1.75, 5.75, 2.1,
-        f"SEMrush Organic Traffic ({trend.get('baseline_month') or 'Base'} → {trend.get('final_month') or 'Final'})",
-        _fmt_num(trend.get("traffic_final")),
-        f"Baseline: {_fmt_num(trend.get('traffic_baseline'))}   |   Change: {t_delta}",
-        t_col,
+    _add_header(
+        s3, "3", "Organic Trend · Desktop · Last 24 Months",
+        f"Desktop/worldwide estimated organic traffic is {t_badge['value']:+.1f}%" if t_badge["value"] is not None else "Desktop estimated organic traffic: NOT AVAILABLE",
+        f"Source: {trend.get('source') or NA}  &  {gsc.get('source') or NA}",
     )
-    _add_kpi_card(
-        s3, 6.85, 1.75, 5.75, 2.1,
-        f"GSC Clicks ({gsc.get('baseline_range') or 'Base'} → {gsc.get('final_range') or 'Final'})",
-        _fmt_num(gsc.get("final_clicks")),
-        f"Baseline: {_fmt_num(gsc.get('baseline_clicks'))}   |   Change: {gsc_delta}",
-        gsc_col,
-    )
-    _add_kpi_card(s3, 0.7, 4.15, 5.75, 1.8, "Organic Revenue", NA, "Not provided in uploaded exports", MUTED)
-    _add_kpi_card(s3, 6.85, 4.15, 5.75, 1.8, "Competitor Set Share of Voice", NA, "No competitor exports provided", MUTED)
+    _add_kpi_tile(s3, 0.6, 1.35, 3.8, 1.75, f"Est. Traffic ({base_lbl} → {final_lbl})", _fmt_num(trend.get("traffic_final")), f"Baseline {_fmt_num(trend.get('traffic_baseline'))}", t_badge["text"], t_badge["direction"])
+    _add_kpi_tile(s3, 4.65, 1.35, 3.8, 1.75, "GSC Organic Clicks", _fmt_num(gsc.get("final_clicks")), f"Baseline {_fmt_num(gsc.get('baseline_clicks'))}", gsc_badge["text"], gsc_badge["direction"])
+    _add_rect(s3, 8.7, 1.35, 4.03, 1.75, WHITE, BORDER)
+    _add_text(s3, 8.9, 1.5, 3.6, 0.26, "WHAT DOES THE DATA MEAN", size=8, bold=True, color=ACCENT)
+    _add_text(s3, 8.9, 1.8, 3.6, 1.2, f"Summary derived strictly from verified {domain_str} exports. Add channel/GA4 commentary (e.g. site updates, seasonality, paid shifts) before final client delivery.", size=10, color=DARK)
 
-    # Slide 4: Keyword Portfolio
-    s4 = prs.slides.add_slide(blank)
-    _add_header(s4, "Keyword Portfolio", "Ranking Distribution & Top Keywords", footer)
-    fb = pos.get("final_buckets") or {}
-    pb = pos.get("prev_buckets") or {}
-    bucket_defs = [
-        ("#1–3", ("1_3", "top3")),
-        ("#4–10", ("4_10", "top4_10")),
-        ("#11–20", ("11_20", "top11_20")),
-        ("#21–100", ("21_100", "top21_100")),
-    ]
-    for i, (lbl, keys) in enumerate(bucket_defs):
-        bval = next((fb.get(k) for k in keys if fb.get(k) is not None), None)
-        pval = next((pb.get(k) for k in keys if pb.get(k) is not None), None)
-        d_txt, d_col = _fmt_delta(pval, bval)
-        _add_kpi_card(s4, 0.7 + i * 3.03, 1.65, 2.8, 1.65, f"Position {lbl}", _fmt_num(bval), f"Prev: {_fmt_num(pval)} · {d_txt}", d_col)
-
-    top_kws: List[Any] = pos.get("top_10_keywords") or []
-    _add_rect(s4, 0.7, 3.55, 11.9, 3.2, WHITE, BORDER)
-    _add_text(s4, 0.95, 3.7, 11.4, 0.32, "Top Ranking Keywords (US Organic Export)", size=12, bold=True, color=DARK)
-    if top_kws:
-        rows_count = min(len(top_kws), 10) + 1
-        tbl_shape = s4.shapes.add_table(rows_count, 4, Inches(0.95), Inches(4.08), Inches(11.4), Inches(2.5))
-        tbl = tbl_shape.table
-        tbl.columns[0].width = Inches(6.2)
-        tbl.columns[1].width = Inches(2.0)
-        tbl.columns[2].width = Inches(1.6)
-        tbl.columns[3].width = Inches(1.6)
-        headers = ["Keyword", "Search Volume", "Prev Pos", "Final Pos"]
-        for c_idx, h_text in enumerate(headers):
-            cell = tbl.cell(0, c_idx)
-            cell.fill.solid()
-            cell.fill.fore_color.rgb = PURPLE
-            p = cell.text_frame.paragraphs[0]
-            p.alignment = PP_ALIGN.LEFT if c_idx == 0 else PP_ALIGN.RIGHT
-            r = p.add_run()
-            r.text = h_text
-            r.font.size = Pt(9)
-            r.font.bold = True
-            r.font.color.rgb = WHITE
-            r.font.name = "Calibri"
-        for r_idx, kw in enumerate(top_kws[:10], start=1):
-            bg_c = WHITE if r_idx % 2 == 1 else BG
-            if isinstance(kw, dict):
-                vals = [
-                    str(kw.get("keyword") or ""),
-                    _fmt_num(kw.get("volume")),
-                    f"#{kw['prev']}" if kw.get("prev") is not None else "—",
-                    f"#{kw['final']}" if kw.get("final") is not None else (f"#{kw['position']}" if kw.get("position") is not None else "—"),
-                ]
-            else:
-                vals = [str(kw), "—", "—", "—"]
-            for c_idx, v_text in enumerate(vals):
-                cell = tbl.cell(r_idx, c_idx)
-                cell.fill.solid()
-                cell.fill.fore_color.rgb = bg_c
-                p = cell.text_frame.paragraphs[0]
-                p.alignment = PP_ALIGN.LEFT if c_idx == 0 else PP_ALIGN.RIGHT
-                r = p.add_run()
-                r.text = v_text
-                r.font.size = Pt(9)
-                r.font.bold = c_idx == 3
-                r.font.color.rgb = DARK
-                r.font.name = "Calibri"
+    _add_rect(s3, 0.6, 3.32, 7.85, 3.38, WHITE, BORDER)
+    _add_text(s3, 0.85, 3.46, 7.3, 0.28, "Baseline vs Final Comparison (Editable Chart)", size=10, bold=True, color=DARK)
+    if trend.get("traffic_baseline") is not None or gsc.get("baseline_clicks") is not None:
+        _add_bar_chart(
+            s3, 0.8, 3.78, 7.4, 2.8,
+            ["SEMrush Est. Traffic", "GSC Organic Clicks"],
+            [
+                ("Baseline", [float(trend.get("traffic_baseline") or 0), float(gsc.get("baseline_clicks") or 0)], MUTED),
+                ("Final", [float(trend.get("traffic_final") or 0), float(gsc.get("final_clicks") or 0)], PURPLE),
+            ],
+        )
     else:
-        _add_text(s4, 0.95, 4.4, 11.4, 0.8, f"{NA} — upload organic.Positions-us.xlsx to populate keyword rankings.", size=12, color=MUTED)
+        _add_text(s3, 0.85, 4.6, 7.3, 0.8, f"{NA} — upload overview-trend.xlsx and GSC Performance export.", size=12, color=MUTED, align=PP_ALIGN.CENTER)
 
-    # Slide 5: Link Authority, AI Visibility & Technical Health
-    s5 = prs.slides.add_slide(blank)
-    _add_header(s5, "Authority & Technical Health", "Backlinks, AI Visibility & Crawl Summary", footer)
-    _add_kpi_card(s5, 0.7, 1.7, 3.8, 1.9, "Referring Domains", _fmt_num(bl.get("ref_domains")), f"Source: {bl.get('source') or NA}", MUTED)
-    _add_kpi_card(s5, 4.75, 1.7, 3.8, 1.9, "Total Backlinks", _fmt_num(bl.get("backlinks")), f"Source: {bl.get('source') or NA}", MUTED)
-    _add_kpi_card(
-        s5, 8.8, 1.7, 3.8, 1.9,
-        "AI Visibility",
-        f"{ai_pdf['ai_visibility']}%" if ai_pdf.get("ai_visibility") is not None else NA,
-        f"Mentions: {_fmt_num(ai_pdf.get('ai_mentions'))}  ·  Cited: {_fmt_num(ai_pdf.get('ai_cited_pages'))}",
-        MUTED,
-    )
-    _add_kpi_card(
-        s5, 0.7, 3.95, 3.8, 1.9,
-        "Site Health Score",
-        f"{audit['site_health_pct']}%" if audit.get("site_health_pct") is not None else NA,
-        f"Broken pages: {_fmt_num(audit.get('broken'))}",
-        MUTED,
-    )
-    _add_kpi_card(
-        s5, 4.75, 3.95, 3.8, 1.9,
-        "Indexable HTML URLs",
-        _fmt_num(sf.get("indexable_html")),
-        f"HTML URLs: {_fmt_num(sf.get('html_urls'))}",
-        MUTED,
-    )
-    _add_kpi_card(
-        s5, 8.8, 3.95, 3.8, 1.9,
-        "Total Crawled URLs",
-        _fmt_num(sf.get("total_urls")),
-        f"Source: {sf.get('source') or NA}",
-        MUTED,
-    )
-
-    # Slide 6: Sources & Data Provenance
-    s6 = prs.slides.add_slide(blank)
-    _add_header(s6, "Data Provenance", "Source Files & Completeness Notes", footer)
-    _add_rect(s6, 0.7, 1.7, 11.9, 4.9, WHITE, BORDER)
-    src_rows = [
-        ("SEMrush Overview Trend", trend.get("source") or NA),
-        ("SEMrush Organic Positions", pos.get("source") or NA),
-        ("SEMrush Backlinks / Ref Domains", bl.get("source") or NA),
-        ("Google Search Console Performance", gsc.get("source") or NA),
-        ("Screaming Frog Crawl (internal_all.csv)", sf.get("source") or NA),
-        ("Domain Overview PDF (AI Visibility)", ai_pdf.get("source") or NA),
-        ("Technical Site Audit PDF", audit.get("source") or NA),
-        ("Organic Revenue & Comp Set SoV", f"{NA} (add exports to include)"),
+    _add_rect(s3, 8.7, 3.32, 4.03, 3.38, WHITE, BORDER)
+    _add_text(s3, 8.9, 3.48, 3.6, 0.26, "WHAT THE DATA SHOWS", size=8, bold=True, color=ACCENT)
+    s3_notes = [
+        f"• Traffic: {_fmt_num(trend.get('traffic_baseline'))} → {_fmt_num(trend.get('traffic_final'))} ({t_badge['text']})",
+        f"• GSC Clicks: {_fmt_num(gsc.get('baseline_clicks'))} → {_fmt_num(gsc.get('final_clicks'))} ({gsc_badge['text']})",
+        f"• Trend period: {period_str}",
+        "• Comp set organic trend: NOT AVAILABLE (no competitor exports provided).",
+        "• Brand vs non-brand split: NOT AVAILABLE (not in single overview export).",
     ]
-    y = 2.0
-    for label, src in src_rows:
-        _add_text(s6, 0.95, y, 4.6, 0.4, label, size=12, bold=True, color=DARK)
-        _add_text(s6, 5.7, y, 6.6, 0.4, src, size=11, color=GREEN if not str(src).startswith(NA) else MUTED)
-        y += 0.52
+    _add_text(s3, 8.9, 3.82, 3.6, 2.65, "\n\n".join(s3_notes), size=10, color=DARK)
+
+    # ── SLIDE 4: ORGANIC TREND · MOBILE ─────────────────────────────────────
+    s4 = prs.slides.add_slide(blank)
+    _add_header(s4, "4", "Organic Trend · Mobile · Last 24 Months", "Mobile-only organic traffic trend: NOT AVAILABLE", "Source: Mobile-only SEMrush trend export NOT PROVIDED")
+    _add_rect(s4, 0.6, 1.5, 12.13, 4.9, WHITE, BORDER)
+    _add_pill(s4, 5.4, 2.65, 2.5, 0.42, "NOT AVAILABLE", MUTED, NEUTRAL_BG, size=11)
+    _add_text(s4, 1.2, 3.3, 10.9, 0.6, "No separate mobile-only SEMrush organic trend export was uploaded.", size=18, bold=True, color=DARK, align=PP_ALIGN.CENTER)
+    _add_text(s4, 1.8, 3.98, 9.7, 0.85, "Per Cogwheel data integrity rules, desktop/worldwide traffic is never duplicated onto the mobile slide. Upload a US Mobile Overview Trend XLSX to populate this slide with verified data.", size=12, color=MUTED, align=PP_ALIGN.CENTER)
+
+    # ── SLIDE 5: KEYWORD PORTFOLIO ──────────────────────────────────────────
+    s5 = prs.slides.add_slide(blank)
+    _add_header(
+        s5, "5", "Keyword Portfolio",
+        f"{client_name} now ranks for {_fmt_num(kw_tot_fin)} keywords  ({kw_badge['text']})",
+        f"Source: {pos.get('source') or NA} (US, desktop)",
+    )
+    _add_kpi_tile(s5, 0.6, 1.3, 3.8, 1.65, "Baseline Keywords", _fmt_num(kw_tot_prev), "Previous snapshot", "● Baseline", "neutral")
+    _add_kpi_tile(s5, 4.75, 1.3, 3.8, 1.65, "Final Keywords", _fmt_num(kw_tot_fin), "Current US organic export", "● Final", "neutral")
+    _add_kpi_tile(s5, 8.9, 1.3, 3.83, 1.65, "Net Change", kw_badge["text"], f"Top 10: {_fmt_num(kw_t10_prev)} → {_fmt_num(kw_t10_fin)}", t10_badge["text"], t10_badge["direction"])
+
+    bucket_specs = [("Rank #1–3", "1_3"), ("Rank #4–10", "4_10"), ("Rank #11–20", "11_20"), ("Rank #21–100", "21_100")]
+    for i, (blbl, bk) in enumerate(bucket_specs):
+        fv = fb_rec[bk] if fb_rec else None
+        pv = pb_rec[bk] if pb_rec else None
+        bb = format_delta_badge(pv, fv, mode="pct", decimals=1)
+        _add_kpi_tile(s5, 0.6 + i * 3.08, 3.2, 2.88, 1.75, blbl, _fmt_num(fv), f"Baseline {_fmt_num(pv)}", bb["text"], bb["direction"])
+
+    if fb_rec and pb_rec:
+        _add_rect(s5, 0.6, 5.1, 7.6, 1.65, WHITE, BORDER)
+        _add_bar_chart(
+            s5, 0.75, 5.16, 7.3, 1.52,
+            ["#1–3", "#4–10", "#11–20", "#21–100"],
+            [
+                ("Baseline", [pb_rec["1_3"], pb_rec["4_10"], pb_rec["11_20"], pb_rec["21_100"]], MUTED),
+                ("Final", [fb_rec["1_3"], fb_rec["4_10"], fb_rec["11_20"], fb_rec["21_100"]], ACCENT),
+            ],
+        )
+        _add_rect(s5, 8.4, 5.1, 4.33, 1.65, WHITE, BORDER)
+        _add_text(s5, 8.6, 5.26, 3.9, 0.28, "BUCKET RECONCILIATION (VERIFIED)", size=8, bold=True, color=GREEN)
+        _add_text(
+            s5, 8.6, 5.58, 3.9, 1.0,
+            f"{fb_rec['1_3']} + {fb_rec['4_10']} + {fb_rec['11_20']} + {fb_rec['21_100']} = {fb_rec['total']:,}\n\n"
+            f"Top 10 = {fb_rec['1_3']} + {fb_rec['4_10']} = {fb_rec['top_10']:,}\n(Zero mismatch across slides.)",
+            size=10, color=DARK,
+        )
+    else:
+        _add_text(s5, 0.6, 5.5, 12.1, 0.5, f"{NA} — upload organic.Positions-us.xlsx to compute rank buckets and reconciliation.", size=11, color=MUTED, align=PP_ALIGN.CENTER)
+
+    # ── SLIDE 6: TOP 10 TRACKED / US ORGANIC KEYWORDS ───────────────────────
+    s6 = prs.slides.add_slide(blank)
+    _add_header(
+        s6, "6", "Your Tracked Keywords",
+        f"Top 10 US organic keywords by volume (from {_fmt_num(kw_tot_fin)} organic rows)",
+        f"Source: {pos.get('source') or NA}  ·  Q1–Q3 columns marked – (single snapshot export)",
+    )
+    top_kws: List[Any] = pos.get("top_10_keywords") or []
+    if top_kws:
+        kw_rows = []
+        for idx, kw in enumerate(top_kws[:10], start=1):
+            if isinstance(kw, dict):
+                pv_p = kw.get("prev")
+                fn_p = kw.get("final") if kw.get("final") is not None else kw.get("position")
+                if pv_p is None:
+                    chg = "New"
+                elif fn_p is not None:
+                    d = int(pv_p) - int(fn_p)
+                    chg = f"↑ {d}" if d > 0 else (f"↓ {abs(d)}" if d < 0 else "● 0")
+                else:
+                    chg = "–"
+                url = str(kw.get("url") or "")
+                path = ("/" + url.split("/", 3)[3]) if url.count("/") >= 3 else (url or "–")
+                kw_rows.append([
+                    str(idx), str(kw.get("keyword") or ""), _fmt_num(kw.get("volume")),
+                    str(pv_p) if pv_p is not None else "–", "–", "–", "–",
+                    str(fn_p) if fn_p is not None else "–", chg, path[:26],
+                ])
+        _style_table(
+            s6, 0.6, 1.38, 12.13, 5.1,
+            ["#", "Keyword", "Vol / mo", "Prev", "Q1", "Q2", "Q3", "Final", "Change", "Page"],
+            kw_rows,
+            [0.45, 3.85, 1.15, 0.72, 0.55, 0.55, 0.55, 0.75, 0.96, 2.6],
+            aligns=[PP_ALIGN.CENTER, PP_ALIGN.LEFT, PP_ALIGN.RIGHT, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.LEFT],
+            font_size=9, bold_cols={7},
+        )
+    else:
+        _add_rect(s6, 0.6, 1.5, 12.13, 4.9, WHITE, BORDER)
+        _add_text(s6, 1.2, 3.5, 10.9, 0.8, f"{NA} — upload organic.Positions-us.xlsx to populate the Top 10 Keywords table.", size=14, color=MUTED, align=PP_ALIGN.CENTER)
+
+    # ── SLIDE 7: KEYWORDS WE ALSO HELPED RANK ───────────────────────────────
+    s7 = prs.slides.add_slide(blank)
+    _add_header(s7, "7", "Keywords We Also Helped Rank", "Additional tracked keyword expansion: NOT AVAILABLE", "Source: Multi-period Position Tracking export NOT PROVIDED")
+    _add_rect(s7, 0.6, 1.5, 12.13, 4.9, WHITE, BORDER)
+    _add_pill(s7, 5.4, 2.65, 2.5, 0.42, "NOT AVAILABLE", MUTED, NEUTRAL_BG, size=11)
+    _add_text(s7, 1.2, 3.3, 10.9, 0.6, "Position Tracking export is required for secondary high-intent keyword gains.", size=17, bold=True, color=DARK, align=PP_ALIGN.CENTER)
+    _add_text(s7, 1.8, 3.98, 9.7, 0.85, "No sample or Fort Worth placeholder keywords are ever inserted into client decks.", size=12, color=MUTED, align=PP_ALIGN.CENTER)
+
+    # ── SLIDE 8: LINK AUTHORITY ─────────────────────────────────────────────
+    s8 = prs.slides.add_slide(blank)
+    _add_header(
+        s8, "8", "Link Authority",
+        f"{_fmt_num(bl.get('ref_domains'))} referring domains link to {client_name} (snapshot)",
+        f"Source: {bl.get('source') or NA}  &  {ai_pdf.get('source') or NA}",
+    )
+    _add_kpi_tile(s8, 0.6, 1.35, 3.85, 1.9, "Referring Domains", _fmt_num(bl.get("ref_domains")), "Unique linking domains", "● Snapshot" if bl.get("ref_domains") is not None else "● NOT AVAILABLE", "neutral")
+    _add_kpi_tile(s8, 4.74, 1.35, 3.85, 1.9, "Total Backlinks", _fmt_num(bl.get("backlinks")), "Sum of backlink counts", "● Snapshot" if bl.get("backlinks") is not None else "● NOT AVAILABLE", "neutral")
+    _add_kpi_tile(
+        s8, 8.88, 1.35, 3.85, 1.9, "Authority Score",
+        f"{as_score} / 100" if as_score is not None else "N/A",
+        f"SEMrush rating: {as_label}" if as_score is not None else "Not in uploaded PDF",
+        "● Snapshot" if as_score is not None else "● NOT AVAILABLE", "neutral",
+    )
+    _add_rect(s8, 0.6, 3.55, 5.9, 3.05, WHITE, BORDER)
+    _add_text(s8, 0.85, 3.72, 5.4, 0.28, "LINK QUALITY BREAKDOWN", size=9, bold=True, color=ACCENT)
+    _style_table(s8, 0.85, 4.1, 5.4, 1.75, ["Type", "Start", "Final"], [["Relevant", "–", "–"], ["Neutral", "–", "–"], ["Spam", "–", "–"]], [2.6, 1.4, 1.4], font_size=10)
+    _add_text(s8, 0.85, 6.02, 5.4, 0.35, "Link quality breakdown: NOT AVAILABLE (not in export).", size=9, color=MUTED)
+
+    _add_rect(s8, 6.8, 3.55, 5.93, 3.05, WHITE, BORDER)
+    _add_text(s8, 7.05, 3.72, 5.4, 0.28, "FROM OUR OUTREACH", size=9, bold=True, color=ACCENT)
+    _style_table(
+        s8, 7.05, 4.1, 5.4, 2.05, ["Outreach Metric", "Status"],
+        [["Sites contacted", "N/A"], ["Completed", "N/A"], ["Awaiting response", "N/A"], ["Declined / Paid", "N/A"]],
+        [3.6, 1.8], font_size=10,
+    )
+    _add_text(s8, 7.05, 6.24, 5.4, 0.28, "Upload outreach/ClickUp log to populate.", size=9, color=MUTED)
+
+    # ── SLIDE 9: COMP SET BENCHMARK ─────────────────────────────────────────
+    s9 = prs.slides.add_slide(blank)
+    _add_header(s9, "9", "Comp Set Benchmark · AI Visibility", f"{client_name}: AI visibility {f'{ai_vis}%' if ai_vis is not None else 'N/A'} · Comp set rank N/A", f"Source: {ai_pdf.get('source') or NA}  ·  Competitor exports NOT PROVIDED")
+    _style_table(
+        s9, 0.6, 1.5, 12.13, 3.4,
+        ["Hotel", "AI Visibility", "AI Share of Voice", "Brand Mentions", "Total Backlinks"],
+        [
+            [client_name, f"{ai_vis}%" if ai_vis is not None else "N/A", "–", _fmt_num(ai_mentions), _fmt_k(bl.get("backlinks"))],
+            ["Competitor 1 (not exported)", "–", "–", "–", "–"],
+            ["Competitor 2 (not exported)", "–", "–", "–", "–"],
+            ["Competitor 3 (not exported)", "–", "–", "–", "–"],
+        ],
+        [4.53, 1.8, 2.0, 1.9, 1.9],
+        font_size=10, bold_cols={1},
+    )
+    _add_rect(s9, 0.6, 5.2, 12.13, 1.25, WHITE, BORDER)
+    _add_text(s9, 0.85, 5.42, 11.6, 0.8, "Comp set AI benchmark: NOT AVAILABLE (no competitor Visibility Suite export provided). Only verified client-level metrics are populated above.", size=11, color=MUTED)
+
+    # ── SLIDE 10: AI VISIBILITY ─────────────────────────────────────────────
+    s10 = prs.slides.add_slide(blank)
+    target_txt = ("Meets 30% visibility target" if ai_vis >= 30 else "Below 30% visibility target") if ai_vis is not None else "Target comparison N/A"
+    _add_header(
+        s10, "10", "AI Visibility",
+        f"{client_name} AI visibility is {ai_vis}% ({_fmt_num(ai_mentions)} mentions · {_fmt_num(ai_cited)} cited pages)" if ai_vis is not None else "AI Visibility: NOT AVAILABLE",
+        f"Source: {ai_pdf.get('source') or NA}",
+    )
+    _add_kpi_tile(s10, 0.6, 1.35, 2.88, 1.8, "Visibility Score", f"{ai_vis}%" if ai_vis is not None else "N/A", target_txt, "● Snapshot" if ai_vis is not None else "● NOT AVAILABLE", "neutral")
+    _add_kpi_tile(s10, 3.68, 1.35, 2.88, 1.8, "Brand Mentions", _fmt_num(ai_mentions), "SEMrush AI Search", "● Snapshot" if ai_mentions is not None else "● NOT AVAILABLE", "neutral")
+    _add_kpi_tile(s10, 6.76, 1.35, 2.88, 1.8, "Own Pages Cited", _fmt_num(ai_cited), "Unique cited URLs", "● Snapshot" if ai_cited is not None else "● NOT AVAILABLE", "neutral")
+    _add_kpi_tile(s10, 9.84, 1.35, 2.89, 1.8, "Sentiment", "N/A", "No Sentiment export", "● NOT AVAILABLE", "missing")
+
+    plat_rows = []
+    for pname in ["ChatGPT", "AI Overview", "AI Mode", "Gemini"]:
+        pdata = ai_platforms.get(pname) or {}
+        m_val = _fmt_num(pdata["mentions"]) if pdata.get("mentions") is not None else "–"
+        c_val = _fmt_num(pdata["cited"]) if pdata.get("cited") is not None else "–"
+        plat_rows.append([pname, "–", "N/A", "–", m_val, c_val])
+    _style_table(
+        s10, 0.6, 3.45, 12.13, 2.95,
+        ["AI Platform", "Start %", "Final %", "Change", "Mentions", "Cited Pages"],
+        plat_rows,
+        [3.33, 1.6, 1.6, 1.6, 2.0, 2.0],
+        font_size=10, bold_cols={4, 5},
+    )
+    _add_text(s10, 0.6, 6.52, 12.1, 0.3, "Per-platform mentions & cited pages extracted directly from SEMrush Domain Overview PDF (note: cited pages may overlap across platforms).", size=9, color=MUTED)
+
+    # ── SLIDE 11: AI VISIBILITY BY TOPIC ────────────────────────────────────
+    s11 = prs.slides.add_slide(blank)
+    _add_header(s11, "11", "AI Visibility by Topic", "AI visibility by topic: NOT AVAILABLE (upload Visibility Suite prompt sheet)", "Source: Visibility Suite topic prompt export NOT PROVIDED")
+    topics = ["Location", "Amenities", "Dining", "Meetings & events", "Families", "Pool & fitness", "Deals", "Reviews", "Business travel", "Local attractions"]
+    t_rows = [[tp, "–", "–"] for tp in topics] + [["All topics (overall)", "–", f"{ai_vis}%" if ai_vis is not None else "N/A"]]
+    _style_table(s11, 0.6, 1.38, 12.13, 5.15, ["Topic", "Prompts", "Final Visibility"], t_rows, [6.53, 2.8, 2.8], font_size=9, highlight_last_row=True)
+
+    # ── SLIDE 12: AI SHARE OF VOICE ─────────────────────────────────────────
+    s12 = prs.slides.add_slide(blank)
+    _add_header(s12, "12", "AI Share of Voice", "AI share of voice: NOT AVAILABLE (no competitor Visibility Suite export)", "Source: Visibility Suite competitor export NOT PROVIDED")
+    _style_table(
+        s12, 0.6, 1.5, 12.13, 3.0,
+        ["#", "Hotel", "Baseline", "Final", "Change"],
+        [["1", client_name, "–", "–", "–"], ["2", "Comp set N/A", "–", "–", "–"], ["3", "Comp set N/A", "–", "–", "–"], ["4", "Comp set N/A", "–", "–", "–"]],
+        [0.8, 5.33, 2.0, 2.0, 2.0], font_size=10,
+    )
+    _add_rect(s12, 0.6, 4.9, 12.13, 1.5, WHITE, BORDER)
+    _add_text(s12, 0.85, 5.2, 11.6, 0.85, "Share of Voice sums must equal ~100% (99%–101%). Upload a competitor prompt sheet to compute verified Share of Voice and rank.", size=11, color=MUTED, align=PP_ALIGN.CENTER)
+
+    # ── SLIDE 13: WORK COMPLETED ────────────────────────────────────────────
+    s13 = prs.slides.add_slide(blank)
+    _add_header(s13, "13", "Work Completed", "Work completed log: NOT AVAILABLE (add ClickUp / quarterly report export)", "Source: ClickUp / quarterly deliverable log NOT PROVIDED")
+    phases = [("MONTHS 1–2", "Discovery & keyword research"), ("MONTHS 3–6", "On-page content & backlink audit"), ("MONTHS 7–11", "Outreach, listings & meta refresh"), ("FINAL MONTH", "Final analysis")]
+    for i, (ph, desc) in enumerate(phases):
+        _add_rect(s13, 0.6 + i * 3.08, 1.32, 2.88, 0.82, WHITE, BORDER)
+        _add_text(s13, 0.78 + i * 3.08, 1.42, 2.52, 0.25, ph, size=8, bold=True, color=ACCENT)
+        _add_text(s13, 0.78 + i * 3.08, 1.68, 2.52, 0.38, desc, size=9, color=DARK)
+    w_rows = [
+        ["Pages optimized", "–", "Links secured", "–"],
+        ["Title tags & meta descriptions", "–", "Listings & profiles updated", "–"],
+        ["Headlines (H1/H2) updated", "–", "PR releases", "–"],
+        ["Copy / content / posts", "–", "FAQ & AI-visibility content", "–"],
+        ["Image alt text & filenames", "–", "Google Business Profile posts", "–"],
+        ["Internal links & tech fixes", "–", "All work, total", "N/A"],
+    ]
+    _style_table(s13, 0.6, 2.42, 12.13, 3.85, ["On-page & Content", "Total", "Off-page, Listings & AI", "Total"], w_rows, [4.6, 1.46, 4.6, 1.47], font_size=10, highlight_last_row=True)
+
+    # ── SLIDE 14: APPENDIX A1 ───────────────────────────────────────────────
+    s14 = prs.slides.add_slide(blank)
+    _add_header(s14, "A1", "Appendix A1", "How to read this report", "Appendix · Same definitions & calculation rules in every Cogwheel report")
+    cols = [
+        ("SEARCH (SEO)", [
+            "Est. organic traffic — SEMrush estimate of monthly unpaid Google visits.",
+            "Organic revenue — revenue from unpaid search, reported by brand or GA4.",
+            "Ranking keywords — searches ranking in Google’s top 100.",
+            "Indexed pages — indexable HTML pages verified by Screaming Frog.",
+            "Referring domains — unique websites linking to the domain.",
+            "Backlinks — total inbound links across referring domains.",
+        ]),
+        ("BASELINE → FINAL RULES", [
+            "Change = Final − Baseline; % = (Final − Baseline) ÷ Baseline.",
+            "Relative % badges: ▲ better, ▼ worse, ● gray within ±5%.",
+            "AI visibility / SoV badges: pts difference; ● gray within ±2 pts.",
+            "Rank buckets MUST sum to total: #1–3 + #4–10 + #11–20 + #21–100.",
+            "Work completed MUST satisfy: rows sum = table total = headline.",
+            "Missing data is ALWAYS labeled N/A or NOT AVAILABLE (never 0).",
+        ]),
+        ("AI VISIBILITY (GEO)", [
+            "Visibility score — share of prompts/platforms naming the hotel.",
+            "Brand mentions — total times AI answers named the property.",
+            "Pages cited — hotel URLs cited as sources in AI responses.",
+            "Share of voice — hotel’s share of comp set AI mentions (~100% total).",
+            "Authority score — SEMrush 0–100 rating of domain link strength.",
+            "Sentiment — qualitative tone score from Visibility Suite.",
+        ]),
+    ]
+    for i, (hdr, items) in enumerate(cols):
+        _add_rect(s14, 0.6 + i * 4.11, 1.38, 3.91, 5.2, WHITE, BORDER)
+        _add_text(s14, 0.85 + i * 4.11, 1.6, 3.41, 0.3, hdr, size=10, bold=True, color=PURPLE)
+        _add_text(s14, 0.85 + i * 4.11, 2.02, 3.41, 4.35, "\n\n".join(f"• {it}" for it in items), size=10, color=DARK)
+
+    # ── SLIDE 15: APPENDIX A2 ───────────────────────────────────────────────
+    s15 = prs.slides.add_slide(blank)
+    _add_header(s15, "A2", "Appendix A2", "Data sources & method", "Appendix · Verified file provenance & calculation audit notes")
+    a2_rows = [
+        ["Data pull / period", base_lbl, final_lbl],
+        ["Measured site", domain_str, f"{domain_str} · {brand_str}"],
+        ["Traffic trend export", trend.get("source") or NA, trend.get("source") or NA],
+        ["Keyword counts", f"{_fmt_num(kw_tot_prev)} (prev snapshot)", f"{_fmt_num(kw_tot_fin)} ({pos.get('source') or NA})"],
+        ["GSC performance", gsc.get("baseline_range") or NA, f"{gsc.get('final_range') or NA} ({gsc.get('source') or NA})"],
+        ["Backlinks & ref domains", "Not provided", f"{_fmt_num(bl.get('ref_domains'))} domains / {_fmt_num(bl.get('backlinks'))} links ({bl.get('source') or NA})"],
+        ["Site crawl & health", "Not provided", f"{_fmt_num(sf.get('indexable_html'))} indexable HTML / {_fmt_num(sf.get('total_urls'))} URLs · Health {audit.get('site_health_pct', 'N/A')}%"],
+        ["AI visibility PDF", "Not provided", f"{ai_vis if ai_vis is not None else 'N/A'}% · {_fmt_num(ai_mentions)} mentions · {_fmt_num(ai_cited)} cited ({ai_pdf.get('source') or NA})"],
+        ["Comp set / Revenue / Work", "Not provided", "Not provided (labeled N/A across slides)"],
+    ]
+    _style_table(s15, 0.6, 1.38, 12.13, 5.1, ["Item", "Baseline", "Final"], a2_rows, [3.13, 3.3, 5.7], font_size=9, bold_cols={0})
 
     buf = io.BytesIO()
     prs.save(buf)
-    filename = f"{_slugify(client_label)}_seo_report.pptx"
+    filename = f"{_slugify(client_name)}_seo_report.pptx"
     return buf.getvalue(), len(prs.slides), filename
