@@ -1,5 +1,10 @@
 # Changelog
 
+## v5.16.0 — Slide 4 Mobile Dual-Chart SEMrush Trend Template
+- Upgraded Slide 4 (`ORGANIC TREND · MOBILE · LAST 24 MONTHS`) in `backend/reporting/pptx_exporter.py` to render the full-width dual SEMrush chart (`Estimated Traffic Trend` area on top + `Organic Keywords Trend` stacked bar on bottom + vertical purple `Baseline` / `Final` markers) whenever `mobile_trend` monthly series are provided.
+- Strictly keeps the honest `NOT AVAILABLE` card when no mobile-only export is uploaded (never duplicates desktop traffic onto mobile).
+- Added `tests/test_v516_slide4_mobile_dual.py` (85 total tests passing) and bumped `/api/health` to `5.16.0`.
+
 ## v5.15.0 — Canonical Google Slides Deck Naming Standard
 - Added `format_deck_title(property_name)` in `backend/analytics/reporting_rules.py` enforcing **`Final SEO & AI Visibility Analysis - <Property Name>`** for every deck.
 - Wired best-effort Drive title renaming (`PATCH /drive/v3/files/{id}`) and `suggested_deck_title` into `backend/integrations/google_slides_adapter.py` and `backend/api/server.py`.

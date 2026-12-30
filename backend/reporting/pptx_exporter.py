@@ -651,11 +651,58 @@ def build_pptx_bytes(
 
     # ── SLIDE 4: ORGANIC TREND · MOBILE ─────────────────────────────────────
     s4 = prs.slides.add_slide(blank)
-    _add_header(s4, "4", "Organic Trend · Mobile · Last 24 Months", "Mobile-only organic traffic trend: NOT AVAILABLE", "Source: Mobile-only SEMrush trend export NOT PROVIDED")
-    _add_rect(s4, 0.6, 1.5, 12.13, 4.9, WHITE, BORDER)
-    _add_pill(s4, 5.4, 2.65, 2.5, 0.42, "NOT AVAILABLE", MUTED, NEUTRAL_BG, size=11)
-    _add_text(s4, 1.2, 3.3, 10.9, 0.6, "No separate mobile-only SEMrush organic trend export was uploaded.", size=18, bold=True, color=DARK, align=PP_ALIGN.CENTER)
-    _add_text(s4, 1.8, 3.98, 9.7, 0.85, "Per Cogwheel data integrity rules, desktop/worldwide traffic is never duplicated onto the mobile slide. Upload a US Mobile Overview Trend XLSX to populate this slide with verified data.", size=12, color=MUTED, align=PP_ALIGN.CENTER)
+    mobile_trend = ext.get("mobile_trend") if isinstance(ext.get("mobile_trend"), dict) else {}
+    m_months = list(mobile_trend.get("months") or [])
+    m_tr_series = list(mobile_trend.get("traffic_series") or [])
+    m_kw_series = list(mobile_trend.get("keywords_series") or [])
+    m_kb_series = mobile_trend.get("kw_buckets_series") or {}
+    if len(m_months) >= 2 and (m_tr_series or m_kw_series):
+        m_badge = format_delta_badge(mobile_trend.get("traffic_baseline"), mobile_trend.get("traffic_final"), mode="pct", decimals=1)
+        m_verb = "up" if (m_badge["value"] or 0) >= 0 else "down"
+        m_headline = (
+            f"Mobile estimated organic traffic is {m_verb} {abs(m_badge['value']):.1f}% since project start"
+            if m_badge["value"] is not None
+            else "Mobile estimated organic traffic trend (24 months)"
+        )
+        _add_header(s4, "4", "Organic Trend · Mobile · Last 24 Months", m_headline, f"Source: {mobile_trend.get('source') or 'SEMrush Mobile Overview Trend'}")
+        _add_dashed_frame(s4, 0.55, 1.38, 12.23, 5.42)
+        m_labels = [_short_mon(m) if (i % 2 == 0 or i == len(m_months) - 1) else "" for i, m in enumerate(m_months)]
+        # Top chart: Estimated Traffic Trend (Area)
+        _add_rect(s4, 0.72, 1.56, 11.88, 2.38, WHITE, BORDER, radius=0.03)
+        _add_text(s4, 0.90, 1.64, 4.5, 0.24, "Estimated Traffic Trend", size=10, bold=True, color=DARK)
+        _add_text(s4, 9.8, 1.64, 2.6, 0.22, "1M   6M   1Y   2Y   All time", size=7, color=MUTED, align=PP_ALIGN.RIGHT)
+        if m_tr_series:
+            _add_area_trend_chart(s4, 0.84, 1.90, 11.62, 1.96, m_labels, m_tr_series, "Mobile Est. Organic Traffic")
+        # Bottom chart: Organic Keywords Trend (Stacked)
+        _add_rect(s4, 0.72, 4.06, 11.88, 2.48, WHITE, BORDER, radius=0.03)
+        _add_text(s4, 0.90, 4.14, 4.5, 0.24, "Organic Keywords Trend", size=10, bold=True, color=DARK)
+        _add_text(s4, 9.8, 4.14, 2.6, 0.22, "1M   6M   1Y   2Y   All time", size=7, color=MUTED, align=PP_ALIGN.RIGHT)
+        if m_kb_series:
+            semrush_palette = [
+                ("Top 3", "top_3", RGBColor(0xF5, 0x9E, 0x0B)),
+                ("4-10", "4_10", RGBColor(0x43, 0x38, 0xCA)),
+                ("11-20", "11_20", RGBColor(0x63, 0x66, 0xF1)),
+                ("21-50", "21_50", RGBColor(0x93, 0xA8, 0xF4)),
+                ("51-100", "51_100", RGBColor(0xBF, 0xD0, 0xFA)),
+                ("SERP Features", "serp_features", RGBColor(0x6D, 0xD4, 0x6B)),
+            ]
+            m_slist = [(lbl, m_kb_series[k], col) for lbl, k, col in semrush_palette if k in m_kb_series]
+            _add_stacked_column_chart(s4, 0.84, 4.40, 11.62, 2.04, m_labels, m_slist)
+        elif m_kw_series:
+            _add_stacked_column_chart(s4, 0.84, 4.40, 11.62, 2.04, m_labels, [("Organic Keywords", m_kw_series, RGBColor(0x63, 0x66, 0xF1))])
+        # Vertical Cogwheel purple Baseline & Final markers across BOTH charts
+        mn = max(len(m_months) - 1, 1)
+        m_left, m_right = 1.65, 12.15
+        mb_idx = int(mobile_trend.get("baseline_idx", max(0, len(m_months) - 13)))
+        mf_idx = int(mobile_trend.get("final_idx", len(m_months) - 1))
+        _add_marker_line_with_pill(s4, m_left + (mb_idx / mn) * (m_right - m_left), 1.24, 6.46, "Baseline")
+        _add_marker_line_with_pill(s4, m_left + (mf_idx / mn) * (m_right - m_left), 1.24, 6.46, "Final")
+    else:
+        _add_header(s4, "4", "Organic Trend · Mobile · Last 24 Months", "Mobile-only organic traffic trend: NOT AVAILABLE", "Source: Mobile-only SEMrush trend export NOT PROVIDED")
+        _add_rect(s4, 0.6, 1.5, 12.13, 4.9, WHITE, BORDER)
+        _add_pill(s4, 5.4, 2.65, 2.5, 0.42, "NOT AVAILABLE", MUTED, NEUTRAL_BG, size=11)
+        _add_text(s4, 1.2, 3.3, 10.9, 0.6, "No separate mobile-only SEMrush organic trend export was uploaded.", size=18, bold=True, color=DARK, align=PP_ALIGN.CENTER)
+        _add_text(s4, 1.8, 3.98, 9.7, 0.85, "Per Cogwheel data integrity rules, desktop/worldwide traffic is never duplicated onto the mobile slide. Upload a US Mobile Overview Trend XLSX to populate this slide with verified data.", size=12, color=MUTED, align=PP_ALIGN.CENTER)
 
     # ── SLIDE 5: KEYWORD PORTFOLIO ──────────────────────────────────────────
     s5 = prs.slides.add_slide(blank)
