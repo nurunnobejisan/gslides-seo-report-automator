@@ -878,6 +878,37 @@
         });
         apiBaseInput.addEventListener("change", refreshBackendStatus);
       }
+      function readOAuthTokenFromHash() {
+        const h = window.location.hash || "";
+        if (!h.includes("access_token=")) return;
+        const params = new URLSearchParams(h.slice(1));
+        const tok = params.get("access_token");
+        if (tok) {
+          googleAccessToken = tok;
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+          updateGoogleSignInUi();
+          const statusEl = document.getElementById("formStatus");
+          if (statusEl) {
+            statusEl.textContent = "Google account connected (session only). Click 'Generate Slides' to update your copied deck.";
+            statusEl.style.color = "var(--success)";
+          }
+          showToast("Signed in with Google", "ok");
+        }
+      }
+
+      function startGoogleRedirectOAuth() {
+        const redirectUri = window.location.origin;
+        const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+        authUrl.searchParams.set("client_id", googleOAuthClientId);
+        authUrl.searchParams.set("redirect_uri", redirectUri);
+        authUrl.searchParams.set("response_type", "token");
+        authUrl.searchParams.set("scope", "https://www.googleapis.com/auth/presentations");
+        authUrl.searchParams.set("include_granted_scopes", "true");
+        authUrl.searchParams.set("prompt", "consent");
+        window.location.assign(authUrl.toString());
+      }
+
+      readOAuthTokenFromHash();
       refreshBackendStatus();
 
       function isSupportedExport(name) {
@@ -933,23 +964,24 @@
           showToast("GOOGLE_OAUTH_CLIENT_ID not set yet", "err");
           return;
         }
+        if (typeof window.open !== "function") {
+          startGoogleRedirectOAuth();
+          return;
+        }
         initGoogleTokenClientIfReady();
         if (!googleTokenClient) {
-          statusEl.textContent = "Loading Google Sign-In… please click 'Sign in with Google' again in 1 second.";
-          statusEl.style.color = "#B47412";
-          loadGsiScript().then(initGoogleTokenClientIfReady).catch((err) => {
-            statusEl.textContent = "Google sign-in failed: " + err.message;
-            statusEl.style.color = "var(--danger)";
-          });
+          startGoogleRedirectOAuth();
           return;
         }
         try {
           googleTokenClient.requestAccessToken({ prompt: "consent" });
         } catch (err) {
           const msg = String((err && err.message) || err || "");
-          statusEl.textContent = msg.includes("open is not a function")
-            ? "Popup blocked or unsupported browser view. Open https://gslides-seo-report-automator.vercel.app directly in Chrome/Safari (not an embedded preview tab) and try again."
-            : "Google sign-in failed: " + msg;
+          if (msg.includes("open is not a function")) {
+            startGoogleRedirectOAuth();
+            return;
+          }
+          statusEl.textContent = "Google sign-in failed: " + msg;
           statusEl.style.color = "var(--danger)";
           showToast("Google sign-in failed", "err");
         }
